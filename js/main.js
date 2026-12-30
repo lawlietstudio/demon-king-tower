@@ -92,7 +92,6 @@
       h += `<button class="floor ${done ? 'done' : open ? 'open' : ''} ${isBoss(i) ? 'boss' : ''} ${i === sel ? 'on' : ''}" data-f="${i}" style="order:${k};--bg:url(../assets/${D.CHAPTERS[chap].bg}.webp);--y:${20 + k * 9}%" ${open ? '' : 'disabled'}><em>${i + 1}F</em><span>${open ? D.FLOORS[i].name : t('notTaken')}</span>${done ? stars(save.stars[i] || 1) : ''}</button>`;
     }
     $('#floors').innerHTML = h + '</div>';
-    $('.floor.on')?.scrollIntoView({ block: 'nearest' });
     const f = D.FLOORS[sel], ch = sel / PER | 0, hero = D.HEROES[ch], kinds = [...new Set(f.waves.join(' ').match(/[a-z]/g))].slice(0, 7), done = sel < save.cleared;
     $('#info').innerHTML = `<h2>${sel + 1}F ${f.name}</h2>
       <div class="scene" style="background-image:url(assets/${D.CHAPTERS[ch].bg}.webp)">${kinds.map((k, i) => spr('e_' + D.FOES[k].id, 0, 160).replace('<canvas', `<canvas style="left:${1 + i * (46 / kinds.length)}%"`)).join('')}${spr(hero.img, 0, 420, 'hero')}</div>
@@ -101,6 +100,7 @@
       <div class="say">${spr('lord', 0, 220)}<p>${f.line}</p></div>
       <button class="big" id="fight">${t('fight')}</button>`;
     Art.paint($('#tower'));
+    $('.floor.on')?.scrollIntoView({ block: 'nearest' });      // 要等右／下面資料欄定咗高度先碌
   }
 
   // ---- 強化 ----
