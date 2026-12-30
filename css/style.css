@@ -2,9 +2,9 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body,#app{height:100%}
-body{margin:0;background:var(--ink);color:var(--paper);font:500 16px/1.5 "Noto Sans TC","Microsoft JhengHei","PingFang HK",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--ink);color:var(--paper);font:500 16px/1.5 var(--body,sans-serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
 #app{position:relative;display:flex;flex-direction:column}
-h1,h2,h3,.big,#banner,#nav button[data-go]{font-family:"WDXL Lubrifont TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:400;margin:0;line-height:1.1}
+h1,h2,h3,.big,#banner,#nav button[data-go]{font-family:var(--disp),var(--body,sans-serif);font-weight:400;margin:0;line-height:1.1}
 p{margin:0}
 button{font:700 15px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -26,7 +26,8 @@ svg{width:1.15em;height:1.15em;fill:var(--soul);vertical-align:-.2em}
 #nav button[data-go]{font-size:21px;padding:6px 22px;background:var(--stone);color:var(--paper)}
 #nav button.on{background:var(--gold);color:var(--ink)}
 .souls{margin-left:auto;font-size:19px;white-space:nowrap}
-#nav .mute,#reset{background:none;color:var(--moon);box-shadow:none;padding:6px;font-weight:500}
+#nav .settings{background:none;color:var(--moon);box-shadow:none;padding:6px;font-weight:700}
+#title .settings{position:absolute;right:16px;top:16px}
 
 /* 魔塔 */
 #tower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--night) url(../assets/title.webp) center/cover}
@@ -34,7 +35,7 @@ svg{width:1.15em;height:1.15em;fill:var(--soul);vertical-align:-.2em}
 #floors h3{align-self:center;background:var(--ink);padding:7px 20px;border-radius:8px;font-size:20px;color:var(--moon);margin:0 0 -3px;z-index:1}
 .floor{width:min(100%,430px);display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;text-align:left;border-radius:0;box-shadow:none;background:var(--stone);color:var(--paper);min-height:58px;margin-top:-3px;font-size:17px}
 .floor:active{transform:none;box-shadow:none}
-.floor em{font:400 25px "WDXL Lubrifont TC",sans-serif;color:var(--moon)}
+.floor em{font:400 25px var(--disp),sans-serif;color:var(--moon)}
 .floor.done{background:#6b3350}.floor.on{background:var(--gold);color:var(--ink);width:min(100%,456px);z-index:1}.floor.on em{color:var(--ink)}
 .floor:disabled{background:#33213f;color:#a892b5;filter:none}.floor:disabled em{color:#a892b5}
 .stars{letter-spacing:2px;color:var(--gold);white-space:nowrap}.on .stars{color:var(--red)}.stars s{text-decoration:none;opacity:.3}
@@ -62,7 +63,7 @@ svg{width:1.15em;height:1.15em;fill:var(--soul);vertical-align:-.2em}
 .card{background:var(--stone);border-radius:14px;padding:12px 14px 16px;display:flex;flex-direction:column;gap:5px}
 .card canvas,.card img{height:112px;width:112px;object-fit:contain;align-self:center}
 .card h3{font-size:23px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.card h3 small,.lord small{font:700 15px "Noto Sans TC",sans-serif;color:var(--gold);white-space:nowrap}
+.card h3 small,.lord small{font:700 15px var(--body,sans-serif);color:var(--gold);white-space:nowrap}
 .card p,.two p{font-size:14px;line-height:1.45}
 .card dl{display:flex;gap:14px;margin:2px 0 6px;font-size:14px;flex-wrap:wrap}.card dl div{display:flex;gap:5px}.card dd{margin:0;font-weight:700}.card dt{color:var(--moon)}
 .card button{margin-top:auto}
@@ -83,10 +84,12 @@ button.up svg,button.evo svg{fill:var(--ink)}
 #wave{font-weight:700;white-space:nowrap}
 .tools{display:flex;gap:6px;justify-content:flex-end}
 .tools button{white-space:nowrap;padding:4px 11px;background:var(--stone);color:var(--paper);box-shadow:none}
+#battle .tools svg{fill:currentColor;width:22px;height:22px;display:block;margin:auto}
+.tools button{min-width:44px;flex:none}
 #field{flex:1;min-height:0;position:relative;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #banner{position:absolute;inset:16% 0 auto;text-align:center;font-size:clamp(28px,6vw,60px);color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .25s;padding:0 12px}
-#banner.show{opacity:1}#banner small{display:block;font:700 clamp(16px,2.4vw,22px)/1.5 "Noto Sans TC",sans-serif;-webkit-text-stroke-width:6px}
+#banner.show{opacity:1}#banner small{display:block;font:700 clamp(16px,2.4vw,22px)/1.5 var(--body,sans-serif);-webkit-text-stroke-width:6px}
 #next{position:absolute;left:12px;top:12px;background:var(--gold)}
 #auto{position:absolute;right:12px;top:12px;background:var(--stone);color:var(--paper)}
 #auto[aria-pressed=true]{background:var(--soul);color:var(--ink)}
@@ -120,6 +123,14 @@ button.up svg,button.evo svg{fill:var(--ink)}
 #modal .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #modal .hot{background:var(--red);color:#fff}
 
+.set{display:grid;gap:8px;width:100%;text-align:start}.set h3{font-size:21px;margin-top:6px}.set button{width:100%}
+.langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.set [data-lang][aria-pressed=true]{background:var(--gold)}
+/* 拼音文字較長：容許換行 */
+:lang(ko),:lang(ko) *{word-break:keep-all}
+:lang(en) #cards span,:lang(ko) #cards span,:lang(ja) #cards span{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+:lang(ja) #cards span{font-size:12px;word-break:auto-phrase}
+
 @media(max-width:760px){
   #tower{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   #floors{padding:18px 16px}
@@ -131,7 +142,7 @@ button.up svg,button.evo svg{fill:var(--ink)}
   .lord{padding:14px;gap:14px;grid-template-columns:minmax(0,1fr)}.lord>canvas{width:150px;margin:auto}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:10px}.card h3{font-size:19px;flex-wrap:wrap}.card canvas,.card img{width:88px;height:88px}
   .card button{padding:6px 4px}
-  #battle header{padding:6px 10px;gap:4px 8px}.lordbar span{display:none}.tools{gap:4px}.tools button{padding:4px 7px;font-size:14px}
+  #battle header{padding:6px 10px;gap:4px 8px}#wave{font-size:14px}.lordbar span{display:none}.tools{gap:4px}.tools button{padding:4px 7px;font-size:14px}
   #cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   #cards button,#cards .none{min-height:80px}#cards canvas{height:46px;width:46px}
   .row1{grid-template-columns:auto minmax(0,1fr);gap:8px}#skills{grid-column:1/-1;justify-content:space-around}

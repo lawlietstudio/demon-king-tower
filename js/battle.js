@@ -81,9 +81,9 @@
         const ch = Math.floor(this.floor / 6), d = D.HEROES[ch], end = this.floor % 6 === 5;   // 每章最後一層勇者更強
         const m = this.mul * (end ? 1.2 : 1) * (this.floor === 0 ? .5 : this.floor < 3 ? .75 : 1);
         const h = this.make(d, 1, -30, d.hp * m, d.atk * this.mul * (this.floor === 0 ? .6 : 1));
-        h.title = (end ? '真・' : '') + d.name;
+        h.elite = end;
         this.hero = h; this.foes.push(h);
-        this.emit('hero', { name: h.title, line: d.line });
+        this.emit('hero', { e: h });
         for (const u of this.units) this.push(u, u.x < 700 ? 300 : 90, true);
       } else {
         const d = D.FOES[c]; this.foes.push(this.make(d, 1, -30, d.hp * this.mul, d.atk * this.mul));
@@ -167,7 +167,7 @@
         if (d.rage && !e.enraged && e.hp < e.max * .35) { e.enraged = true; this.emit('rage', { e, x: e.x }); }
         if (e.st === 'special') { e.tm -= dt; if (e.tm <= 0) { e.st = 'walk'; e.cd = .8; this.special(e); } return; }
         e.sp -= dt;
-        if (e.sp <= 0 && e.st === 'walk' && this.nearest(e, this.units, d.sp.range * .7)) { e.st = 'special'; e.tm = 1.3; e.tm0 = 1.3; this.emit('charge', { e, name: d.sp.name, x: e.x }); return; }
+        if (e.sp <= 0 && e.st === 'walk' && this.nearest(e, this.units, d.sp.range * .7)) { e.st = 'special'; e.tm = 1.3; e.tm0 = 1.3; this.emit('charge', { e, x: e.x }); return; }
       }
       if (e.st === 'wind') { e.tm -= dt * haste; if (e.tm <= 0) { e.st = 'walk'; e.cd = d.iv * .75 / haste; e.hitT = this.t; this.strike(e); } return; }
       if (d.heal && e.cd <= 0) {

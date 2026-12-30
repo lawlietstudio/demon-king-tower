@@ -70,7 +70,7 @@
       const gm = this.gy(.5);
       switch (e.k) {
         case 'dmg': this.text(e.x, this.mid(e.e) - e.e.def.h * .4, e.v, e.e.dir > 0 ? '#fff3c4' : '#ffb3bd', e.big ? 32 : 22); break;
-        case 'miss': this.text(e.x, this.mid(e.e) - 30, '閃避', '#c9d8ff', 20); break;
+        case 'miss': this.text(e.x, this.mid(e.e) - 30, t('miss'), '#c9d8ff', 20); break;
         case 'heal': this.burst(e.x, this.mid(e.e), '#fff2a8', 6, 60); break;
         case 'slash': this.burst(e.x, this.mid(e.e), '#fff', 4, 50); break;
         case 'shot': {
@@ -99,11 +99,11 @@
           this.add(.55, (X, p) => { const q = Math.min(1, p * 2.2); X.globalAlpha = 1 - p; X.fillStyle = c; X.beginPath(); X.moveTo(s.x, gm + 30); X.quadraticCurveTo(s.x + e.range * q, gm - 20, s.x + e.range * q * .9, gm - 230); X.quadraticCurveTo(s.x + e.range * q * .6, gm - 40, s.x, gm - 20); X.fill(); });
           this.ring(s.x, gm, e.range, c, .6); break;
         }
-        case 'charge': this.text(e.x, this.mid(e.e) - 130, e.name + '！', '#ffe27a', 40, 1.3); break;
-        case 'break': this.text(e.x, this.mid(e.e) - 130, '打斷！', '#7dffcf', 40, 1); break;
-        case 'rage': this.text(e.x, this.mid(e.e) - 130, '永不放棄！', '#ff7a5a', 40, 1.4); this.ring(e.x, gm, 260, '#ff5a3a'); break;
-        case 'revive': this.text(e.x, this.mid(e.e) - 30, '重組', '#e8e2ff', 22); break;
-        case 'heroRevive': this.text(e.x, this.mid(e.e) - 130, '聖光復活！', '#fff2a8', 42, 1.6); this.ring(e.x, gm, 420, '#fff2a8', .9); this.quake(10); break;
+        case 'charge': this.text(e.x, this.mid(e.e) - 130, e.e.def.sp.name + '!', '#ffe27a', 40, 1.3); break;
+        case 'break': this.text(e.x, this.mid(e.e) - 130, t('broke'), '#7dffcf', 40, 1); break;
+        case 'rage': this.text(e.x, this.mid(e.e) - 130, t('rage'), '#ff7a5a', 40, 1.4); this.ring(e.x, gm, 260, '#ff5a3a'); break;
+        case 'revive': this.text(e.x, this.mid(e.e) - 30, t('rebuild'), '#e8e2ff', 22); break;
+        case 'heroRevive': this.text(e.x, this.mid(e.e) - 130, t('revive'), '#fff2a8', 42, 1.6); this.ring(e.x, gm, 420, '#fff2a8', .9); this.quake(10); break;
         case 'hero': this.quake(20); this.ring(0, gm, 900, '#fff2a8', .8); if (this.vw < W - 50) { this.cam = 0; this.manual = 1.6; } break;
         case 'lordHit': this.quake(5); this.text(LORD_X, gm - 250, e.v, '#ff5a6e', 30); break;
       }
@@ -153,7 +153,7 @@
       const small = Math.max(1, .62 / s);     // 細螢幕字放大返
       for (const n of this.nums) {
         n.t -= dt; const p = 1 - n.t / n.t0; X.globalAlpha = Math.max(0, Math.min(1, (1 - p) * 2.5));
-        X.font = `900 ${n.size * small}px "Noto Sans TC","Microsoft JhengHei",sans-serif`; X.lineWidth = 6; X.strokeStyle = '#1d1226'; X.fillStyle = n.c;
+        X.font = `900 ${n.size * small}px ${Lang.font}`; X.lineWidth = 6; X.strokeStyle = '#1d1226'; X.fillStyle = n.c;
         const y = Math.max(40, n.y - 46 * p); X.strokeText(n.s, n.x, y); X.fillText(n.s, n.x, y);
       }
       this.nums = this.nums.filter(n => n.t > 0); X.globalAlpha = 1;
@@ -161,7 +161,7 @@
     }
     shadow(x, y, r) { const X = this.x; X.fillStyle = 'rgba(20,8,30,.38)'; X.beginPath(); X.ellipse(x, y, r, r * .2, 0, 0, TAU); X.fill(); }
     actor(e, T, b) {
-      const X = this.x, d = e.def, sp0 = this.spOf(e), y = this.gy(e.lane), H = d.h * (1 + e.stage * .1) * (e.title && e.title[0] === '真' ? 1.15 : 1);
+      const X = this.x, d = e.def, sp0 = this.spOf(e), y = this.gy(e.lane), H = d.h * (1 + e.stage * .1) * (e.elite ? 1.15 : 1);
       this.shadow(e.x, y, H * .38);
       let dx = 0, dy = -(d.fly || 0), rot = 0, sx = 1, sy = 1; const q = T * (d.speed / 9 + 3) + e.ph;
       if (d.fly) dy += Math.sin(T * 5 + e.ph) * 9;

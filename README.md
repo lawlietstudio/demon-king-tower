@@ -21,11 +21,14 @@
 | `js/data.js` | 兵種、敵人、勇者、關卡、升級價錢，所有數值 |
 | `js/battle.js` | 戰鬥引擎，唔掂畫面 |
 | `js/auto.js` | 自動戰鬥，模擬器都用佢 |
+| `js/i18n.js`、`js/lang/` | 介面文字同譯本；繁中關卡同兵種文字喺 `data.js` |
 | `js/render.js` | 畫面、特效、音效 |
 | `js/main.js` | 介面、存檔 |
 | `assets/` | 圖（Codex imagegen 生成） |
 
 改完數值行 `node tools/sim.mjs 5`，會用 bot 打足 24 層五轉，列出每層要試幾多次。
+
+加或者改文字之後行 `node tools/check-i18n.mjs`，會搵漏譯同寫死嘅中文。加新語言就喺 `js/lang/` 加一個檔，再加入 `i18n.js` 嘅 `order` 同 `index.html`。
 
 ## Deploy
 
