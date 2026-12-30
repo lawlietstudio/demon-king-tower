@@ -172,6 +172,7 @@
   function settings() {
     modal(`<h2>${t('settings')}</h2><div class="set"><h3>${t('language')}</h3><div class="langs">${Lang.order.map(k => `<button data-lang="${k}" lang="${Lang.packs[k].tag}" aria-pressed="${k === save.lang}">${Lang.packs[k].name}</button>`).join('')}</div>
       <h3>${t('sound')}</h3><button data-sound aria-pressed="${!save.mute}">${t(save.mute ? 'soundOff' : 'soundOn')}</button>
+      ${PWA.mode() ? `<h3>${t('install')}</h3>${PWA.mode() === 'ios' ? `<p>${t('installIos')}</p>` : `<button data-install>${t('installBtn')}</button>`}` : ''}
       <h3>${t('progress')}</h3><button data-reset>${t('reset')}</button></div><button class="hot" data-close>${t('done')}</button>`);
   }
   // 換語言：換文字、換字體，再重畫而家嗰版
@@ -194,6 +195,7 @@
     if ('wipe' in d) { save = { ...D.newSave(), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang }; sel = 0; store(); modal(''); return go('tower'); }
     if (d.lang) { language(d.lang); store(); settings(); return $(`[data-lang="${save.lang}"]`).focus({ preventScroll: true }); }
     if ('sound' in d) { save.mute = !save.mute; store(); muteUi(); settings(); return $('[data-sound]').focus({ preventScroll: true }); }
+    if ('install' in d) return PWA.install().then(() => settings());
     if ('reset' in d) return modal(`<h2>${t('resetQ')}</h2><p>${t('resetMsg')}</p><div class="btns"><button data-close>${t('no')}</button><button class="hot" data-wipe>${t('wipe')}</button></div>`);
     if (d.fight) return fight(+d.fight);
     modal(''); if (d.to) go(d.to);

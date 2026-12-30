@@ -16,7 +16,7 @@ Lang.add('zh-Hans', {
   ],
   ui: {
     title: '魔王之塔', intro: '你去洗了个澡，冒险者就霸占了你的塔。<br>召集魔物，一层一层打回去。', start: '开始夺塔', tower: '魔塔', hall: '强化', settings: '设置', lord: '魔王', pause: '暂停', speed: '游戏速度',
-    language: '语言', sound: '声音', soundOn: '有声', soundOff: '静音', progress: '进度', reset: '重置进度', done: '完成', resetQ: '重置进度？', resetMsg: '所有楼层、等级和灵魂都会清空，无法恢复。', no: '取消', wipe: '清空重来',
+    language: '语言', sound: '声音', soundOn: '有声', soundOff: '静音', progress: '进度', reset: '重置进度', done: '完成', install: '安装为应用', installBtn: '安装游戏', installIos: '点 Safari 的“分享”，再选“添加到主屏幕”。安装后没有网络也能玩。', resetQ: '重置进度？', resetMsg: '所有楼层、等级和灵魂都会清空，无法恢复。', no: '取消', wipe: '清空重来',
     notTaken: '未夺回', info: (n, h) => `${n} 波冒险者，最后由<b>${h}</b>压轴。`, elite: n => '真・' + n, reward: (n, first) => `胜利奖励 ${n} 灵魂${first ? '（首次通关三倍）' : ''}`, fight: '出战', stars: n => `${n} 星`,
     max: '已满级', evolve: '进化', upgrade: '升级', locked: n => `夺回 ${n}F 解锁`, lockedShort: n => `${n}F 解锁`, hp: '血量', atk: '攻击', mana: '魔力', dmg: '伤害', slow: '减速', dur: '持续', cd: '冷却', sec: n => `${n} 秒`,
     lordDesc: '站在塔心，自动用魔弹轰击靠近的敌人。血量归零就输。', lordBody: '魔王之躯', lordStats: (h, a) => `血量 ${h}，攻击 ${a}，技能伤害同步提升`, furnace: '魔力炉', furnaceStats: (s, r, c) => `开场魔力 ${s}，每秒回复 ${r}，上限 ${c}`, army: '魔物军团', skills: '魔王技能',

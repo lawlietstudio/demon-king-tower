@@ -11,7 +11,7 @@
     ui: {
       title: '魔王之塔', intro: '你去咗沖涼，冒險者就霸佔咗你座塔。<br>召集魔物，逐層打返上去。', start: '開始奪塔', tower: '魔塔', hall: '強化', settings: '設定', lord: '魔王', pause: '暫停', speed: '遊戲速度',
       language: '語言', sound: '聲音', soundOn: '有聲', soundOff: '靜音', progress: '進度', reset: '重設進度', done: '搞掂',
-      resetQ: '重設進度？', resetMsg: '所有樓層、等級同靈魂都會清空，冇得返轉頭。', no: '唔好', wipe: '清空重來',
+      install: '安裝做 app', installBtn: '安裝遊戲', installIos: '撳 Safari 嘅「分享」，再揀「加入主畫面」。裝咗之後冇網都玩到。', resetQ: '重設進度？', resetMsg: '所有樓層、等級同靈魂都會清空，冇得返轉頭。', no: '唔好', wipe: '清空重來',
       notTaken: '未奪回', info: (n, h) => `${n} 波冒險者，最後由<b>${h}</b>壓軸。`, elite: n => '真・' + n, reward: (n, first) => `勝利獎勵 ${n} 靈魂${first ? '（首次通關三倍）' : ''}`, fight: '出戰', stars: n => `${n} 星`,
       max: '已滿級', evolve: '進化', upgrade: '升級', locked: n => `奪回 ${n}F 解鎖`, lockedShort: n => `${n}F 解鎖`, hp: '血量', atk: '攻擊', mana: '魔力', dmg: '傷害', slow: '減速', dur: '持續', cd: '冷卻', sec: n => `${n} 秒`,
       lordDesc: '企喺塔心，自動用魔彈轟近身嘅敵人。血量歸零就輸。', lordBody: '魔王之軀', lordStats: (h, a) => `血量 ${h}，攻擊 ${a}，技能傷害同步提升`, furnace: '魔力爐', furnaceStats: (s, r, c) => `開場魔力 ${s}，每秒回 ${r}，上限 ${c}`, army: '魔物軍團', skills: '魔王技能',

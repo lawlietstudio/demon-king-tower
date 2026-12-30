@@ -16,7 +16,7 @@ Lang.add('ja', {
   ],
   ui: {
     title: '魔王の塔', intro: '風呂に入っている間に、冒険者に塔を乗っ取られた。<br>魔物を集めて、一階ずつ取り返せ。', start: '塔を取り返す', tower: '塔', hall: '強化', settings: '設定', lord: '魔王', pause: '一時停止', speed: 'ゲーム速度',
-    language: '言語', sound: 'サウンド', soundOn: '音あり', soundOff: '消音', progress: '進行状況', reset: '最初からやり直す', done: '閉じる', resetQ: 'データを消しますか？', resetMsg: '階層、レベル、魂がすべて消えます。元には戻せません。', no: 'やめる', wipe: 'すべて消す',
+    language: '言語', sound: 'サウンド', soundOn: '音あり', soundOff: '消音', progress: '進行状況', reset: '最初からやり直す', done: '閉じる', install: 'アプリとして追加', installBtn: 'ゲームをインストール', installIos: 'Safariの「共有」から「ホーム画面に追加」を選択。追加するとオフラインでも遊べます。', resetQ: 'データを消しますか？', resetMsg: '階層、レベル、魂がすべて消えます。元には戻せません。', no: 'やめる', wipe: 'すべて消す',
     notTaken: '未奪還', info: (n, h) => `冒険者が全${n}波。最後に<b>${h}</b>が現れる。`, elite: n => '真・' + n, reward: (n, first) => `勝利報酬：魂 ${n}${first ? '（初回クリアは3倍）' : ''}`, fight: '出撃', stars: n => `星${n}つ`,
     max: '最大レベル', evolve: '進化', upgrade: '強化', locked: n => `${n}Fを奪還すると解放`, lockedShort: n => `${n}Fで解放`, hp: 'HP', atk: '攻撃', mana: '魔力', dmg: 'ダメージ', slow: '鈍足', dur: '持続', cd: '再使用', sec: n => `${n}秒`,
     lordDesc: '塔の中心に立ち、近づく敵を魔弾で自動攻撃する。HPが0になると敗北。', lordBody: '魔王の肉体', lordStats: (h, a) => `HP ${h}、攻撃 ${a}。技のダメージも上がる`, furnace: '魔力炉', furnaceStats: (s, r, c) => `開始時の魔力 ${s}、毎秒 ${r} 回復、上限 ${c}`, army: '魔物軍団', skills: '魔王の技',

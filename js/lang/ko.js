@@ -16,7 +16,7 @@ Lang.add('ko', {
   ],
   ui: {
     title: '마왕의 탑', intro: '목욕하고 온 사이, 모험가들이 탑을 차지했다.<br>마물을 모아 한 층씩 되찾아라.', start: '탑 되찾기', tower: '마탑', hall: '강화', settings: '설정', lord: '마왕', pause: '일시정지', speed: '게임 속도',
-    language: '언어', sound: '소리', soundOn: '소리 켬', soundOff: '음소거', progress: '진행 상황', reset: '진행 초기화', done: '완료', resetQ: '진행을 초기화할까요?', resetMsg: '모든 층, 레벨, 영혼이 사라지며 되돌릴 수 없습니다.', no: '취소', wipe: '모두 지우기',
+    language: '언어', sound: '소리', soundOn: '소리 켬', soundOff: '음소거', progress: '진행 상황', reset: '진행 초기화', done: '완료', install: '앱으로 설치', installBtn: '게임 설치', installIos: 'Safari에서 공유를 누르고 홈 화면에 추가를 선택하세요. 설치하면 오프라인에서도 할 수 있습니다.', resetQ: '진행을 초기화할까요?', resetMsg: '모든 층, 레벨, 영혼이 사라지며 되돌릴 수 없습니다.', no: '취소', wipe: '모두 지우기',
     notTaken: '아직 못 되찾음', info: (n, h) => `모험가 ${n}웨이브. 마지막에 <b>${h}</b> 등장.`, elite: n => '진・' + n, reward: (n, first) => `승리 보상: 영혼 ${n}${first ? ' (첫 클리어 3배)' : ''}`, fight: '출전', stars: n => `별 ${n}개`,
     max: '최고 레벨', evolve: '진화', upgrade: '강화', locked: n => `${n}F를 되찾으면 해금`, lockedShort: n => `${n}F 해금`, hp: '체력', atk: '공격', mana: '마력', dmg: '피해', slow: '감속', dur: '지속', cd: '재사용', sec: n => `${n}초`,
     lordDesc: '탑의 중심에 서서 다가오는 적을 마탄으로 자동 공격한다. 체력이 0이 되면 패배.', lordBody: '마왕의 육체', lordStats: (h, a) => `체력 ${h}, 공격 ${a}. 기술 피해도 함께 오른다`, furnace: '마력로', furnaceStats: (s, r, c) => `시작 마력 ${s}, 초당 ${r} 회복, 최대 ${c}`, army: '마물 군단', skills: '마왕의 기술',

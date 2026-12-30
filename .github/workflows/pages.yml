@@ -22,15 +22,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Check scripts parse
         run: for f in js/*.js js/lang/*.js; do node --check "$f"; done
       - name: Check translations are complete
         run: node tools/check-i18n.mjs
       - uses: actions/configure-pages@v5
       - name: Stage the site (only what the browser needs)
-        run: |
-          mkdir _site
-          cp -r index.html css js assets _site/
+        run: node tools/stage.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
