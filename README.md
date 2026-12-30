@@ -28,6 +28,8 @@
 
 改完數值行 `node tools/sim.mjs 5`，會用 bot 打足 24 層五轉，列出每層要試幾多次。
 
+改完排版行 `node tools/test-layout.mjs`，會用真 Chrome 逐個手機尺寸同語言檢查啲掣有冇走位（加資料夾名可以出埋截圖）。
+
 加或者改文字之後行 `node tools/check-i18n.mjs`，會搵漏譯同寫死嘅中文。加新語言就喺 `js/lang/` 加一個檔，再加入 `i18n.js` 嘅 `order` 同 `index.html`。
 
 ## Deploy

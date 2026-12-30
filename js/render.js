@@ -2,7 +2,7 @@
 (function (g) {
   const D = g.DATA, { W, LORD_X } = D, TAU = Math.PI * 2;
   const calm = g.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const names = ['lord', ...D.UNITS.map(u => 'u_' + u.id), ...Object.values(D.FOES).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), 'title', ...D.SKILLS.map(s => 's_' + s.id)];
+  const names = ['lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
   const img = {}, cache = {};
 
   function load(onStep) {
@@ -13,21 +13,12 @@
     })));
   }
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
-  // 進化換色：用混合模式，唔使讀像素，直接開檔案都用得
+  // white：受擊閃白用嘅剪影
   function sprite(key, stage = 0, white = false) {
-    const k = key + stage + (white ? 'w' : '');
-    if (cache[k]) return cache[k];
-    const src = img[key]; if (!src) return null;
+    const src = (stage && img[`${key}_${stage}`]) || img[key]; if (!src || !white) return src || null;
+    const k = key + stage; if (cache[k]) return cache[k];
     const c = canvas(src.width, src.height), x = c.getContext('2d');
-    x.drawImage(src, 0, 0);
-    const u = D.UNITS.find(u => 'u_' + u.id === key), t = stage && u && u.tints[stage - 1];
-    if (white || t) {
-      x.globalCompositeOperation = white ? 'source-in' : t[0];
-      x.globalAlpha = white ? 1 : t[2]; x.fillStyle = white ? '#fff' : t[1];
-      x.fillRect(0, 0, c.width, c.height);
-      if (!white && t[3]) { x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.fillStyle = t[3]; x.fillRect(0, 0, c.width, c.height); }
-      if (!white) { x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(src, 0, 0); }
-    }
+    x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     return cache[k] = c;
   }
   // 將角色畫入介面入面嘅 <canvas data-sp="u_slime" data-st="1">
@@ -65,18 +56,35 @@
       const a = Array.from({ length: n }, () => [Math.random() * TAU, v * (.4 + Math.random() * .8), 4 + Math.random() * 7]);
       this.add(.4, (X, p) => { X.fillStyle = c; X.globalAlpha = 1 - p * p; for (const [q, d, r] of a) { X.beginPath(); X.arc(x + Math.cos(q) * d * p, y + Math.sin(q) * d * p + 60 * p * p, r * (1 - p), 0, TAU); X.fill(); } });
     }
-    text(x, y, s, c, size = 24, t = .8) { if (this.nums.length < 60) this.nums.push({ x: x + (Math.random() - .5) * 30, y, s, c, size, t, t0: t }); }
+    // 特效圖：彈大再淡出
+  pop(k, x, y, size, t) {
+    const m = img[k], r = (Math.random() - .5) * .8; if (!m) return;
+    this.add(t, (X, p) => { const s = size * (.55 + .55 * Math.sqrt(p)), h = s * m.height / m.width; X.globalAlpha = 1 - p * p * p; X.translate(x, y); X.rotate(r); X.drawImage(m, -s / 2, -h / 2, s, h); });
+  }
+  // 每章唔同嘅飄浮粒子：孢子、雪、火星、花瓣
+  motes(X, ch, VH, T) {
+    if (calm) return;
+    const [c, vy, r, sway] = [['#c9f58a', -14, 4, 26], ['#ffffff', 38, 4, 18], ['#ffb04a', -46, 3.5, 14], ['#ff9fc0', 24, 5, 40]][ch];
+    X.fillStyle = c;
+    for (let i = 0; i < 34; i++) {
+      const a = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1, H = VH + 40;
+      const y = (((b * H + vy * (.5 + a) * T) % H) + H) % H - 20, x = a * W + Math.sin(T * .7 + i) * sway;
+      X.globalAlpha = .25 + .5 * Math.abs(Math.sin(T * (.6 + a) + i)); X.beginPath(); X.ellipse(x, y, r * (.6 + b), r * (ch === 3 ? .35 : .6 + b), i + T, 0, TAU); X.fill();
+    }
+    X.globalAlpha = 1;
+  }
+  text(x, y, s, c, size = 24, t = .8) { if (this.nums.length < 60) this.nums.push({ x: x + (Math.random() - .5) * 30, y, s, c, size, t, t0: t }); }
     event(e, b) {
       const gm = this.gy(.5);
       switch (e.k) {
         case 'dmg': this.text(e.x, this.mid(e.e) - e.e.def.h * .4, e.v, e.e.dir > 0 ? '#fff3c4' : '#ffb3bd', e.big ? 32 : 22); break;
         case 'miss': this.text(e.x, this.mid(e.e) - 30, t('miss'), '#c9d8ff', 20); break;
         case 'heal': this.burst(e.x, this.mid(e.e), '#fff2a8', 6, 60); break;
-        case 'slash': this.burst(e.x, this.mid(e.e), '#fff', 4, 50); break;
+        case 'slash': this.pop('fx_hit', e.x + e.e.dir * 8, this.mid(e.e), 74, .2); break;
         case 'shot': {
           const x0 = e.lord ? LORD_X - 95 : e.e.x + e.e.dir * 35, y0 = e.lord ? this.gy(.4) - 190 : this.mid(e.e), y1 = gm - 45, c = e.c, big = e.aoe > 100 ? 26 : e.lord ? 16 : 10;
           this.add(.2, (X, p) => { X.strokeStyle = c; X.lineCap = 'round'; const q = Math.max(0, p - .35); X.lineWidth = big; X.globalAlpha = .85; X.beginPath(); X.moveTo(x0 + (e.x - x0) * q, y0 + (y1 - y0) * q); X.lineTo(x0 + (e.x - x0) * p, y0 + (y1 - y0) * p); X.stroke(); });
-          if (e.aoe) this.ring(e.x, gm, e.aoe, c, .45); this.burst(e.x, y1, c, e.aoe ? 10 : 4, e.aoe || 50); break;
+          if (e.aoe) { this.ring(e.x, gm, e.aoe, c, .45); if (e.aoe > 100) this.pop('fx_boom', e.x, gm - 70, e.aoe * 1.7, .4); } this.burst(e.x, y1, c, e.aoe ? 10 : 4, e.aoe || 50); break;
         }
         case 'die': {
           const s = e.e, sp = this.spOf(s), y = this.gy(s.lane) - (s.def.fly || 0), h = s.def.h;
@@ -87,7 +95,7 @@
           const m = img.s_meteor;
           this.add(.45, (X, p) => { const x = e.x + 420 * (1 - p), y = gm - 40 - 620 * (1 - p); if (m) X.drawImage(m, x - 110, y - 130, 220, 220 * m.height / m.width); else { X.fillStyle = '#ff7a2a'; X.beginPath(); X.arc(x, y, 60, 0, TAU); X.fill(); } }); break;
         }
-        case 'boom': this.quake(16); this.ring(e.x, gm, e.r * 1.4, '#ffb14a', .6); this.burst(e.x, gm - 40, '#ff6a2a', 22, e.r * 1.3); this.burst(e.x, gm - 40, '#ffe08a', 14, e.r); break;
+        case 'boom': this.quake(16); this.pop('fx_boom', e.x, gm - 90, e.r * 2.2, .6); this.ring(e.x, gm, e.r * 1.4, '#ffb14a', .6); this.burst(e.x, gm - 40, '#ff6a2a', 22, e.r * 1.3); this.burst(e.x, gm - 40, '#ffe08a', 14, e.r); break;
         case 'roar': this.quake(14); for (let i = 0; i < 4; i++) this.add(.6 + i * .16, (X, p) => { X.globalAlpha = (1 - p) * .8; X.strokeStyle = '#b06bff'; X.lineWidth = 18; X.beginPath(); X.arc(LORD_X, gm - 120, 1500 * p, Math.PI * .8, Math.PI * 1.2); X.stroke(); }); break;
         case 'blood': this.add(.9, (X, p) => { X.globalAlpha = .4 * (1 - p); X.fillStyle = '#d01235'; X.fillRect(0, 0, W, 900); }); for (const u of b.units) this.burst(u.x, this.mid(u), '#ff3b5c', 6, 60); break;
         case 'bolt': this.quake(18); this.dark = 1; for (const x of e.xs) {
@@ -132,16 +140,19 @@
       else { X.fillStyle = '#2b1a38'; X.fillRect(-20, -20, W + 40, VH + 40); }
       this.dark = Math.max(0, this.dark - dt * 1.6);
       if (this.dark > 0) { X.fillStyle = `rgba(12,4,24,${this.dark * .6})`; X.fillRect(-20, -20, W + 40, VH + 40); }
+      this.motes(X, Math.floor(b.floor / 6), VH, T);
+      const gate = img.fx_gate; if (gate) { const gh = 300, gw = gh * gate.width / gate.height; X.drawImage(gate, 62 - gw / 2, this.gy(.75) - gh + 14, gw, gh); }
       // 入口光
       const gr = X.createRadialGradient(0, this.gy(.5) - 100, 10, 0, this.gy(.5) - 100, 260); gr.addColorStop(0, 'rgba(255,240,190,.75)'); gr.addColorStop(1, 'rgba(255,240,190,0)');
       X.fillStyle = gr; X.fillRect(-20, 0, 300, VH);
 
       // 魔王
-      const L = b.lord, ls = sprite('lord', 0, L.hurt > .15) || null, ly = this.gy(.3);
+      const L = b.lord, pose = b.over === 'lose' ? 'lord_lose' : b.over === 'win' ? 'lord_win' : L.act > 0 ? 'lord_cast' : 'lord';
+      const ls = sprite(img[pose] ? pose : 'lord', 0, L.hurt > .15 && !b.over), ly = this.gy(.3);
       this.shadow(LORD_X, ly, 95);
       if (ls) {
-        const H = 238 * (1 + Math.sin(T * 2) * .012), wd = 238 * ls.width / ls.height, lean = L.act > 0 ? -.1 * Math.sin(L.act * 9) : 0;
-        X.save(); X.translate(LORD_X + (L.hurt > 0 ? Math.random() * 8 : 0), ly); if (b.over === 'lose') { X.rotate(.5); X.globalAlpha = .6; } X.rotate(lean); X.drawImage(ls, -wd / 2, -H, wd, H); X.restore();
+        const h0 = { lord_lose: 170, lord_win: 290 }[pose] || 238, H = h0 * (1 + Math.sin(T * 2) * .012), wd = h0 * ls.width / ls.height, lean = L.act > 0 ? -.05 * Math.sin(L.act * 9) : 0;
+        X.save(); X.translate(LORD_X + (L.hurt > 0 ? Math.random() * 8 : 0), ly); X.rotate(lean); X.drawImage(ls, -wd / 2, -H, wd, H); X.restore();
       }
       // 角色，由遠到近
       const all = [...b.units, ...b.foes].sort((p, q) => q.lane - p.lane);
@@ -172,7 +183,7 @@
       else if (b.t - (e.hitT ?? -9) < .18) { const p = 1 - (b.t - e.hitT) / .18; rot = e.dir * .28 * p; dx = e.dir * 26 * p; }
       else if (e.moving) { dy -= Math.abs(Math.sin(q)) * 9; rot = Math.sin(q) * .07; if (d.id === 'slime') { sx = 1 + Math.sin(q * 2) * .12; sy = 2 - sx; } }
       else { sy = 1 + Math.sin(T * 4 + e.ph) * .025; sx = 2 - sy; }
-      const sp = e.flash > .05 ? sprite(d.img || (e.dir < 0 ? 'u_' : 'e_') + d.id, 0, true) : sp0;
+      const sp = e.flash > .05 ? sprite(d.img || (e.dir < 0 ? 'u_' : 'e_') + d.id, e.stage, true) : sp0;
       if (e.st === 'special') { const p = 1 - e.tm / e.tm0; X.globalAlpha = .25 + .5 * p; X.fillStyle = d.sp.kind === 'freeze' ? '#a8ecff' : '#ffd35a'; X.beginPath(); X.ellipse(e.x + d.sp.range / 2 * p, y, d.sp.range / 2 * p + 40, 24, 0, 0, TAU); X.fill(); X.globalAlpha = 1; }
       X.save(); X.translate(e.x + dx, y + dy); X.rotate(rot); X.scale(sx, sy);
       if (d.id === 'ghost') X.globalAlpha = .85;
@@ -219,5 +230,5 @@
       this.mt = setInterval(() => { if (document.hidden) return; const r = bass[(i >> 4) % 4]; if (i % 8 === 0) this.tone(r, .5, 'triangle', .07); if (i % 2 === 0) this.tone(r * 2 * 2 ** (mel[(i >> 1) % 8] / 12), .22, 'square', .012); i++; }, 150);
     },
   };
-  Object.assign(g, { Art: { load, sprite, paint, img }, View, Snd });
+  Object.assign(g, { Art: { load, sprite, paint, img, names }, View, Snd });
 })(window);

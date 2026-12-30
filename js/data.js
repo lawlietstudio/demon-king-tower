@@ -1,18 +1,18 @@
 // 遊戲數據：所有數值都喺呢度調。唔掂 DOM，node 模擬器都用同一份。
 (function (g) {
   // 兵種。hp/atk 係 Lv1 數值；range/aoe/speed 用世界單位（戰場闊 1600）
-  // names：三個形態，Lv10、Lv20 進化；tints：進化換色（魔塔傳統）
+  // names：三個形態，Lv10、Lv20 進化，圖係 u_id、u_id_1、u_id_2
   const UNITS = [
-    { id: 'slime', names: ['綠史萊姆', '紅史萊姆', '黑史萊姆王'], cost: 30, cd: 1.6, hp: 130, atk: 12, iv: 1.2, range: 50, speed: 55, kb: 2, h: 78, up: 18, floor: 0, trait: '便宜肉盾，頂住前排', tints: [['color', '#d81f2a', 1, '#ff8a80'], ['color', '#4b3a63', .85, '#8a78a8']] },
-    { id: 'bat', names: ['小蝙蝠', '大蝙蝠', '紅蝙蝠'], cost: 50, cd: 2.4, hp: 95, atk: 20, iv: .8, range: 50, speed: 120, kb: 3, h: 84, fly: 46, up: 22, floor: 0, evade: .3, trait: '飛得快，三成機會閃避', tints: [['hue', '#2f7fe0', 1], ['hue', '#e02f3f', 1]] },
-    { id: 'skeleton', names: ['骷髏人', '骷髏士兵', '骷髏隊長'], cost: 85, cd: 3.6, hp: 260, atk: 38, iv: 1.3, range: 62, speed: 60, kb: 2, h: 112, up: 30, floor: 1, revive: .4, trait: '死咗會砌返好一次', tints: [['color', '#6fb7d8', .45], ['color', '#d99a2b', .6]] },
-    { id: 'mage', names: ['初級法師', '高級法師', '大法師'], cost: 140, cd: 5, hp: 150, atk: 58, iv: 2.4, range: 310, aoe: 75, speed: 45, kb: 2, h: 116, shot: '#8f7bff', up: 40, floor: 2, trait: '遠程範圍魔法', tints: [['hue', '#d9343f', 1], ['hue', '#9b35d9', 1]] },
-    { id: 'golem', names: ['石頭人', '黑曜石人', '金剛石像'], cost: 180, cd: 7, hp: 1050, atk: 34, iv: 2.2, range: 62, speed: 34, kb: 1, h: 140, armor: .2, up: 46, floor: 4, trait: '超硬，受傷減兩成', tints: [['color', '#5a4a86', .7], ['color', '#58c8d8', .6]] },
-    { id: 'ghost', names: ['幽靈', '怨靈', '冥靈'], cost: 160, cd: 6, hp: 270, atk: 46, iv: 1.6, range: 150, speed: 70, kb: 2, h: 112, fly: 16, up: 46, floor: 6, evade: .5, slow: 2.2, shot: '#7fe9ee', trait: '五成閃避，打中會減速', tints: [['color', '#a35bd6', .7], ['color', '#d8425a', .7]] },
-    { id: 'orc', names: ['獸人', '獸人武士', '獸人酋長'], cost: 260, cd: 9, hp: 720, atk: 185, iv: 2.4, range: 78, aoe: 60, speed: 50, kb: 2, h: 138, heroMul: 1.5, up: 60, floor: 8, trait: '一棍掃一片，對勇者傷害 +50%', tints: [['hue', '#d0682a', 1], ['hue', '#b02a3a', 1, '#e08a80']] },
-    { id: 'guard', names: ['金甲衛士', '金甲隊長', '冥甲隊長'], cost: 380, cd: 13, hp: 2100, atk: 115, iv: 1.7, range: 84, speed: 38, kb: 1, h: 142, armor: .3, steady: true, up: 78, floor: 11, trait: '重甲減傷三成，打唔退', tints: [['hue', '#d84a2a', 1], ['hue', '#7b45d0', 1]] },
-    { id: 'vampire', names: ['吸血鬼', '血族伯爵', '血族大公'], cost: 480, cd: 16, hp: 1150, atk: 165, iv: 1, range: 72, speed: 88, kb: 3, h: 138, leech: .4, up: 95, floor: 14, trait: '快攻，傷害四成變回血', tints: [['hue', '#7a3be0', 1], ['hue', '#e0a92f', 1]] },
-    { id: 'dragon', names: ['小魔龍', '魔龍', '滅世魔龍'], cost: 1000, cd: 34, hp: 2500, atk: 520, iv: 3.2, range: 340, aoe: 150, speed: 36, kb: 1, h: 200, shot: '#ff7a2a', up: 130, floor: 17, trait: '遠程龍息，大範圍毀滅', tints: [['hue', '#3b63e0', 1], ['color', '#4a2a6e', .8]] },
+    { id: 'slime', names: ['綠史萊姆', '紅史萊姆', '黑史萊姆王'], cost: 30, cd: 1.6, hp: 130, atk: 12, iv: 1.2, range: 50, speed: 55, kb: 2, h: 78, up: 18, floor: 0, trait: '便宜肉盾，頂住前排' },
+    { id: 'bat', names: ['小蝙蝠', '大蝙蝠', '紅蝙蝠'], cost: 50, cd: 2.4, hp: 95, atk: 20, iv: .8, range: 50, speed: 120, kb: 3, h: 84, fly: 46, up: 22, floor: 0, evade: .3, trait: '飛得快，三成機會閃避' },
+    { id: 'skeleton', names: ['骷髏人', '骷髏士兵', '骷髏隊長'], cost: 85, cd: 3.6, hp: 260, atk: 38, iv: 1.3, range: 62, speed: 60, kb: 2, h: 112, up: 30, floor: 1, revive: .4, trait: '死咗會砌返好一次' },
+    { id: 'mage', names: ['初級法師', '高級法師', '大法師'], cost: 140, cd: 5, hp: 150, atk: 58, iv: 2.4, range: 310, aoe: 75, speed: 45, kb: 2, h: 116, shot: '#8f7bff', up: 40, floor: 2, trait: '遠程範圍魔法' },
+    { id: 'golem', names: ['石頭人', '黑曜石人', '金剛石像'], cost: 180, cd: 7, hp: 1050, atk: 34, iv: 2.2, range: 62, speed: 34, kb: 1, h: 140, armor: .2, up: 46, floor: 4, trait: '超硬，受傷減兩成' },
+    { id: 'ghost', names: ['幽靈', '怨靈', '冥靈'], cost: 160, cd: 6, hp: 270, atk: 46, iv: 1.6, range: 150, speed: 70, kb: 2, h: 112, fly: 16, up: 46, floor: 6, evade: .5, slow: 2.2, shot: '#7fe9ee', trait: '五成閃避，打中會減速' },
+    { id: 'orc', names: ['獸人', '獸人武士', '獸人酋長'], cost: 260, cd: 9, hp: 720, atk: 185, iv: 2.4, range: 78, aoe: 60, speed: 50, kb: 2, h: 138, heroMul: 1.5, up: 60, floor: 8, trait: '一棍掃一片，對勇者傷害 +50%' },
+    { id: 'guard', names: ['金甲衛士', '金甲隊長', '冥甲隊長'], cost: 380, cd: 13, hp: 2100, atk: 115, iv: 1.7, range: 84, speed: 38, kb: 1, h: 142, armor: .3, steady: true, up: 78, floor: 11, trait: '重甲減傷三成，打唔退' },
+    { id: 'vampire', names: ['吸血鬼', '血族伯爵', '血族大公'], cost: 480, cd: 16, hp: 1150, atk: 165, iv: 1, range: 72, speed: 88, kb: 3, h: 138, leech: .4, up: 95, floor: 14, trait: '快攻，傷害四成變回血' },
+    { id: 'dragon', names: ['小魔龍', '魔龍', '滅世魔龍'], cost: 1000, cd: 34, hp: 2500, atk: 520, iv: 3.2, range: 340, aoe: 150, speed: 36, kb: 1, h: 200, shot: '#ff7a2a', up: 130, floor: 17, trait: '遠程龍息，大範圍毀滅' },
   ];
 
   // 冒險者。字母係關卡表用嘅代號

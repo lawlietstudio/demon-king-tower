@@ -1,7 +1,7 @@
 // 介面、存檔、遊戲主迴圈
 {
   const D = DATA, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const KEY = 'demon-king-tower-v1', SOUL = '<svg viewBox="0 0 24 24"><path d="M12 1c1 5 8 7 8 14a8 8 0 0 1-16 0c0-4 3-5 3-9 2 1 3 2 3 4 2-2 3-5 2-9z"/></svg>';
+  const KEY = 'demon-king-tower-v1', SOUL = '<img class="ic" src="assets/i_soul.webp" alt="">', ic = k => `<img class="ic" src="assets/i_${k}.webp" alt="">`;
   const num = Lang.num, heroName = (h, elite) => elite ? t('elite', h.name) : h.name;
   const stars = n => `<span class="stars" aria-label="${t('stars', n)}">${[1, 2, 3].map(i => i <= n ? '★' : '<s>★</s>').join('')}</span>`;
   const spr = (k, st = 0, size = 220, cls = '') => `<canvas data-sp="${k}" data-st="${st}" data-size="${size}" class="${cls}"></canvas>`;
@@ -15,7 +15,7 @@
   save.lang ||= Lang.detect(navigator.languages);
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 
-  let sel = Math.min(save.cleared, 23), b = null, paused = false, view = null, acc = 0, last = 0, endT = 0, bannerT = 0, ready = false;
+  let sel = Math.min(save.cleared, 23), b = null, paused = false, view = null, acc = 0, last = 0, endT = 0, bannerT = 0, cutT = 0, ready = false;
 
   // ---- 切換畫面 ----
   function go(id) {
@@ -26,7 +26,8 @@
     if (id === 'tower') tower(true); if (id === 'hall') hall();
     Snd.music(id === 'battle');
   }
-  function modal(html) { const m = $('#modal'); m.hidden = !html; if (html) { m.firstElementChild.innerHTML = html; Art.paint(m); m.querySelector('button')?.focus({ preventScroll: true }); } }
+  // body 會碌，foot 啲掣永遠見到
+  function modal(body, foot = '') { const m = $('#modal'); m.hidden = !body; if (body) { m.firstElementChild.innerHTML = `<div class="mb">${body}</div><div class="btns">${foot}</div>`; Art.paint(m); m.querySelector('.btns button')?.focus({ preventScroll: true }); } }
 
   // ---- 魔塔選關 ----
   function tower(scroll) {
@@ -34,7 +35,7 @@
     for (let i = 23; i >= 0; i--) {
       if (i % 6 === 5) h += `<h3>${D.CHAPTERS[i / 6 | 0].name}</h3>`;
       const open = i <= save.cleared, done = i < save.cleared;
-      h += `<button class="floor ${done ? 'done' : ''} ${i === sel ? 'on' : ''}" data-f="${i}" ${open ? '' : 'disabled'}><em>${i + 1}F</em><span>${open ? D.FLOORS[i].name : t('notTaken')}</span>${done ? stars(save.stars[i] || 1) : ''}</button>`;
+      h += `<button class="floor ${done ? 'done' : open ? 'open' : ''} ${i === sel ? 'on' : ''}" data-f="${i}" style="--bg:url(../assets/${D.CHAPTERS[i / 6 | 0].bg}.webp);--y:${20 + i % 6 * 12}%" ${open ? '' : 'disabled'}><em>${i + 1}F</em><span>${open ? D.FLOORS[i].name : t('notTaken')}</span>${done ? stars(save.stars[i] || 1) : ''}</button>`;
     }
     const top = $('#floors').scrollTop;
     $('#floors').innerHTML = h; $('#floors').scrollTop = top;
@@ -82,7 +83,7 @@
     save.souls -= c; box[f]++; store();
     const st = D.stageOf(box[f]), evo = u && st > D.stageOf(box[f] - 1);
     Snd.play(evo ? 'evo' : 'up'); hall(); $(`[data-up="${key}"]`)?.focus({ preventScroll: true });
-    if (evo) modal(`<h2>${t('evoTitle')}</h2>${spr('u_' + id, st, 360)}<p>${t('evoMsg', u.names[st - 1], u.names[st])}</p><button data-close>${t('nice')}</button>`);
+    if (evo) modal(`<h2>${t('evoTitle')}</h2><div class="evo">${spr('u_' + id, st - 1, 200)}${spr('u_' + id, st, 360)}</div><p>${t('evoMsg', u.names[st - 1], u.names[st])}</p>`, `<button class="hot" data-close>${t('nice')}</button>`);
   }
 
   // ---- 戰鬥 ----
@@ -95,11 +96,16 @@
     $('#skills').innerHTML = b.skills.map((k, i) => `<button data-i="${i}" aria-label="${k.s.name}" title="${k.s.name}: ${k.s.desc}${t('key', 'QWER'[i])}"><img src="assets/s_${k.s.id}.webp" alt="" draggable="false"><i></i></button>`).join('');
     Art.paint($('#cards'));
     ui = { cards: $$('#cards button').map(e => [e, e.querySelector('i')]), skills: $$('#skills button').map(e => [e, e.querySelector('i')]), prev: {} };
-    $('#hbar').hidden = true;
+    $('#hbar').hidden = $('#cut').hidden = true;
     speed(); banner(`${floor + 1}F ${D.FLOORS[floor].name}`, floor === 0 ? t('hint1') : floor === 1 ? t('hint2') : D.FLOORS[floor].line, 3.4);
     hud();
   }
   function banner(t, s = '', d = 2) { const e = $('#banner'); e.textContent = t; if (s) { const m = document.createElement('small'); m.textContent = s; e.append(m); } e.classList.add('show'); bannerT = d; }
+  // 勇者登場特寫
+  function cutIn(h) {
+    bannerT = .01; const c = $('#cut'); c.innerHTML = `${spr(h.def.img, 0, 512)}<div><b>${heroName(h.def, h.elite)}</b><span>${t('quote', h.def.line)}</span></div>`; Art.paint(c);
+    c.hidden = false; cutT = 2.6;
+  }
   function speed() { $('#speed').textContent = '×' + save.speed; }
   const set = (id, v, fn) => { if (ui.prev[id] !== v) { ui.prev[id] = v; fn(v); } };   // 有變先寫 DOM
   function hud() {
@@ -107,8 +113,8 @@
     set('lhp', (L.hp / L.max * 100).toFixed(1), v => $('#lhp').style.width = v + '%'); T('#lhpt', num(Math.ceil(L.hp)));
     T('#wave', t('wave', b.wave, b.waves.length));
     set('mana', (b.money / b.cap).toFixed(3), v => $('#mana i').style.transform = `scaleX(${v})`); T('#mana b', t('manaBar', b.money | 0, b.cap | 0));
-    set('fur', b.fLv + '|' + (b.money >= b.fCost), () => { const e = $('#furnace'), max = b.fCost === Infinity; e.innerHTML = `${t('furnace')} Lv${b.fLv}<small>${max ? t('max') : t('upCost', b.fCost)}</small>`; e.disabled = b.money < b.fCost; });
-    set('next', b.canCall() ? Math.ceil(b.waveT) : -1, v => { const e = $('#next'); e.hidden = v < 0; e.textContent = t(b.wavesLeft === 1 ? 'callHero' : 'callWave', v); });
+    set('fur', b.fLv + '|' + (b.money >= b.fCost), () => { const e = $('#furnace'), max = b.fCost === Infinity; e.innerHTML = `${ic('furnace')}<span>${t('furnace')} Lv${b.fLv}<small>${max ? t('max') : t('upCost', b.fCost)}</small></span>`; e.disabled = b.money < b.fCost; });
+    set('next', b.canCall() ? Math.ceil(b.waveT) : -1, v => { const e = $('#next'); e.hidden = v < 0; e.innerHTML = ic('horn') + t(b.wavesLeft === 1 ? 'callHero' : 'callWave', v); });
     b.cards.forEach((c, i) => { const [e, o] = ui.cards[i]; set('c' + i, (c.cd / c.u.cd).toFixed(2), v => o.style.transform = `scaleY(${v})`); set('p' + i, b.money < c.u.cost, v => e.classList.toggle('poor', v)); });
     b.skills.forEach((k, i) => { const [e, o] = ui.skills[i]; set('s' + i, Math.ceil(k.cd * 5), () => { const p = k.cd / k.s.cd * 100; o.style.background = p ? `conic-gradient(rgba(29,18,38,.82) ${p}%,transparent 0)` : 'none'; o.textContent = k.cd > 0 ? Math.ceil(k.cd) : ''; }); });
     const h = b.hero; if (h) { set('hb', heroName(h.def, h.elite), v => { $('#hbar').hidden = false; $('#hname').textContent = v; }); set('hhp', (h.hp / h.max * 100).toFixed(1), v => $('#hhp').style.width = v + '%'); }
@@ -120,14 +126,14 @@
     const news = un.units.map(u => `<div>${spr('u_' + u.id)}${t('newUnit', u.names[0])}</div>`).concat(un.skills.map(s => `<div><img src="assets/s_${s.id}.webp" alt="">${t('newSkill', s.name)}</div>`)).join('');
     if (r.win && f < 23 && first) sel = f + 1;
     const fin = first && f === 23;
-    modal(`<h2>${t(fin ? 'fin' : r.win ? 'win' : 'lose')}</h2>${r.win ? stars(r.stars) : ''}
+    modal(`${spr(r.win ? 'lord_win' : 'lord_lose', 0, 320, 'pose')}<h2>${t(fin ? 'fin' : r.win ? 'win' : 'lose')}</h2>${r.win ? stars(r.stars) : ''}
       <p>${t(fin ? 'finMsg' : r.win ? 'star' + r.stars : 'loseMsg')}</p>
-      <div class="souls">${SOUL} +${num(got)}</div>${news ? `<div class="got">${news}</div>` : ''}
-      <div class="btns"><button class="hot" data-to="hall">${t('toHall')}</button>${r.win && f < 23 ? `<button data-fight="${f + 1}">${t('next')}</button>` : `<button data-fight="${f}">${t('again')}</button>`}<button data-to="tower">${t('toTower')}</button></div>`);
+      <div class="souls">${SOUL} +${num(got)}</div>${news ? `<div class="got">${news}</div>` : ''}`,
+      `<button class="hot" data-to="hall">${t('toHall')}</button>${r.win && f < 23 ? `<button data-fight="${f + 1}">${t('next')}</button>` : `<button data-fight="${f}">${t('again')}</button>`}<button data-to="tower">${t('toTower')}</button>`);
   }
   function pause(on) {
     if (!b || b.over || on === paused) return; paused = on;
-    modal(on ? `<h2>${t('paused')}</h2><p>${t('keys')}</p><div class="btns"><button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button></div>` : '');
+    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button>`);
   }
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
@@ -138,12 +144,13 @@
         for (const e of b.ev) {
           view.event(e, b); Snd.play(e.k);
           if (e.k === 'warn') banner(t('heroSoon'), t('heroPrep'), 2.6);
-          if (e.k === 'hero') banner(heroName(e.e.def, e.e.elite), t('quote', e.e.def.line), 2.8);
+          if (e.k === 'hero') cutIn(e.e);
           if (e.k === 'break') bannerT = .01;
           if (e.k === 'charge') banner('', t('charging', e.e.def.sp.name) + (b.skills.length > 1 ? ' ' + t('breakTip') : ''), 1.2);
         }
         b.ev.length = 0;
         if (bannerT > 0 && (bannerT -= dt) <= 0) $('#banner').classList.remove('show');
+        if (cutT > 0 && (cutT -= dt) <= 0) $('#cut').hidden = true;
         view.draw(b, dt); hud();
         if (b.over && (endT += dt) > 1.8) end();
       }
@@ -173,7 +180,7 @@
     modal(`<h2>${t('settings')}</h2><div class="set"><h3>${t('language')}</h3><div class="langs">${Lang.order.map(k => `<button data-lang="${k}" lang="${Lang.packs[k].tag}" aria-pressed="${k === save.lang}">${Lang.packs[k].name}</button>`).join('')}</div>
       <h3>${t('sound')}</h3><button data-sound aria-pressed="${!save.mute}">${t(save.mute ? 'soundOff' : 'soundOn')}</button>
       ${PWA.mode() ? `<h3>${t('install')}</h3>${PWA.mode() === 'ios' ? `<p>${t('installIos')}</p>` : `<button data-install>${t('installBtn')}</button>`}` : ''}
-      <h3>${t('progress')}</h3><button data-reset>${t('reset')}</button></div><button class="hot" data-close>${t('done')}</button>`);
+      <h3>${t('progress')}</h3><button data-reset>${t('reset')}</button></div>`, `<button class="hot" data-close>${t('done')}</button>`);
   }
   // 換語言：換文字、換字體，再重畫而家嗰版
   function language(id) {
@@ -184,6 +191,7 @@
     if ($('#font').href !== href) $('#font').href = href;
     $$('[data-t]').forEach(e => e.innerHTML = t(e.dataset.t));
     for (const k of ['speed', 'pause']) { $('#' + k).title = t(k); $('#' + k).setAttribute('aria-label', t(k)); }
+    $('#nav .settings').setAttribute('aria-label', t('settings'));
     muteUi(); autoUi();
     if (!$('#tower').hidden) tower(); if (!$('#hall').hidden) hall();
   }
@@ -196,7 +204,7 @@
     if (d.lang) { language(d.lang); store(); settings(); return $(`[data-lang="${save.lang}"]`).focus({ preventScroll: true }); }
     if ('sound' in d) { save.mute = !save.mute; store(); muteUi(); settings(); return $('[data-sound]').focus({ preventScroll: true }); }
     if ('install' in d) return PWA.install().then(() => settings());
-    if ('reset' in d) return modal(`<h2>${t('resetQ')}</h2><p>${t('resetMsg')}</p><div class="btns"><button data-close>${t('no')}</button><button class="hot" data-wipe>${t('wipe')}</button></div>`);
+    if ('reset' in d) return modal(`<h2>${t('resetQ')}</h2><p>${t('resetMsg')}</p>`, `<button data-close>${t('no')}</button><button class="hot" data-wipe>${t('wipe')}</button>`);
     if (d.fight) return fight(+d.fight);
     modal(''); if (d.to) go(d.to);
   };
@@ -211,6 +219,7 @@
   });
   document.addEventListener('visibilitychange', () => document.hidden && pause(true));
 
+  window.endNow = end;      // 測試用
   language(save.lang);
   Art.load(p => $('#load i').style.width = p * 100 + '%').then(() => { $('#load').hidden = true; $('#start').hidden = false; requestAnimationFrame(frame); });
 }
