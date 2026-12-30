@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<title>魔王之塔</title>
+<meta name="claude:search" content="魔王之塔係一隻繁體中文網頁塔防遊戲，玩法似貓咪大戰爭：你做魔王，撳掣派史萊姆、骷髏、魔龍等魔塔風怪物出戰，擋住一波波冒險者同最後嘅勇者。有 24 層關卡、四個魔王技能、兵種升級同進化，仲可以開自動戰鬥。粗黑線卡通哥德畫風。Lane battle, tower defense, demon lord game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=WDXL+Lubrifont+TC&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <section id="title" class="screen">
+    <h1>魔王之塔</h1>
+    <p>你去咗沖涼，冒險者就霸佔咗你座塔。<br>召集魔物，逐層打返上去。</p>
+    <div id="load"><i></i></div>
+    <button id="start" class="big" hidden>開始奪塔</button>
+  </section>
+
+  <section id="tower" class="screen" hidden>
+    <div id="floors"></div>
+    <aside id="info"></aside>
+  </section>
+
+  <section id="hall" class="screen" hidden></section>
+
+  <nav id="nav" hidden>
+    <button data-go="tower">魔塔</button><button data-go="hall">強化</button>
+    <span class="souls"><svg viewBox="0 0 24 24"><path d="M12 1c1 5 8 7 8 14a8 8 0 0 1-16 0c0-4 3-5 3-9 2 1 3 2 3 4 2-2 3-5 2-9z"/></svg><b id="souls">0</b></span>
+    <button class="mute" aria-label="聲音開關"></button><button id="reset" aria-label="重設進度">重設</button>
+  </nav>
+
+  <section id="battle" hidden>
+    <header>
+      <div class="lordbar"><span>魔王</span><div class="bar"><i id="lhp"></i><b id="lhpt"></b></div></div>
+      <div id="wave"></div>
+      <div class="tools"><button id="speed" aria-label="遊戲速度"></button><button class="mute" aria-label="聲音開關"></button><button id="pause">暫停</button></div>
+      <div id="hbar" hidden><span id="hname"></span><div class="bar"><i id="hhp"></i></div></div>
+    </header>
+    <div id="field"><canvas id="cv"></canvas><div id="banner" aria-live="polite"></div><button id="next"></button><button id="auto" aria-pressed="false" title="自動出兵同放技能（快捷鍵 A）"></button></div>
+    <footer>
+      <div class="row1"><button id="furnace"></button><div id="mana"><i></i><b></b></div><div id="skills"></div></div>
+      <div id="cards"></div>
+    </footer>
+  </section>
+  <div id="modal" hidden><div role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/auto.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
