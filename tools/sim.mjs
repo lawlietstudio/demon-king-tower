@@ -1,13 +1,10 @@
-// 平衡模擬：node tools/sim.mjs [種子數] [起始種子]。用一個普通水平嘅 bot 由頭打到尾，數每層要打幾多次。
+// 平衡模擬：node tools/sim.mjs [種子數] [起始種子] [v=逐層]。用一個普通水平嘅 bot 由頭打到尾，睇每日（每章）要打幾耐、輸幾多次。
 import '../js/data.js'; import '../js/battle.js'; import '../js/auto.js';
 const D = globalThis.DATA, B = globalThis.Battle;
 const rngOf = s => () => ((s = Math.imul(s ^ s >>> 15, 1 | s) + 0x6D2B79F5 | 0, (s ^ s >>> 14) >>> 0) / 4294967296);
 export function play(floor, save, rng) {
   const b = new B(floor, save, rng);
-  while (!b.over && b.t < 900) {
-    b.step(1 / 30); b.ev.length = 0; globalThis.autoPlay(b);
-    if (process.env.DBG && b.t % 10 < .5) console.log(b.t | 0, b.wave, b.units.length, b.foes.length, b.money | 0, b.lord.hp | 0, b.hero?.hp | 0);
-  }
+  while (!b.over && b.t < 900) { b.step(1 / 30); b.ev.length = 0; globalThis.autoPlay(b); }
   return b;
 }
 function spend(s) {   // 平均咁升，偏好平嗰個
@@ -20,15 +17,27 @@ function spend(s) {   // 平均咁升，偏好平嗰個
     if (c[0] === 'lord' || c[0] === 'furnace') s[c[0]]++; else if (c[0][0] === 'u') s.units[c[0].slice(1)]++; else s.skills[c[0].slice(1)]++;
   }
 }
-const seeds = +process.argv[2] || 3, table = D.FLOORS.map(() => []);
-const from = +process.argv[3] || 1;
+const seeds = +process.argv[2] || 3, from = +process.argv[3] || 1, detail = process.argv[4] === 'v', MAX = 25;
+const days = D.CHAPTERS.map(() => []), floors = D.FLOORS.map(() => []);
 for (let sd = from; sd < from + seeds; sd++) {
   const s = D.newSave(), rng = rngOf(sd * 7919);
-  for (let f = 0; f < 24; f++) {
-    let tries = 0, r, b;
-    do { spend(s); tries++; b = play(f, s, rng); r = b.result(); s.souls += r.win ? r.base * 3 : r.base; } while (!r.win && tries < 15);
-    table[f].push({ tries, t: b.t | 0, stars: r.stars, lord: s.lord, slime: s.units.slime, over: b.over });
-    s.cleared = Math.max(s.cleared, f + 1);
+  for (let ch = 0; ch < D.CHAPTERS.length; ch++) {
+    const day = { sec: 0, tries: 0, stars: 0, stuck: 0 };
+    s.souls += D.tribute(s.cleared, 12);
+    for (let f = ch * D.PER; f < (ch + 1) * D.PER; f++) {
+      let tries = 0, r, b;
+      do {
+        spend(s); tries++; b = play(f, s, rng); r = b.result(); s.souls += r.win ? r.base * 3 : r.base; day.sec += b.t + 15;   // 15 秒：入場、升級
+        if (!r.win && f) { b = play(f - 1, s, rng); day.sec += b.t + 15; day.tries++; const q = b.result(); s.souls += q.base; }   // 輸咗就返落一層儲靈魂
+      } while (!r.win && tries < MAX);
+      day.tries += tries; day.stars += r.stars; if (!r.win) day.stuck++;
+      floors[f].push(`${tries}次 ${b.t | 0}s ${'*'.repeat(r.stars).padEnd(3)} L${s.lord}`);
+      s.cleared = Math.max(s.cleared, f + 1);
+    }
+    day.lv = `L${s.lord}/s${s.units.slime}`; days[ch].push(day);
   }
 }
-table.forEach((r, i) => console.log(`F${i + 1}`.padEnd(4), r.map(x => `${x.tries}次 ${x.t}s ${'*'.repeat(x.stars).padEnd(3)} L${x.lord}/s${x.slime}${x.over === 'win' ? '' : ' FAIL'}`).join('  |  ')));
+if (detail) floors.forEach((r, i) => console.log(`F${i + 1}`.padEnd(4), r.join('  |  ')));
+let bad = 0;
+days.forEach((d, i) => { bad += d.reduce((a, x) => a + x.stuck, 0); console.log(`第${i + 1}日`, d.map(x => `${Math.round(x.sec / 60)}分 ${x.tries}場 ${x.stars}★ ${x.lv}${x.stuck ? ' 卡關' + x.stuck : ''}`).join('  |  ')); });
+process.exit(bad ? 1 : 0);

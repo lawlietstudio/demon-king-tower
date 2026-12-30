@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>魔王之塔</title>
-<meta name="claude:search" content="魔王之塔係一隻繁體中文網頁塔防遊戲，玩法似貓咪大戰爭：你做魔王，撳掣派史萊姆、骷髏、魔龍等魔塔風怪物出戰，擋住一波波冒險者同最後嘅勇者。有 24 層關卡、四個魔王技能、兵種升級同進化，仲可以開自動戰鬥。支援繁中、簡中、English、日本語、한국어。粗黑線卡通哥德畫風。Lane battle, tower defense, demon lord game.">
+<meta name="claude:search" content="魔王之塔係一隻繁體中文網頁塔防遊戲，玩法似貓咪大戰爭：你做魔王，撳掣派史萊姆、骷髏、魔龍等魔塔風怪物出戰，擋住一波波冒險者同最後嘅勇者。有七章 56 層關卡、劇情插圖同真結局、四個魔王技能、兵種升級同進化，仲可以開自動戰鬥。支援繁中、簡中、English、日本語、한국어。粗黑線卡通哥德畫風。Lane battle, tower defense, demon lord game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-48.png">
@@ -17,12 +17,12 @@
 <body>
 <div id="app">
   <section id="title" class="screen">
-    <img class="hero" src="assets/lord.webp" alt="">
     <button class="settings"><img class="ic" src="assets/i_gear.webp" alt=""><span data-t="settings"></span></button>
-    <h1 data-t="title">魔王之塔</h1>
-    <p data-t="intro"></p>
-    <div id="load"><i></i></div>
-    <button id="start" class="big" data-t="start" hidden></button>
+    <div class="logo"><h1 data-t="title">魔王之塔</h1><p data-t="intro"></p></div>
+    <div class="menu">
+      <div id="load"><i></i></div>
+      <button id="start" class="big" hidden><span></span><small></small></button>
+    </div>
   </section>
 
   <section id="tower" class="screen" hidden>
@@ -32,9 +32,13 @@
 
   <section id="hall" class="screen" hidden></section>
 
+  <section id="album" class="screen" hidden></section>
+
   <nav id="nav" hidden>
-    <button data-go="tower"><img class="ic" src="assets/i_tower.webp" alt=""><span data-t="tower"></span></button><button data-go="hall"><img class="ic" src="assets/i_forge.webp" alt=""><span data-t="hall"></span></button>
-    <span class="souls"><img class="ic" src="assets/i_soul.webp" alt=""><b id="souls">0</b></span>
+    <div class="souls"><img class="ic" src="assets/i_soul.webp" alt=""><b id="souls">0</b></div>
+    <button data-go="tower"><img class="ic" src="assets/i_tower.webp" alt=""><span data-t="tower"></span></button>
+    <button data-go="hall"><img class="ic" src="assets/i_forge.webp" alt=""><span data-t="hall"></span></button>
+    <button data-go="album"><img class="ic" src="assets/i_album.webp" alt=""><span data-t="dex"></span></button>
     <button class="settings"><img class="ic" src="assets/i_gear.webp" alt=""><span data-t="settings"></span></button>
   </nav>
 
@@ -51,6 +55,7 @@
       <div id="cards"></div>
     </footer>
   </section>
+  <div id="story" role="dialog" aria-modal="true" hidden><img alt=""><div class="txt"><h2></h2><div class="lines" aria-live="polite"></div><div class="ctl"><button data-skip></button><button class="hot" data-more></button></div></div></div>
   <div id="modal" hidden><div role="dialog" aria-modal="true"></div></div>
 </div>
 <script src="js/data.js"></script>

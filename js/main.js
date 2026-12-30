@@ -2,6 +2,7 @@
 {
   const D = DATA, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const KEY = 'demon-king-tower-v1', SOUL = '<img class="ic" src="assets/i_soul.webp" alt="">', ic = k => `<img class="ic" src="assets/i_${k}.webp" alt="">`;
+  const PER = D.PER, LAST = D.FLOORS.length - 1, isBoss = i => i % PER === PER - 1;
   const num = Lang.num, heroName = (h, elite) => elite ? t('elite', h.name) : h.name;
   const stars = n => `<span class="stars" aria-label="${t('stars', n)}">${[1, 2, 3].map(i => i <= n ? '★' : '<s>★</s>').join('')}</span>`;
   const spr = (k, st = 0, size = 220, cls = '') => `<canvas data-sp="${k}" data-st="${st}" data-size="${size}" class="${cls}"></canvas>`;
@@ -9,41 +10,93 @@
   // ---- 存檔 ----
   let save = D.newSave();
   try {
-    const o = JSON.parse(localStorage.getItem(KEY));
-    if (o && o.v === 1) save = { ...save, ...o, units: { ...save.units, ...o.units }, skills: { ...save.skills, ...o.skills } };
+    const o = D.migrate(JSON.parse(localStorage.getItem(KEY)) || {});
+    if (o.v === 2) save = { ...save, ...o, units: { ...save.units, ...o.units }, skills: { ...save.skills, ...o.skills } };
   } catch { }
   save.lang ||= Lang.detect(navigator.languages);
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
+  const away = save.last ? (Date.now() - save.last) / 36e5 : 0;      // 離開咗幾多個鐘
+  const store = () => { save.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 
-  let sel = Math.min(save.cleared, 23), b = null, paused = false, view = null, acc = 0, last = 0, endT = 0, bannerT = 0, cutT = 0, ready = false;
+  let sel = Math.min(save.cleared, LAST), chap = sel / PER | 0, b = null, paused = false, view = null, acc = 0, last = 0, endT = 0, bannerT = 0, cutT = 0, ready = false;
 
   // ---- 切換畫面 ----
   function go(id) {
-    for (const s of ['title', 'tower', 'hall', 'battle']) $('#' + s).hidden = s !== id;
+    for (const s of ['title', 'tower', 'hall', 'album', 'battle']) $('#' + s).hidden = s !== id;
     $('#nav').hidden = id === 'title' || id === 'battle';
     $$('#nav [data-go]').forEach(x => x.classList.toggle('on', x.dataset.go === id));
     $('#souls').textContent = num(save.souls);
-    if (id === 'tower') tower(true); if (id === 'hall') hall();
+    if (id === 'tower') { chap = sel / PER | 0; tower(); } if (id === 'hall') hall(); if (id === 'album') album(); if (id === 'title') home();
     Snd.music(id === 'battle');
   }
-  // body 會碌，foot 啲掣永遠見到
-  function modal(body, foot = '') { const m = $('#modal'); m.hidden = !body; if (body) { m.firstElementChild.innerHTML = `<div class="mb">${body}</div><div class="btns">${foot}</div>`; Art.paint(m); m.querySelector('.btns button')?.focus({ preventScroll: true }); } }
+  // body 會碌，foot 啲掣永遠見到。art：主圖，橫向擺左邊、直向擺上面
+  function modal(body, foot = '', art = '', tone = '') {
+    const m = $('#modal'), box = m.firstElementChild; m.hidden = !body; if (!body) return;
+    box.className = art ? 'has-art' : ''; box.innerHTML = `${art ? `<div class="art ${tone}">${art}</div>` : ''}<div class="mb">${body}</div><div class="btns">${foot}</div>`;
+    Art.paint(m); m.querySelector('.btns button')?.focus({ preventScroll: true });
+  }
+  function home() {
+    $('#start span').textContent = t(save.cleared ? 'goOn' : 'start');
+    $('#start small').textContent = save.cleared ? t('homeAt', Math.min(save.cleared + 1, LAST + 1), D.stars(save)) : '';
+  }
+
+  // ---- 劇情插圖 ----
+  let tale = null, gifted = false;
+  function story(ids, done) {
+    const id = ids[0]; if (!id) { tale = null; $('#story').hidden = true; return done?.(); }
+    const x = D.SCENES.find(v => v.id === id), e = $('#story'), im = e.querySelector('img');
+    if (!save.seen.includes(id)) { save.seen.push(id); store(); }
+    tale = { x, n: 0, rest: ids.slice(1), done }; im.src = `assets/${id}.webp`; im.style.animation = 'none'; im.offsetWidth; im.style.animation = '';
+    e.querySelector('h2').textContent = x.title; e.querySelector('.lines').innerHTML = ''; e.querySelector('[data-skip]').textContent = t('skip'); e.hidden = false; tell();
+  }
+  function tell() {
+    const { x, rest, done } = tale; if (tale.n >= x.text.length) return story(rest, done);
+    const p = document.createElement('p'); p.textContent = x.text[tale.n++]; $('#story .lines').append(p); p.scrollIntoView({ block: 'nearest' });
+    $('#story [data-more]').textContent = t(tale.n < x.text.length || rest.length ? 'more' : 'done');
+  }
+  $('#story').onclick = e => { if (!tale) return; Snd.play('click'); if (e.target.closest('[data-skip]')) { const { done, rest } = tale; for (const id of rest) if (!save.seen.includes(id)) save.seen.push(id); store(); return story([], done); } tell(); };
+  // ---- 圖鑑：劇情、魔物、冒險者、勇者 ----
+  let tab = 0;
+  const firstSeen = c => D.FLOORS.findIndex(f => f.waves.some(w => w.includes(c)));      // 冒險者第一次出場嘅樓層
+  function dex(k) {   // 每類回傳 [{ id, 圖, 名, 解鎖樓層, 開咗未 }]
+    if (k === 1) return [{ id: 'lord', img: 'lord', name: t('lord'), open: true }, ...D.UNITS.map(u => { const st = D.stageOf(save.units[u.id]); return { id: u.id, img: 'u_' + u.id, st, name: u.names[st], at: u.floor, open: u.floor <= save.cleared, lock: t('locked', u.floor), u }; })];
+    if (k === 2) return Object.entries(D.FOES).map(([c, f]) => { const at = firstSeen(c); return { id: f.id, img: 'e_' + f.id, name: f.name, open: at < save.cleared, lock: t('meet', at + 1), foe: f }; });
+    return D.HEROES.map((h, i) => ({ id: h.id, img: h.img, name: h.name, open: i * PER < save.cleared, lock: t('meet', i * PER + 1), h }));
+  }
+  function album() {
+    const list = tab && dex(tab), n = tab ? list.filter(x => x.open).length : save.seen.length, all = tab ? list.length : D.SCENES.length;
+    $('#album').innerHTML = `<div class="tabs" role="tablist">${t('tabs').map((x, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${x}</button>`).join('')}</div><h2>${t('dex')} <small>${n}/${all}</small></h2>
+      <div class="pics ${tab ? 'who' : ''}">${tab ? list.map(x => x.open ? `<button data-who="${x.id}">${spr(x.img, x.st, 240)}<span>${x.name}</span></button>` : `<div class="lock">${spr(x.img, 0, 240)}<span>${x.lock}</span></div>`).join('') : D.SCENES.map(x => save.seen.includes(x.id)
+        ? `<button data-pic="${x.id}"><img src="assets/${x.id}.webp" alt="" loading="lazy"><span>${x.title}</span></button>`
+        : `<div class="lock"><img src="assets/i_seal.webp" alt=""><span>${x.at === 'all' ? t('needStars', D.stars(save), (LAST + 1) * 3) : t('locked', x.at)}</span></div>`).join('')}</div>`;
+    Art.paint($('#album'));
+  }
+  function who(id) {
+    const x = dex(tab).find(v => v.id === id), lore = x.foe ? Lang.p.foes[id][1] : Lang.p.lore[id], s = x.u ? D.unitStat(x.u, save.units[id]) : x.foe || x.h;
+    const row = s ? `<dl><div><dt>${t('hp')}</dt><dd>${num(s.hp)}</dd></div><div><dt>${t('atk')}</dt><dd>${num(s.atk)}</dd></div></dl>` : '';
+    const forms = x.u ? `<div class="forms" aria-label="${t('forms')}">${[0, 1, 2].map(i => `<div class="${i <= x.st ? '' : 'dim'}">${spr('u_' + id, i, 140)}<small>${i <= x.st ? x.u.names[i] : 'Lv ' + i * 10}</small></div>`).join('')}</div>` : '';
+    modal(`<h2>${x.name}</h2><p class="lore">${lore}</p>${x.h ? `<p class="line">${t('quote', x.h.line)}</p>` : ''}${row}${forms}`, `<button class="hot" data-close>${t('done')}</button>`, spr(x.img, x.st || 0, 512), x.foe || x.h ? 'win' : '');
+  }
+  $('#album').onclick = e => {
+    const x = e.target.closest('button'); if (!x) return; const d = x.dataset; Snd.play('click');
+    if (d.tab) { tab = +d.tab; album(); $('#album').scrollTop = 0; return $(`[data-tab="${tab}"]`).focus({ preventScroll: true }); }
+    if (d.pic) return story([d.pic]); who(d.who);
+  };
 
   // ---- 魔塔選關 ----
-  function tower(scroll) {
-    let h = '';
-    for (let i = 23; i >= 0; i--) {
-      if (i % 6 === 5) h += `<h3>${D.CHAPTERS[i / 6 | 0].name}</h3>`;
-      const open = i <= save.cleared, done = i < save.cleared;
-      h += `<button class="floor ${done ? 'done' : open ? 'open' : ''} ${i === sel ? 'on' : ''}" data-f="${i}" style="--bg:url(../assets/${D.CHAPTERS[i / 6 | 0].bg}.webp);--y:${20 + i % 6 * 12}%" ${open ? '' : 'disabled'}><em>${i + 1}F</em><span>${open ? D.FLOORS[i].name : t('notTaken')}</span>${done ? stars(save.stars[i] || 1) : ''}</button>`;
+  function tower() {
+    let h = `<div class="chaps">${D.CHAPTERS.map((c, i) => { const got = D.FLOORS.slice(0, PER).reduce((n, _, k) => n + (save.stars[i * PER + k] || 0), 0), open = i * PER <= save.cleared;
+      return `<button data-ch="${i}" class="${i === chap ? 'on' : ''}" aria-label="${c.name}" ${open ? '' : 'disabled'}>${open ? `<b>${i + 1}</b><small>${got}★</small>` : ic('seal')}</button>`; }).join('')}</div>
+      <h3>${t('chapter', chap + 1)}<span>${D.CHAPTERS[chap].name}</span></h3><div class="list">`;
+    for (let k = PER - 1; k >= 0; k--) {
+      const i = chap * PER + k, open = i <= save.cleared, done = i < save.cleared;
+      h += `<button class="floor ${done ? 'done' : open ? 'open' : ''} ${isBoss(i) ? 'boss' : ''} ${i === sel ? 'on' : ''}" data-f="${i}" style="order:${k};--bg:url(../assets/${D.CHAPTERS[chap].bg}.webp);--y:${20 + k * 9}%" ${open ? '' : 'disabled'}><em>${i + 1}F</em><span>${open ? D.FLOORS[i].name : t('notTaken')}</span>${done ? stars(save.stars[i] || 1) : ''}</button>`;
     }
-    const top = $('#floors').scrollTop;
-    $('#floors').innerHTML = h; $('#floors').scrollTop = top;
-    if (scroll) { const on = $('.floor.on'), p = $('#floors'); p.scrollTop += on.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight / 2; }
-    const f = D.FLOORS[sel], ch = sel / 6 | 0, hero = D.HEROES[ch], kinds = [...new Set(f.waves.join(' ').match(/[a-z]/g))].slice(0, 7), done = sel < save.cleared;
+    $('#floors').innerHTML = h + '</div>';
+    $('.floor.on')?.scrollIntoView({ block: 'nearest' });
+    const f = D.FLOORS[sel], ch = sel / PER | 0, hero = D.HEROES[ch], kinds = [...new Set(f.waves.join(' ').match(/[a-z]/g))].slice(0, 7), done = sel < save.cleared;
     $('#info').innerHTML = `<h2>${sel + 1}F ${f.name}</h2>
       <div class="scene" style="background-image:url(assets/${D.CHAPTERS[ch].bg}.webp)">${kinds.map((k, i) => spr('e_' + D.FOES[k].id, 0, 160).replace('<canvas', `<canvas style="left:${1 + i * (46 / kinds.length)}%"`)).join('')}${spr(hero.img, 0, 420, 'hero')}</div>
-      <p>${t('info', f.waves.length, heroName(hero, sel % 6 === 5))}</p>
+      <p>${t('info', f.waves.length, heroName(hero, isBoss(sel)))}</p>
       <p class="sub">${SOUL} ${t('reward', num(D.reward(sel) * (done ? 1 : 3)), !done)}</p>
       <div class="say">${spr('lord', 0, 220)}<p>${f.line}</p></div>
       <button class="big" id="fight">${t('fight')}</button>`;
@@ -83,13 +136,14 @@
     save.souls -= c; box[f]++; store();
     const st = D.stageOf(box[f]), evo = u && st > D.stageOf(box[f] - 1);
     Snd.play(evo ? 'evo' : 'up'); hall(); $(`[data-up="${key}"]`)?.focus({ preventScroll: true });
-    if (evo) modal(`<h2>${t('evoTitle')}</h2><div class="evo">${spr('u_' + id, st - 1, 200)}${spr('u_' + id, st, 360)}</div><p>${t('evoMsg', u.names[st - 1], u.names[st])}</p>`, `<button class="hot" data-close>${t('nice')}</button>`);
+    if (evo) modal(`<h2>${t('evoTitle')}</h2><div class="evo">${spr('u_' + id, st - 1, 200)}<b>→</b>${spr('u_' + id, st, 200)}</div><p>${t('evoMsg', u.names[st - 1], u.names[st])}</p>`, `<button class="hot" data-close>${t('nice')}</button>`, spr('u_' + id, st, 512), 'win');
   }
 
   // ---- 戰鬥 ----
   let ui = {};
   function fight(floor) {
-    sel = floor; b = new Battle(floor, save); paused = false; acc = 0; endT = 0; window.__b = b;
+    sel = floor; if (isBoss(floor)) for (const x of D.SCENES) if (x.at === floor + 1) new Image().src = `assets/${x.id}.webp`;
+    b = new Battle(floor, save); paused = false; acc = 0; endT = 0; window.__b = b;
     go('battle'); view ||= new View($('#cv')); view.fit(); view.reset(); modal('');
     $('#cards').innerHTML = b.cards.map((c, i) => `<button data-i="${i}" title="${c.u.trait}${t('key', (i + 1) % 10)}">${spr('u_' + c.u.id, D.stageOf(c.lv), 130)}<span>${c.u.names[D.stageOf(c.lv)]}</span><b>${c.u.cost}</b><i></i></button>`).join('')
       + D.UNITS.slice(b.cards.length).map(u => `<div class="none">${t('lockedShort', u.floor)}</div>`).join('');
@@ -124,16 +178,18 @@
     save.souls += got; if (r.win) { save.cleared = Math.max(save.cleared, f + 1); save.stars[f] = Math.max(save.stars[f] || 0, r.stars); }
     store(); b = null; Snd.music(false);
     const news = un.units.map(u => `<div>${spr('u_' + u.id)}${t('newUnit', u.names[0])}</div>`).concat(un.skills.map(s => `<div><img src="assets/s_${s.id}.webp" alt="">${t('newSkill', s.name)}</div>`)).join('');
-    if (r.win && f < 23 && first) sel = f + 1;
-    const fin = first && f === 23;
-    modal(`${spr(r.win ? 'lord_win' : 'lord_lose', 0, 320, 'pose')}<h2>${t(fin ? 'fin' : r.win ? 'win' : 'lose')}</h2>${r.win ? stars(r.stars) : ''}
+    if (r.win && f < LAST && first) sel = f + 1;
+    const fin = first && f === LAST;
+    const tales = D.SCENES.filter(x => r.win && !save.seen.includes(x.id) && (x.at === 'all' ? D.stars(save) === (LAST + 1) * 3 : first && x.at === f + 1)).map(x => x.id);
+    story(tales, () => modal(`<h2>${t(fin ? 'fin' : r.win ? 'win' : 'lose')}</h2>${r.win ? stars(r.stars) : ''}
       <p>${t(fin ? 'finMsg' : r.win ? 'star' + r.stars : 'loseMsg')}</p>
-      <div class="souls">${SOUL} +${num(got)}</div>${news ? `<div class="got">${news}</div>` : ''}`,
-      `<button class="hot" data-to="hall">${t('toHall')}</button>${r.win && f < 23 ? `<button data-fight="${f + 1}">${t('next')}</button>` : `<button data-fight="${f}">${t('again')}</button>`}<button data-to="tower">${t('toTower')}</button>`);
+      <div class="gain">${SOUL} +${num(got)}</div>${news ? `<div class="got">${news}</div>` : ''}`,
+      `<button class="hot" data-to="hall">${t('toHall')}</button>${r.win && f < LAST ? `<button data-fight="${f + 1}">${t('next')}</button>` : `<button data-fight="${f}">${t('again')}</button>`}<button data-to="tower">${t('toTower')}</button>`,
+      spr(r.win ? 'lord_win' : 'lord_lose', 0, 512), r.win ? 'win' : 'lose'));
   }
   function pause(on) {
     if (!b || b.over || on === paused) return; paused = on;
-    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button>`);
+    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button>`, spr('lord', 0, 512));
   }
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
@@ -171,16 +227,16 @@
   $('#auto').onclick = autoFlip;
   const muteUi = () => { Snd.mute = save.mute; $$('.mute').forEach(x => { x.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z${save.mute ? 'M15.5 8 14 9.5l2.5 2.5-2.5 2.5 1.5 1.5 2.5-2.5 2.5 2.5 1.5-1.5-2.5-2.5L22 9.500 20.500 8 18 10.500z' : 'M15 8.200v7.600a4 4 0 0 0 0-7.600zM15 4.300v2a6 6 0 0 1 0 11.400v2a8 8 0 0 0 0-15.400z'}"/></svg>`; x.title = t(save.mute ? 'soundOff' : 'soundOn'); x.setAttribute('aria-label', x.title); }); };
   $$('.mute').forEach(x => x.onclick = () => { save.mute = !save.mute; store(); muteUi(); });
-  $('#floors').onclick = e => { const x = e.target.closest('[data-f]'); if (x) { sel = +x.dataset.f; Snd.play('click'); tower(); } };
+  $('#floors').onclick = e => { const c = e.target.closest('[data-ch]'); if (c) { chap = +c.dataset.ch; sel = Math.min(save.cleared, chap * PER + PER - 1); Snd.play('click'); return tower(); } const x = e.target.closest('[data-f]'); if (x) { sel = +x.dataset.f; Snd.play('click'); tower(); } };
   $('#info').onclick = e => { if (e.target.closest('#fight')) fight(sel); };
   $('#hall').onclick = e => { const x = e.target.closest('[data-up]'); if (x) upgrade(x.dataset.up); };
   $$('#nav [data-go]').forEach(x => x.onclick = () => { Snd.play('click'); go(x.dataset.go); });
   // ---- 設定 ----
   function settings() {
-    modal(`<h2>${t('settings')}</h2><div class="set"><h3>${t('language')}</h3><div class="langs">${Lang.order.map(k => `<button data-lang="${k}" lang="${Lang.packs[k].tag}" aria-pressed="${k === save.lang}">${Lang.packs[k].name}</button>`).join('')}</div>
-      <h3>${t('sound')}</h3><button data-sound aria-pressed="${!save.mute}">${t(save.mute ? 'soundOff' : 'soundOn')}</button>
+    modal(`<h2>${t('settings')}</h2><div class="set"><section><h3>${t('language')}</h3><div class="langs">${Lang.order.map(k => `<button data-lang="${k}" lang="${Lang.packs[k].tag}" aria-pressed="${k === save.lang}">${Lang.packs[k].name}</button>`).join('')}</div></section>
+      <section><h3>${t('sound')}</h3><button data-sound aria-pressed="${!save.mute}">${t(save.mute ? 'soundOff' : 'soundOn')}</button>
       ${PWA.mode() ? `<h3>${t('install')}</h3>${PWA.mode() === 'ios' ? `<p>${t('installIos')}</p>` : `<button data-install>${t('installBtn')}</button>`}` : ''}
-      <h3>${t('progress')}</h3><button data-reset>${t('reset')}</button></div>`, `<button class="hot" data-close>${t('done')}</button>`);
+      <h3 class="pg">${t('progress')}</h3><button data-reset>${t('reset')}</button></section></div>`, `<button class="hot" data-close>${t('done')}</button>`);
   }
   // 換語言：換文字、換字體，再重畫而家嗰版
   function language(id) {
@@ -192,25 +248,31 @@
     $$('[data-t]').forEach(e => e.innerHTML = t(e.dataset.t));
     for (const k of ['speed', 'pause']) { $('#' + k).title = t(k); $('#' + k).setAttribute('aria-label', t(k)); }
     $('#nav .settings').setAttribute('aria-label', t('settings'));
-    muteUi(); autoUi();
-    if (!$('#tower').hidden) tower(); if (!$('#hall').hidden) hall();
+    muteUi(); autoUi(); home();
+    if (!$('#tower').hidden) tower(); if (!$('#hall').hidden) hall(); if (!$('#album').hidden) album();
   }
   $$('.settings').forEach(x => x.onclick = () => { Snd.play('click'); settings(); });
   $('#modal').onclick = e => {
     const x = e.target.closest('button'); if (!x) return; const d = x.dataset; Snd.play('click');
     if ('resume' in d) return pause(false);
     if ('quit' in d) { b = null; paused = false; modal(''); return go('tower'); }
-    if ('wipe' in d) { save = { ...D.newSave(), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang }; sel = 0; store(); modal(''); return go('tower'); }
+    if ('wipe' in d) { save = { ...D.newSave(), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang }; sel = 0; store(); home(); modal(''); return go('tower'); }
     if (d.lang) { language(d.lang); store(); settings(); return $(`[data-lang="${save.lang}"]`).focus({ preventScroll: true }); }
     if ('sound' in d) { save.mute = !save.mute; store(); muteUi(); settings(); return $('[data-sound]').focus({ preventScroll: true }); }
     if ('install' in d) return PWA.install().then(() => settings());
-    if ('reset' in d) return modal(`<h2>${t('resetQ')}</h2><p>${t('resetMsg')}</p>`, `<button data-close>${t('no')}</button><button class="hot" data-wipe>${t('wipe')}</button>`);
+    if ('reset' in d) return modal(`<h2>${t('resetQ')}</h2><p>${t('resetMsg')}</p>`, `<button data-close>${t('no')}</button><button class="hot" data-wipe>${t('wipe')}</button>`, spr('lord_lose', 0, 512), 'lose');
     if (d.fight) return fight(+d.fight);
     modal(''); if (d.to) go(d.to);
   };
-  $('#start').onclick = () => { Snd.unlock(); Snd.play('hero'); go('tower'); };
+  $('#start').onclick = () => {
+    Snd.unlock(); Snd.play('hero'); go('tower');
+    if (!save.cleared && !save.seen.includes('st_0')) return story(['st_0']);
+    const gift = gifted ? 0 : D.tribute(save.cleared, away); gifted = true;
+    if (gift) { save.souls += gift; store(); $('#souls').textContent = num(save.souls); modal(`<h2>${t('giftTitle')}</h2><p>${t('giftMsg', Math.min(12, Math.floor(away)))}</p><div class="gain">${SOUL} +${num(gift)}</div>`, `<button class="hot" data-close>${t('take')}</button>`, spr('u_slime', D.stageOf(save.units.slime), 512), 'win'); }
+  };
   addEventListener('pointerdown', () => Snd.unlock());
   addEventListener('keydown', e => {
+    if (tale && !e.repeat && (e.key === 'Escape' || e.key === 'ArrowRight')) return e.key === 'Escape' ? $('#story [data-skip]').click() : $('#story [data-more]').click();
     if (!b || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === ' ' || k === 'escape') { e.preventDefault(); return pause(!paused); }
@@ -219,7 +281,7 @@
   });
   document.addEventListener('visibilitychange', () => document.hidden && pause(true));
 
-  window.endNow = end;      // 測試用
+  window.endNow = end; Object.defineProperty(window, '__s', { get: () => save });      // 測試用
   language(save.lang);
   Art.load(p => $('#load i').style.width = p * 100 + '%').then(() => { $('#load').hidden = true; $('#start').hidden = false; requestAnimationFrame(frame); });
 }

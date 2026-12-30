@@ -78,7 +78,7 @@
     }
     spawnFoe(c) {
       if (c === 'H') {
-        const ch = Math.floor(this.floor / 6), d = D.HEROES[ch], end = this.floor % 6 === 5;   // 每章最後一層勇者更強
+        const ch = Math.floor(this.floor / D.PER), d = D.HEROES[ch], end = this.floor % D.PER === D.PER - 1;   // 每章最後一層勇者更強
         const m = this.mul * (end ? 1.2 : 1) * (this.floor === 0 ? .5 : this.floor < 3 ? .75 : 1);
         const h = this.make(d, 1, -30, d.hp * m, d.atk * this.mul * (this.floor === 0 ? .6 : 1));
         h.elite = end;
@@ -147,12 +147,15 @@
       if (e.boss && foesSide && d.aoe && t.x + d.aoe >= FRONT) this.hitLord(atk * .5);
     }
     special(e) {
-      const s = e.def.sp; this.emit('special', { e, kind: s.kind, range: s.range });
+      const s = e.def.sp; let sum = 0; this.emit('special', { e, kind: s.kind, range: s.range });
       for (const u of [...this.units]) {
         const d = this.dist(e, u); if (d < -60 || d > s.range) continue;
-        this.hurt(u, e.atk * s.mul, { sure: true, big: true });
-        if (s.kind === 'freeze') { u.stun = Math.max(u.stun, 2.4); u.ice = 2.4; } else this.push(u, 120);
+        sum += this.hurt(u, e.atk * s.mul, { sure: true, big: true });
+        if (s.kind === 'freeze') { u.stun = Math.max(u.stun, 2.4); u.ice = 2.4; } else if (s.kind === 'time') u.stun = Math.max(u.stun, 2); else this.push(u, 120);
       }
+      if (s.kind === 'drain') { e.hp = Math.min(e.max, e.hp + Math.min(sum * .35, e.max * .08)); this.emit('heal', { e, x: e.x }); }
+      if (s.kind === 'time') for (const k of this.skills) k.cd = Math.min(k.s.cd, k.cd + 3);      // 時間倒流：技能冷卻加三秒
+      if (s.kind === 'summon') for (const c of ['n', 'l', 'n']) { const d = D.FOES[c]; this.foes.push(this.make(d, 1, Math.max(-30, e.x - 50 - 40 * this.rng()), d.hp * this.mul * .6, d.atk * this.mul)); }
       if (e.x + s.range >= LORD_X) this.hitLord(e.atk * s.mul * .5);
       e.sp = e.enraged ? 7 : 10;
     }

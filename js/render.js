@@ -64,12 +64,12 @@
   // 每章唔同嘅飄浮粒子：孢子、雪、火星、花瓣
   motes(X, ch, VH, T) {
     if (calm) return;
-    const [c, vy, r, sway] = [['#c9f58a', -14, 4, 26], ['#ffffff', 38, 4, 18], ['#ffb04a', -46, 3.5, 14], ['#ff9fc0', 24, 5, 40]][ch];
+    const [c, vy, r, sway] = [['#c9f58a', -14, 4, 26], ['#ffffff', 38, 4, 18], ['#ff8fae', 26, 5, 44], ['#ffb04a', -46, 3.5, 14], ['#d9b3ff', 9, 3.5, 30], ['#bfe0ff', -6, 3, 8], ['#ff9fc0', 24, 5, 40]][ch];
     X.fillStyle = c;
     for (let i = 0; i < 34; i++) {
       const a = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1, H = VH + 40;
       const y = (((b * H + vy * (.5 + a) * T) % H) + H) % H - 20, x = a * W + Math.sin(T * .7 + i) * sway;
-      X.globalAlpha = .25 + .5 * Math.abs(Math.sin(T * (.6 + a) + i)); X.beginPath(); X.ellipse(x, y, r * (.6 + b), r * (ch === 3 ? .35 : .6 + b), i + T, 0, TAU); X.fill();
+      X.globalAlpha = .25 + .5 * Math.abs(Math.sin(T * (.6 + a) + i)); X.beginPath(); X.ellipse(x, y, r * (.6 + b), r * (ch === 2 || ch === 6 ? .35 : .6 + b), i + T, 0, TAU); X.fill();
     }
     X.globalAlpha = 1;
   }
@@ -103,7 +103,7 @@
           this.add(.5, (X, p) => { X.globalAlpha = 1 - p * p; X.lineJoin = 'miter'; for (const [c, w] of [['#ff4fd0', 20], ['#fff', 7]]) { X.strokeStyle = c; X.lineWidth = w * (1 - p * .6); X.beginPath(); pts.forEach(([a, y], i) => i ? X.lineTo(a, y) : X.moveTo(a, y)); X.stroke(); } });
         } break;
         case 'special': {
-          this.quake(16); const s = e.e, ice = e.kind === 'freeze', c = ice ? '#a8ecff' : e.kind === 'slash' ? '#ff6a4a' : '#ffe27a';
+          this.quake(16); const s = e.e, c = { freeze: '#a8ecff', slash: '#ff6a4a', drain: '#ff6fa0', summon: '#c79bff', time: '#8fb8ff' }[e.kind] || '#ffe27a';
           this.add(.55, (X, p) => { const q = Math.min(1, p * 2.2); X.globalAlpha = 1 - p; X.fillStyle = c; X.beginPath(); X.moveTo(s.x, gm + 30); X.quadraticCurveTo(s.x + e.range * q, gm - 20, s.x + e.range * q * .9, gm - 230); X.quadraticCurveTo(s.x + e.range * q * .6, gm - 40, s.x, gm - 20); X.fill(); });
           this.ring(s.x, gm, e.range, c, .6); break;
         }
@@ -135,12 +135,12 @@
       const jx = (Math.random() - .5) * this.shake, jy = (Math.random() - .5) * this.shake, k = s * this.dpr;
       const base = () => X.setTransform(k, 0, 0, k, (-this.cam + jx) * k, jy * k);
       base(); const VH = h / s;
-      const bg = img[D.CHAPTERS[Math.floor(b.floor / 6)].bg];
+      const bg = img[D.CHAPTERS[Math.floor(b.floor / D.PER)].bg];
       if (bg) { const bh = Math.max(W * bg.height / bg.width, VH + 60); X.drawImage(bg, -20, VH - bh + Math.min(100, bh - VH - 20), W + 40, bh); }
       else { X.fillStyle = '#2b1a38'; X.fillRect(-20, -20, W + 40, VH + 40); }
       this.dark = Math.max(0, this.dark - dt * 1.6);
       if (this.dark > 0) { X.fillStyle = `rgba(12,4,24,${this.dark * .6})`; X.fillRect(-20, -20, W + 40, VH + 40); }
-      this.motes(X, Math.floor(b.floor / 6), VH, T);
+      this.motes(X, Math.floor(b.floor / D.PER), VH, T);
       const gate = img.fx_gate; if (gate) { const gh = 300, gw = gh * gate.width / gate.height; X.drawImage(gate, 62 - gw / 2, this.gy(.75) - gh + 14, gw, gh); }
       // 入口光
       const gr = X.createRadialGradient(0, this.gy(.5) - 100, 10, 0, this.gy(.5) - 100, 260); gr.addColorStop(0, 'rgba(255,240,190,.75)'); gr.addColorStop(1, 'rgba(255,240,190,0)');
