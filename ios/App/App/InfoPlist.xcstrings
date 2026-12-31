@@ -1,53 +1,65 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "CFBundleDisplayName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demon King Tower"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demon King Tower"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "魔王之塔"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torre del Rey Demonio"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "魔王之塔"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour du Roi Démon"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "魔王の塔"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魔王の塔"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마왕의 탑"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마왕의 탑"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tour du Roi Démon"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魔王之塔"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Torre del Rey Demonio"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魔王之塔"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "App"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

@@ -148,11 +148,19 @@
     $('#cards').innerHTML = b.cards.map((c, i) => `<button data-i="${i}" title="${c.u.trait}${t('key', (i + 1) % 10)}">${spr('u_' + c.u.id, D.stageOf(c.lv), 130)}<span>${c.u.names[D.stageOf(c.lv)]}</span><b>${c.u.cost}</b><i></i></button>`).join('')
       + D.UNITS.slice(b.cards.length).map(u => `<div class="none">${t('lockedShort', u.floor)}</div>`).join('');
     $('#skills').innerHTML = b.skills.map((k, i) => `<button data-i="${i}" aria-label="${k.s.name}" title="${k.s.name}: ${k.s.desc}${t('key', 'QWER'[i])}"><img src="assets/s_${k.s.id}.webp" alt="" draggable="false"><i></i></button>`).join('');
-    Art.paint($('#cards'));
+    Art.paint($('#cards')); fitNames();
     ui = { cards: $$('#cards button').map(e => [e, e.querySelector('i')]), skills: $$('#skills button').map(e => [e, e.querySelector('i')]), prev: {} };
     $('#hbar').hidden = $('#cut').hidden = true;
     speed(); banner(`${t('fl', floor + 1)} ${D.FLOORS[floor].name}`, floor === 0 ? t('hint1') : floor === 1 ? t('hint2') : D.FLOORS[floor].line, 3.4);
     hud();
+  }
+  // 卡名有字長過張卡：縮細嗰個名，唔好由字中間斷開
+  function fitNames() {
+    for (const e of $$('#cards span')) {
+      e.style.fontSize = ''; e.style.overflowWrap = 'normal';
+      for (let z = parseFloat(getComputedStyle(e).fontSize); e.scrollWidth > e.clientWidth && z > 8;) e.style.fontSize = (z -= .5) + 'px';
+      if (e.scrollWidth > e.clientWidth) e.style.overflowWrap = '';      // 縮到底都放唔落先准斷
+    }
   }
   function banner(t, s = '', d = 2) { const e = $('#banner'); e.textContent = t; if (s) { const m = document.createElement('small'); m.textContent = s; e.append(m); } e.classList.add('show'); bannerT = d; }
   // 勇者登場特寫
@@ -297,6 +305,7 @@
     if (gift) { save.souls += gift; store(); $('#souls').textContent = num(save.souls); modal(`<h2>${t('giftTitle')}</h2><p>${t('giftMsg', Math.min(12, Math.floor(away)))}</p><div class="gain">${SOUL} +${num(gift)}</div>`, `<button class="hot" data-close>${t('take')}</button>`, spr('u_slime', D.stageOf(save.units.slime), 512), 'win'); }
   };
   addEventListener('pointerdown', () => Snd.unlock());
+  addEventListener('resize', fitNames);
   addEventListener('keydown', e => {
     if (tale && !e.repeat && (e.key === 'Escape' || e.key === 'ArrowRight')) return e.key === 'Escape' ? $('#story [data-skip]').click() : $('#story [data-more]').click();
     if (!b || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
