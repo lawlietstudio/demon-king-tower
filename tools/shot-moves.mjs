@@ -8,7 +8,7 @@ await cmd('Page.navigate', { url: `http://127.0.0.1:${srv.address().port}/?trial
 await js("(window.__err=[],addEventListener('error',e=>__err.push(e.message)),Snd.mute=true,window.go=s=>document.querySelector(s).click(),__s.seen=DATA.SCENES.map(x=>x.id),__s.cleared=120,__s.auto=false,__s.speed=1,DATA.UNITS.forEach(u=>__s.units[u.id]=25),__s.lord=60,go('#start'),1)"); await w(700);
 await js("(document.querySelector('#modal').hidden||document.querySelector('#modal [data-close]').click(),1)");
 for (const id of ids) {
-  await js(`(__s.deck=[...new Set(['${id === 'fight' ? 'slime' : id}','slime','skeleton','bat','mage','orc','golem','guard','dragon','vampire'])],go('[data-go=tower]'),go('[data-part="0"]'),go('[data-ch="3"]'),go('#fight'),1)`); await w(900);
+  await js(`(go('[data-go=tower]'),go('[data-part="0"]'),go('[data-ch="3"]'),go('#fight'),1)`); await w(900);
   await js(`(()=>{const b=__b,U=k=>DATA.UNITS.find(u=>u.id===k);b.queue=[];b.wavesLeft>0&&(b.waveT=99);b.foes.length=b.units.length=0;
     for(const [i,k] of [...'wwtaklz'].entries()){b.spawnFoe(k);const f=b.foes.at(-1);f.x=620-i*34;f.hp=f.max=9e4}
     const L='${id}'==='fight'?['slime','skeleton','bat','orc','golem','mage','guard','dragon','vampire']:['${id}'];

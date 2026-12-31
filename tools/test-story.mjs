@@ -16,18 +16,17 @@ await js("(__s.dream.cleared=7,go('[data-ch=\"0\"]'),1)"); await win(); ok('no n
 ok('note says what opens next dream', (await js("document.querySelector('#info').textContent")).includes('Beat chapter 8'));
 await js("(go('[data-part=\"1\"]'),__s.cleared=63,go('[data-ch=\"7\"]'),1)"); await win(); ok('chapter 8 story', (await title()) === 'Lost and Found'); await skip();
 ok('mimic joins at army level', (await modal()).includes('Mimic') && await js("__s.units.mimic===38")); ok('next goes to 9-1', (await modal()).includes('Next')); await tower();
-await js("(go('[data-go=hall]'),1)"); ok('team picker', await js("document.querySelectorAll('[data-team]').length===11&&document.querySelectorAll('[data-team][aria-pressed=true]').length===10"));
-await js("(go('[data-team=mimic]'),1)"); ok('full team message', (await modal()).includes('full')); await js("(go('#modal [data-close]'),go('[data-team=bat]'),go('[data-team=mimic]'),go('[data-go=tower]'),go('#fight'),1)");
-ok('mimic in battle, bat rests', await js("__b.cards.length===10&&__b.cards.some(c=>c.u.id==='mimic')&&!__b.cards.some(c=>c.u.id==='bat')"));
-// 自動設定：剔走嘅唔出，排第一嘅先出，重設返預設
-await js("(go('#pause'),go('#modal [data-plan]'),1)"); ok('plan starts dearest first', await js("document.querySelector('.plan li [data-pon]').dataset.pon==='dragon'"));
-await js("([...document.querySelectorAll('[data-pon]')].map(x=>x.dataset.pon).filter(k=>k!=='mimic'&&k!=='skeleton').forEach(k=>go('[data-pon='+k+']')),1)");
-await js("((()=>{for(let i=0;i<12;i++){const x=document.querySelector('[data-pup=skeleton]');if(x.disabled)break;x.click()}})(),1)");
-ok('skeleton moved to the top', await js("__s.plan.order[0]==='skeleton'&&document.querySelector('.plan li [data-pon]').dataset.pon==='skeleton'"));
-await js("(go('[data-pok]'),1)"); ok('back to the pause screen', await js("!!document.querySelector('#modal [data-resume]')"));
-await js("(go('[data-resume]'),__s.auto=true,__b.units.length=0,__b.money=__b.cap,1)"); await wait(3500);
-ok('auto sends only the picked two', await js("(()=>{const k=new Set(__b.units.map(u=>u.def.id));return k.size===2&&k.has('mimic')&&k.has('skeleton')&&__b.units[0].def.id==='skeleton'})()"));
-await js("(__s.auto=false,go('#pause'),go('#modal [data-plan]'),go('[data-pre]'),1)"); ok('reset clears the plan', await js("__s.plan===null")); await js("(go('[data-pok]'),go('[data-resume]'),1)");
+await js("(go('[data-go=hall]'),1)"); ok('no picking on the upgrade page', await js("!document.querySelector('#hall [data-team],#hall [data-plan]')"));
+// 圖鑑：五階任揀
+await js("(go('[data-go=album]'),go('[data-tab=\"1\"]'),go('[data-who=slime]'),1)"); ok('five forms', await js("document.querySelectorAll('[data-form]').length===5")); await js("(go('[data-form=\"4\"]'),1)");
+ok('form 5 picked', await js("document.querySelector('[data-form=\"4\"]').getAttribute('aria-pressed')==='true'&&document.querySelector('#modal h2').textContent==='Cosmic Slime'")); await js("(go('#modal [data-close]'),go('[data-go=tower]'),go('#fight'),1)");
+ok('every monster can fight', await js("__b.cards.length===11"));
+// 自動：每種兵 0 至 3，0 唔出，3 先出
+await js("(go('#prio'),[...document.querySelectorAll('[data-prio]')].map(x=>x.dataset.prio).forEach(k=>{const n=k==='skeleton'?1:k==='mimic'?0:2;for(let i=0;i<n;i++)go('[data-prio='+k+']')}),1)");
+ok('numbers cycle 0-3', await js("__s.prio.skeleton===3&&__s.prio.bat===0&&(__s.prio.mimic??2)===2&&document.querySelector('[data-prio=skeleton] b').textContent==='3'"));
+await js("(go('[data-pok]'),__s.auto=true,__b.units.length=0,__b.money=__b.cap,1)"); await wait(3500);
+ok('auto sends only the picked two, 3 first', await js("(()=>{const k=new Set(__b.units.map(u=>u.def.id));return k.size===2&&k.has('mimic')&&k.has('skeleton')&&__b.units[0].def.id==='skeleton'})()"));
+await js("(__s.auto=false,go('#prio'),go('[data-pre]'),go('[data-pok]'),1)"); ok('reset', await js("Object.keys(__s.prio).length===0"));
 await js("(go('#pause'),go('[data-quit]'),1)");
 await js("(__s.cleared=112,__s.dream.cleared=111,__s.seen=DATA.SCENES.map(x=>x.id).filter(x=>!/^fin/.test(x)),go('[data-part=\"1\"]'),1)");
 ok('final chapter locked with note', (await js("document.querySelector('#info').textContent")).includes('111/112') && await js("document.querySelector('[data-ch=\"14\"]').disabled"));

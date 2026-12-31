@@ -3,10 +3,10 @@
   const D = g.DATA, { W, LORD_X } = D, TAU = Math.PI * 2;
   const calm = g.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FX = ['arc', 'claw', 'thrust', 'quake', 'arrow', 'fire', 'orb', 'wisp', 'paper', 'ball', 'holy', 'bite', 'bats', 'splat', 'spore', 'roll', 'wave', 'circle', 'feather'];
-  const names = [...D.TIPS.filter(x => x.skin && g.Shell.app).flatMap(x => ['', '_cast', '_win', '_lose'].map(p => `lord_${x.skin}${p}`)), 'lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...FX.map(k => 'fx_' + k), ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).filter(f => !f.img).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
+  const names = [...D.TIPS.filter(x => x.skin && g.Shell.app).flatMap(x => ['', '_cast', '_win', '_lose'].map(p => `lord_${x.skin}${p}`)), 'lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...FX.map(k => 'fx_' + k), ...D.UNITS.flatMap(u => ['', '_1', '_2', '_3', '_4'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).filter(f => !f.img).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
   const img = {}, cache = {}, asked = {};
   // 出招圖要打先載，唔好拖慢開場；未載到就用返企定嗰張
-  const need = list => { for (const n of list) if (!img[n] && !asked[n]) { const i = asked[n] = new Image(); i.onload = () => img[n] = i; i.onerror = () => delete asked[n]; i.src = `assets/${n}.webp`; } };
+  const need = (list, then) => { for (const n of list) if (img[n]) then && then(); else if (!asked[n] || then) { const i = asked[n] = new Image(); i.onload = () => { img[n] = i; then && then(); }; i.onerror = () => delete asked[n]; i.src = `assets/${n}.webp`; } };
 
   function load(onStep) {
     let done = 0;
@@ -20,7 +20,8 @@
   const dress = k => { const n = /^lord(_|$)/.test(k) && g.Art.skin ? k.replace('lord', 'lord_' + g.Art.skin) : k; return img[n] ? n : k; };   // 魔王換造型
   function sprite(key, stage = 0, white = false) {
     key = dress(key);
-    const src = (stage && img[`${key}_${stage}`]) || img[key]; if (!src || !white) return src || null;
+    // 未有圖就用低一階
+    let src = null; for (let i = +stage || 0; i > 0 && !src; i--) src = img[`${key}_${i}`]; src ||= img[key]; if (!src || !white) return src || null;
     const k = key + stage + white; if (cache[k]) return cache[k];
     const c = canvas(src.width, src.height), x = c.getContext('2d');
     x.drawImage(src, 0, 0); x.globalCompositeOperation = white === 'fake' ? 'source-atop' : 'source-in'; x.fillStyle = white === 'fake' ? 'rgba(255,120,190,.38)' : '#fff'; x.fillRect(0, 0, c.width, c.height);
@@ -270,7 +271,7 @@
     }
     shadow(x, y, r) { const X = this.x; X.fillStyle = 'rgba(20,8,30,.38)'; X.beginPath(); X.ellipse(x, y, r, r * .2, 0, 0, TAU); X.fill(); }
     actor(e, T, b) {
-      const X = this.x, ex = e.x + (e.ox || 0), d = e.def, sp0 = this.spOf(e), y = this.gy(e.lane), H = d.h * (1 + e.stage * .1) * (e.elite ? 1.15 : 1) * this.big(e.lane), hot = b.t - (e.hitT ?? -9), long = d.sp ? .42 : Math.min(.34, d.iv * .3);
+      const X = this.x, ex = e.x + (e.ox || 0), d = e.def, sp0 = this.spOf(e), y = this.gy(e.lane), H = d.h * [1, 1.1, 1.2, 1.27, 1.34][e.stage] * (e.elite ? 1.15 : 1) * this.big(e.lane), hot = b.t - (e.hitT ?? -9), long = d.sp ? .42 : Math.min(.34, d.iv * .3);
       this.shadow(ex, y, H * .38);
       const pose = dress(this.key(e)) + (e.stage && this.key(e)[0] === 'u' ? '_' + e.stage : '') + '_atk';
       let dx = 0, dy = -(d.fly || 0), rot = 0, sx = 1, sy = 1; const q = T * (d.speed / 9 + 3) + e.ph;

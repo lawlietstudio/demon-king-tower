@@ -84,7 +84,7 @@ Lang.more('en', {
     d13: ['An Eye for an Eye', 'Anyone who falls hurts the opponents standing close by.', ['Article one: you hit it, you share it.', 'Read the contract before you strike.', 'The slime burst. The court calls it self-defence.', 'The small print is longer than the lance.', 'Objection! Objection to the objection!', 'Who wrote this law? ...I signed it.', 'The chicken is a pricey lawyer, but it clucks well.', 'Order! Explode more quietly!']],
     d14: ['Costume Party', 'Both sides swapped clothes. The ones dressed as adventurers are YOUR monsters.', ['Wait, that paladin is my golem?', 'A slime in a thief suit. Where did it put the legs?', 'That dragon said good morning. Suspicious.', 'We fight for justice! ...Ugh.', 'The mage\'s robe is about the same. Money saved.', 'Who is standing on my scarf?', 'The hero plays me better than I do. Unfair.', 'King, what is your costume? Oh. You never changed.']],
   },
-  ui: { helpTip: 'Call a hero tenant to fight for a while', parts: ['Part 1', 'Part 2', 'Dreams'], lockedCh: n => `Beat chapter ${n} to unlock`, dreamNote: n => `Beat chapter ${n} to have the next dream.`, finalNote: (a, b) => `You saw the key in a dream. Finish every dream to open the last chapter: ${a}/${b}`, teamIn: 'In team', teamOut: 'Resting', team: (a, b) => `Team ${a}/${b}`, teamFull: 'The team is full. Rest one monster first.', teamMin: 'Keep at least one monster in the team.',
+  ui: { helpTip: 'Call a hero tenant to fight for a while', parts: ['Part 1', 'Part 2', 'Dreams'], lockedCh: n => `Beat chapter ${n} to unlock`, dreamNote: n => `Beat chapter ${n} to have the next dream.`, finalNote: (a, b) => `You saw the key in a dream. Finish every dream to open the last chapter: ${a}/${b}`,
     dayOff: 'Day off', steal: 'Mana stolen!', tickUs: 'We are fast!', tickFoe: 'They are fast!', late: 'Overtime! They want to go home and hit harder', saleNew: 'New prices!', fin2: 'Home at last', finMsg2: 'You have the tower, and the key.<br>For the truest ending, earn three stars everywhere: both parts and every dream.' },
 });
 // moves
@@ -106,5 +106,26 @@ Lang.more('en', {
     mummy: ["Toilet Roll Trap", "Ties up the first three enemies"],
     duck: ["Bubble Tsunami", "One big wave washes the whole line away"],
   },
-  ui: { boo: "BOO!!", lordN: "Demon King", rank: "Damage", plan: "Auto setup", planTip: "Sends from the top down. Saves mana for whoever is first, unless enemies get close.", planOn: "On", planOff: "Off", planUp: "Move up", planDn: "Move down", planReset: "Use default" },
+  ui: { boo: "BOO!!", lordN: "Demon King", rank: "Damage", plan: "Auto setup", planTip: "Tap to change. 0 stays home, 3 goes first. Lower numbers wait while mana is saved for higher ones, unless enemies get close.", planReset: "Use default" },
+});
+// evolution 4, 5
+Lang.more('en', {
+  evo: {
+    slime: ["Gold Slime", "Cosmic Slime"],
+    bat: ["Storm Bat", "Doomsday Bat"],
+    skeleton: ["Bone General", "Undying Emperor"],
+    mage: ["Astral Sage", "Arch Sorcerer"],
+    golem: ["Magma Golem", "Titan Golem"],
+    ghost: ["Underworld King", "Void Spirit"],
+    orc: ["Orc Warlord", "Orc War God"],
+    guard: ["Dragon Guard", "Eternal Bulwark"],
+    dragon: ["Star Dragon", "Creation Dragon"],
+    vampire: ["Blood Prince", "True Ancestor"],
+    mimic: ["Frost Mimic", "Vault Mimic"],
+    hen: ["Phoenix Hen", "Cosmic Rooster"],
+    shroom: ["Glow Shroom King", "Ancient Shroom"],
+    mummy: ["Pharaoh of Paper", "Silk Three-Ply God"],
+    duck: ["Battleship Duck", "Galaxy Duck"],
+  },
+  ui: { pose: "Attack pose" },
 });

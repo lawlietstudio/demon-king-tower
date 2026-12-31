@@ -4,16 +4,19 @@
 
 份量照每日玩約一個鐘、七日爆機去調（×1 速約 7 個鐘），但冇任何時間鎖，想一口氣肝完都得。
 
-## Version 3（`version3` branch，由 version 2 接落去）
+## 第二部之後（`version4` branch）
 
 - 目標係 30 日份量，一樣冇時間鎖。Version 1 備份喺 `version1` branch。
 - 戰鬥中唔使再升魔力爐：100 秒內自己燒到最旺（`js/battle.js` 嘅 `step`）。
 - 第二部「反攻人間」第 8 至 15 章（64 關）、發夢模式 14 個夢（112 關，每個夢一條怪規則），最終章要發晒所有夢先開。文字喺 `js/lang2/`。
-- 第二部有 5 種新魔物，出戰最多 10 隻，喺「強化」編隊。
+- 第二部有 5 種新魔物，解鎖咗就全部出得戰。
 - 難度：`data.js` 嘅 `HARD` 逐段倍率，由 `node tools/calib.mjs` 校出嚟；打過 200 秒會「加時」。
 - 測試：`node tools/test-damage.mjs`（傷害排名對數）、`node tools/test-story.mjs`、`node tools/test-rules.mjs <資料夾> <0-3>`。
 - 招式：`data.js` 嘅 `MOVES`（冷卻、倍率、範圍），效果喺 `battle.js` 嘅 `move`，畫面喺 `render.js` 嘅 `move`，名喺 `js/lang2/`。普通攻擊嘅樣喺 `LOOK`。出招圖係 `assets/<名>_atk.webp`，頭要同企定嗰張一樣大。`node tools/shot-moves.mjs <資料夾> slime,bat` 用慢鏡截圖。
-- 自動設定：`save.plan`（`off` 唔出嘅兵、`order` 優先次序，`null` 就用預設），`js/auto.js` 用。預設行為影響難度校準，改咗要重新行 `calib.mjs`。
+- 自動：`save.prio` 每種兵 0 至 3（冇寫當 2），0 唔出，數字大先出，`js/auto.js` 用。預設行為影響難度校準，改咗要重新行 `calib.mjs`。
+- 五階：`data.js` 嘅 `STAGES`，圖係 `u_<名>_1` 至 `_4`（加 `_atk` 係出招），第四、五階名喺 `js/lang2/` 嘅 `evo`。
+- 平衡：`node tools/balance.mjs` 量每隻單打幾強，`duo` 量配搭，`tune` 計要乘幾多。
+- GM：試玩網址加 `?gm`，全部解鎖，設定入面可以較等級，獨立存檔。
 - 試玩：網址加 `?trial`，用獨立存檔，一開就去到第二部。`START=trial node tools/sim.mjs 3 1 v` 淨係模擬新內容。
 
 ## 開始
@@ -83,4 +86,4 @@
 
 push 去 `main` 就會自動更新 GitHub Pages。
 
-Version 3 試玩版：https://lawlietstudio.github.io/demon-king-tower/trial/ ，由 `version3` branch 砌。推咗 `version3` 之後要行 `gh workflow run pages.yml` 先會更新。
+試玩版：https://lawlietstudio.github.io/demon-king-tower/trial/ 由 `version3` 砌，https://lawlietstudio.github.io/demon-king-tower/trial2/ 由 `version4` 砌（加 `?gm` 全部解鎖）。推咗之後要行 `gh workflow run pages.yml` 先會更新。

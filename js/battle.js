@@ -2,7 +2,7 @@
 (function (g) {
   const D = g.DATA, { W, LORD_X } = D;
   const FRONT = LORD_X - 70;           // 敵人最遠行到呢度
-  const POP = 32;
+  const POP = 32, GATE = 150;      // GATE：敵人行到呢度先可以出手，唔准企喺場外射人（我哋最遠只去到 170）
 
   class Battle {
     constructor(floor, save, rng = Math.random, dream = false) {
@@ -259,7 +259,7 @@
         if (d.rage && !e.enraged && e.hp < e.max * .35) { e.enraged = true; this.emit('rage', { e, x: e.x }); }
         if (e.st === 'special') { e.tm -= dt; if (e.tm <= 0) { e.st = 'walk'; e.cd = .8; this.special(e); } return; }
         e.sp -= dt;
-        if (e.sp <= 0 && e.st === 'walk' && this.nearest(e, this.units, d.sp.range * .7)) { e.st = 'special'; e.tm = 1.3; e.tm0 = 1.3; this.emit('charge', { e, x: e.x }); return; }
+        if (e.x >= GATE && e.sp <= 0 && e.st === 'walk' && this.nearest(e, this.units, d.sp.range * .7)) { e.st = 'special'; e.tm = 1.3; e.tm0 = 1.3; this.emit('charge', { e, x: e.x }); return; }
       }
       if (e.st === 'cast') { e.tm -= dt; if (e.tm <= 0) { e.st = 'walk'; e.cd = .5; e.mv = d.mv.cd; this.move(e); } return; }
       if (e.st === 'wind') { e.tm -= dt * haste; if (e.tm <= 0) { e.st = 'walk'; e.cd = d.iv * .75 / haste; e.hitT = this.t; this.strike(e); } return; }
@@ -268,7 +268,7 @@
         if (w) { w.hp = Math.min(w.max, w.hp + d.heal * this.mul); e.cd = d.iv; e.hitT = this.t; this.emit('heal', { e: w, x: w.x }); return; }
       }
       const reach = this.rule === 'steam' && d.range >= 140 ? d.range * .45 : d.range;
-      const target = this.nearest(e, foe ? this.units : this.foes, reach) || (foe && e.x + d.range >= FRONT);
+      const target = foe && e.x < GATE ? null : this.nearest(e, foe ? this.units : this.foes, reach) || (foe && e.x + d.range >= FRONT);
       this.settle(e, target, dt);
       if (target && d.mv && !foe && (e.mv -= dt * haste) <= 0 && e.cd <= 0) { e.st = 'cast'; e.tm = .45; e.moving = false; return this.emit('cast', { e, x: e.x }); }
       if (target) { if (e.cd <= 0) { e.st = 'wind'; e.tm = d.iv * .25; } e.moving = false; return; }

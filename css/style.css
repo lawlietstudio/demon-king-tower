@@ -114,7 +114,7 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
 .who .lock{background:#33213fe0}.who .lock canvas{filter:brightness(0) opacity(.45)}
 .lore{line-height:1.6;text-align:start;text-wrap:pretty}.line{color:#a3213f;font-weight:700}
 #modal dl{display:flex;gap:18px;margin:0;font-size:15px}#modal dl div{display:flex;gap:6px}#modal dd{margin:0;font-weight:900}
-.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:330px;font-weight:700}.forms div{display:grid;justify-items:center;align-content:end}.forms canvas{width:min(64px,100%);aspect-ratio:1}.forms small{font-size:12px;line-height:1.25}.forms .dim canvas{filter:brightness(0) opacity(.35)}
+.forms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:330px;font-weight:700}.forms div{display:grid;justify-items:center;align-content:end}.forms canvas{width:min(64px,100%);aspect-ratio:1}.forms small{font-size:12px;line-height:1.25}.forms .dim canvas{filter:brightness(0) opacity(.35)}
 
 /* 劇情：直向上圖下文，橫向左圖右文 */
 #story{position:absolute;inset:0;overflow:hidden;z-index:10;background:var(--ink);display:grid;grid-template-rows:minmax(0,56fr) minmax(0,44fr);cursor:pointer}
@@ -295,8 +295,6 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
 .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
 .parts button{padding:5px 2px;font-size:15px;background:var(--stone);color:var(--paper);white-space:nowrap}
 .parts [aria-selected=true]{background:var(--gold);color:var(--ink)}
-.card .team{margin-top:auto;padding:5px 4px;font-size:14px;background:var(--stone);color:var(--paper)}.card .team+button{margin-top:0}
-.card .team[aria-pressed=true]{background:#2f7d5a;color:#fff}
 #cards button.off canvas{opacity:.25}#cards button.off b{font-size:12px}
 @media(max-height:500px){.parts{gap:4px}.parts button{padding:2px;font-size:13px;border-width:2px;box-shadow:none}}
 @media(max-width:380px){.parts button{font-size:13px;padding:4px 1px;letter-spacing:-.2px}}
@@ -316,14 +314,20 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
 .dmg:not([open]){position:sticky;bottom:0;background:var(--paper);border-radius:9px;z-index:1}
 @media(max-height:350px),(orientation:portrait) and (max-height:640px),(orientation:landscape) and (max-width:700px){.mb:has(.dmg)>.say{display:none}}
 @media(max-width:350px){.dmg summary b{display:none}.dmg summary span{justify-content:space-between}}
-/* 自動設定 */
-ol.plan{list-style:none;margin:0;padding:0;width:min(100%,420px);display:grid;gap:5px;text-align:left}
-.plan li{display:grid;grid-template-columns:20px 40px minmax(0,1fr) auto 44px 44px;align-items:center;gap:6px;font-weight:700;font-size:15px;line-height:1.2}
-#modal .plan canvas{width:40px;height:38px;object-fit:contain}.plan li>b{text-align:center}.plan small{display:block;font-size:12px;opacity:.7}
-#modal .plan button{min-height:44px;min-width:44px;padding:3px 6px;font-size:14px}.plan [data-pon][aria-pressed=true]{background:#2f7d5a;color:#fff}
-.plan .no canvas,.plan .no span,.plan .no>b{opacity:.4}
-button.plan{font:700 14px var(--body,sans-serif);padding:6px 12px;min-height:40px;vertical-align:middle;background:var(--stone);color:var(--paper)}
-@media(max-width:480px){.plan li{grid-template-columns:18px 36px minmax(0,1fr) 44px 44px 44px;gap:4px;font-size:13px}.plan span{overflow-wrap:anywhere;hyphens:auto}#modal .plan canvas{width:36px}}
-
-#modal .plan button{padding:3px 2px;white-space:nowrap}
-@media(max-width:350px){.plan li{grid-template-columns:18px 1fr 44px 44px 44px}.plan span{display:none}}
+/* 自動設定：每種兵 0 至 3 */
+#auto{right:64px}#prio{position:absolute;right:12px;top:12px;background:var(--stone);padding:4px;min-width:44px;min-height:44px}#prio img{width:30px;height:30px;display:block;margin:auto}
+div.plan{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+#modal .plan button{position:relative;padding:4px 3px;min-height:86px;font-size:12px;line-height:1.15;display:grid;justify-items:center;align-content:center;gap:2px;overflow-wrap:anywhere}
+#modal .plan canvas{width:48px;height:44px;object-fit:contain}
+.plan b,#cards [data-p]::before{position:absolute;left:3px;top:3px;min-width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:900 17px/1 var(--body,sans-serif);background:#b9a9c4;color:#1d1226}
+.plan .p1 b,#cards [data-p="1"]::before{background:#8fc7e8}.plan .p2 b,#cards [data-p="2"]::before{background:#7ad08f}.plan .p3 b,#cards [data-p="3"]::before{background:#ffc93c}
+.plan .p0 canvas,.plan .p0 span{opacity:.3}.plan .p3{background:#fff0c0}
+#cards [data-p]::before{content:attr(data-p);min-width:17px;height:17px;border-radius:5px;font-size:12px;z-index:1}
+/* 第二部過咗十隻兵：直向三行，橫向一行或者兩行 */
+@media(min-width:701px) and (orientation:landscape){#cards.many{grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}}
+@media(orientation:portrait){#cards.many{gap:5px}#cards.many button{min-height:62px}#cards.many canvas{height:34px;width:34px}#cards.many span{font-size:11px}#cards.many b{font-size:14px;line-height:1.1}}
+@media(orientation:portrait) and (max-height:700px){#cards.many span{display:none}#cards.many button{min-height:52px}}
+@media(max-width:700px) and (orientation:landscape){#cards.many{grid-template-columns:repeat(8,minmax(0,1fr))}#cards.many button{min-height:44px}#cards.many canvas{height:26px;width:30px}}
+/* 圖鑑逐階揀 */
+#modal .forms{max-width:400px;gap:5px}#modal .forms button{padding:3px 1px;min-height:62px;display:grid;justify-items:center;align-content:end;font-size:12px}#modal .forms canvas{width:min(46px,100%)}#modal .forms button[aria-pressed=true]{background:var(--gold)}
+@media(max-height:500px) and (orientation:landscape){#prio{top:6px;min-height:38px;padding:2px}#prio img{width:26px;height:26px}#modal .plan button{min-height:70px}#modal .plan canvas{height:34px}}

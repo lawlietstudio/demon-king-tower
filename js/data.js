@@ -3,22 +3,22 @@
   // 兵種。hp/atk 係 Lv1 數值；range/aoe/speed 用世界單位（戰場闊 1600）
   // names：三個形態，Lv10、Lv20 進化，圖係 u_id、u_id_1、u_id_2
   const UNITS = [
-    { id: 'slime', names: ['綠史萊姆', '紅史萊姆', '黑史萊姆王'], cost: 30, cd: 1.6, hp: 130, atk: 12, iv: 1.2, range: 50, speed: 55, kb: 2, h: 78, up: 18, floor: 0, trait: '便宜肉盾，頂住前排' },
-    { id: 'bat', names: ['小蝙蝠', '大蝙蝠', '紅蝙蝠'], cost: 50, cd: 2.4, hp: 95, atk: 20, iv: .8, range: 50, speed: 120, kb: 3, h: 84, fly: 46, up: 22, floor: 0, evade: .3, trait: '飛得快，三成機會閃避' },
-    { id: 'skeleton', names: ['骷髏人', '骷髏士兵', '骷髏隊長'], cost: 85, cd: 3.6, hp: 260, atk: 38, iv: 1.3, range: 62, speed: 60, kb: 2, h: 112, up: 30, floor: 1, revive: .4, trait: '死咗會砌返好一次' },
-    { id: 'mage', names: ['初級法師', '高級法師', '大法師'], cost: 140, cd: 5, hp: 150, atk: 58, iv: 2.4, range: 310, aoe: 75, speed: 45, kb: 2, h: 116, shot: '#8f7bff', up: 40, floor: 3, trait: '遠程範圍魔法' },
-    { id: 'golem', names: ['石頭人', '黑曜石人', '金剛石像'], cost: 180, cd: 7, hp: 1050, atk: 34, iv: 2.2, range: 62, speed: 34, kb: 1, h: 140, armor: .2, up: 46, floor: 8, trait: '超硬，受傷減兩成' },
-    { id: 'ghost', names: ['幽靈', '怨靈', '冥靈'], cost: 160, cd: 6, hp: 270, atk: 46, iv: 1.6, range: 150, speed: 70, kb: 2, h: 112, fly: 16, up: 46, floor: 12, evade: .5, slow: 2.2, shot: '#7fe9ee', trait: '五成閃避，打中會減速' },
-    { id: 'orc', names: ['獸人', '獸人武士', '獸人酋長'], cost: 260, cd: 9, hp: 720, atk: 185, iv: 2.4, range: 78, aoe: 60, speed: 50, kb: 2, h: 138, heroMul: 1.5, up: 60, floor: 16, trait: '一棍掃一片，對勇者傷害 +50%' },
-    { id: 'guard', names: ['金甲衛士', '金甲隊長', '冥甲隊長'], cost: 380, cd: 13, hp: 2100, atk: 115, iv: 1.7, range: 84, speed: 38, kb: 1, h: 142, armor: .3, steady: true, up: 78, floor: 24, trait: '重甲減傷三成，打唔退' },
-    { id: 'dragon', names: ['小魔龍', '魔龍', '滅世魔龍'], cost: 1000, cd: 34, hp: 2500, atk: 520, iv: 3.2, range: 340, aoe: 150, speed: 36, kb: 1, h: 200, shot: '#ff7a2a', up: 130, floor: 32, trait: '遠程龍息，大範圍毀滅' },
-    { id: 'vampire', names: ['吸血鬼', '血族伯爵', '血族大公'], cost: 480, cd: 16, hp: 1150, atk: 165, iv: 1, range: 72, speed: 88, kb: 3, h: 138, leech: .4, up: 95, floor: 40, trait: '快攻，傷害四成變回血' },
+    { id: 'slime', names: ['綠史萊姆', '紅史萊姆', '黑史萊姆王'], cost: 30, cd: 1.6, hp: 390, atk: 36, iv: 1.2, range: 50, aoe: 45, speed: 55, kb: 2, h: 78, up: 18, floor: 0, trait: '便宜肉盾，頂住前排' },
+    { id: 'bat', names: ['小蝙蝠', '大蝙蝠', '紅蝙蝠'], cost: 50, cd: 2.4, hp: 153, atk: 32, iv: .8, range: 50, aoe: 45, speed: 120, kb: 3, h: 84, fly: 46, up: 22, floor: 0, evade: .3, trait: '飛得快，三成機會閃避' },
+    { id: 'skeleton', names: ['骷髏人', '骷髏士兵', '骷髏隊長'], cost: 85, cd: 3.6, hp: 380, atk: 56, iv: 1.3, range: 62, aoe: 55, speed: 60, kb: 2, h: 112, up: 30, floor: 1, revive: .4, trait: '死咗會砌返好一次' },
+    { id: 'mage', names: ['初級法師', '高級法師', '大法師'], cost: 140, cd: 5, hp: 189, atk: 73, iv: 2.4, range: 310, aoe: 75, speed: 45, kb: 2, h: 116, shot: '#8f7bff', up: 40, floor: 3, trait: '遠程範圍魔法' },
+    { id: 'golem', names: ['石頭人', '黑曜石人', '金剛石像'], cost: 180, cd: 7, hp: 1290, atk: 42, iv: 2.2, range: 62, aoe: 65, speed: 34, kb: 1, h: 140, armor: .2, up: 46, floor: 8, trait: '超硬，受傷減兩成' },
+    { id: 'ghost', names: ['幽靈', '怨靈', '冥靈'], cost: 160, cd: 6, hp: 198, atk: 34, iv: 1.6, range: 150, aoe: 60, speed: 70, kb: 2, h: 112, fly: 16, up: 46, floor: 12, evade: .5, slow: 2.2, shot: '#7fe9ee', trait: '五成閃避，打中會減速' },
+    { id: 'orc', names: ['獸人', '獸人武士', '獸人酋長'], cost: 260, cd: 9, hp: 720, atk: 185, iv: 2.4, range: 78, aoe: 75, speed: 50, kb: 2, h: 138, heroMul: 1.5, up: 60, floor: 16, trait: '一棍掃一片，對勇者傷害 +50%' },
+    { id: 'guard', names: ['金甲衛士', '金甲隊長', '冥甲隊長'], cost: 380, cd: 13, hp: 1200, atk: 66, iv: 1.7, range: 84, aoe: 65, speed: 38, kb: 1, h: 142, armor: .3, steady: true, up: 78, floor: 24, trait: '重甲減傷三成，打唔退' },
+    { id: 'dragon', names: ['小魔龍', '魔龍', '滅世魔龍'], cost: 1000, cd: 34, hp: 870, atk: 181, iv: 3.2, range: 340, aoe: 150, speed: 36, kb: 1, h: 200, shot: '#ff7a2a', up: 130, floor: 32, trait: '遠程龍息，大範圍毀滅' },
+    { id: 'vampire', names: ['吸血鬼', '血族伯爵', '血族大公'], cost: 480, cd: 16, hp: 550, atk: 79, iv: 1, range: 72, aoe: 70, speed: 88, kb: 3, h: 138, leech: .4, up: 95, floor: 40, trait: '快攻，傷害四成變回血' },
     // 第二部加入嘅魔物，名喺 js/lang2/
-    { id: 'mimic', cost: 120, cd: 5, hp: 430, atk: 54, iv: 1.5, range: 60, speed: 62, kb: 2, h: 104, up: 44, floor: 64, bounty: 30 },
-    { id: 'hen', cost: 75, cd: 4.5, hp: 105, atk: 23, iv: .7, range: 48, speed: 100, kb: 2, h: 70, up: 26, floor: 72, pack: 3 },
-    { id: 'shroom', cost: 110, cd: 5, hp: 240, atk: 46, iv: 1.6, range: 58, speed: 48, kb: 1, h: 98, up: 40, floor: 80, burst: 3.5 },
-    { id: 'mummy', cost: 300, cd: 10, hp: 1300, atk: 95, iv: 1.5, range: 70, speed: 42, kb: 1, h: 128, armor: .1, up: 64, floor: 88, wrap: .3 },
-    { id: 'duck', cost: 850, cd: 30, hp: 6400, atk: 200, iv: 2.2, range: 100, aoe: 90, speed: 30, kb: 1, h: 210, steady: true, up: 120, floor: 96, bump: 90 },
+    { id: 'mimic', cost: 120, cd: 5, hp: 590, atk: 75, iv: 1.5, range: 60, aoe: 55, speed: 62, kb: 2, h: 104, up: 44, floor: 64, bounty: 30 },
+    { id: 'hen', cost: 75, cd: 4.5, hp: 146, atk: 32, iv: .7, range: 48, aoe: 40, speed: 100, kb: 2, h: 70, up: 26, floor: 72, pack: 3 },
+    { id: 'shroom', cost: 110, cd: 5, hp: 360, atk: 68, iv: 1.6, range: 58, aoe: 60, speed: 48, kb: 1, h: 98, up: 40, floor: 80, burst: 3.5 },
+    { id: 'mummy', cost: 300, cd: 10, hp: 1070, atk: 78, iv: 1.5, range: 70, aoe: 60, speed: 42, kb: 1, h: 128, armor: .1, up: 64, floor: 88, wrap: .3 },
+    { id: 'duck', cost: 850, cd: 30, hp: 2570, atk: 80, iv: 2.2, range: 100, aoe: 90, speed: 30, kb: 1, h: 210, steady: true, up: 120, floor: 96, bump: 90 },
   ];
 
   // 每隻魔物一招：打緊交先會儲，儲滿就自動出。cd 秒數；名同介紹喺 js/lang2/ 嘅 moves
@@ -220,19 +220,19 @@
   ];
 
   const HELP = { id: 'help', cd: 50, dur: 14 };      // 第二部：叫租客（熱血勇者）幫手
-  const HARD = [0.4, 3.05, 1.1, 0.87, 1.02, 1.02, 1.99, 1.1, 0.87, 1.2, 14, 0.87, 7.78, 3.88, 5.07, 14, 0.55, 11.01, 10.71, 5.07, 12.57, 10.17];
-  const MAX_LV = 120, DECK = 10;
-  const stageOf = lv => lv >= 20 ? 2 : lv >= 10 ? 1 : 0;
+  const HARD = [2.33, 3.88, 1.99, 3.88, 2.33, 3.05, 1.4, 1.1, 4.68, 1.1, 1.99, 1.02, 1.4, 1.99, 1.69, 1.4, 1.99, 14, 3.3, 6.44, 3.05, 3.3, 14, 3.88, 7.5, 6.44, 11.93, 5.49, 11.93];
+  const MAX_LV = 120;
+  const STAGES = [1, 10, 20, 40, 60], stageOf = lv => STAGES.findLastIndex(x => lv >= x);      // 五階，幾多級進化
   const pow = Math.pow;
   for (const d of [...UNITS, ...Object.values(FOES), ...HEROES]) { d.look = LOOK[d.id]; if (d.range < 140) d.range += GAP; }
   for (const u of UNITS) u.mv = MOVES[u.id];
   g.DATA = {
-    UNITS, FOES, HEROES, CHAPTERS, PER, FLOORS, SCENES, TIPS, SKILLS, HELP, DREAMS, TOWER, DECK, MAX_LV, HARD, stageOf,
+    UNITS, FOES, HEROES, CHAPTERS, PER, FLOORS, SCENES, TIPS, SKILLS, HELP, DREAMS, TOWER, MAX_LV, HARD, STAGES, stageOf,
     W: 1600, LORD_X: 1490,
     // 難度同獎勵嘅層數：第一部 0–55；之後每 24 層係一章故事加兩個夢；最終章最後
     at: (f, dream) => dream ? DREAMS[f / PER | 0].lv + f % PER : f < TOWER ? f : TOWER + ((f - TOWER) / PER | 0) * 24 + f % PER,
-    // HARD：第二部逐段難度（tools/calib.mjs 校出嚟）。血乘開方，攻擊乘足，唔好拖長場仗
-    hard: n => n < TOWER ? 1 : HARD[(n - TOWER) / PER | 0] || 1, sharp: n => Math.sqrt(g.DATA.hard(n)),
+    // HARD：由第一章起逐段難度（tools/calib.mjs 校出嚟）。血乘開方，攻擊乘足，唔好拖長場仗
+    hard: n => HARD[n / PER | 0] || 1, sharp: n => Math.sqrt(g.DATA.hard(n)),
     foeMul: n => Math.sqrt(g.DATA.hard(n)) * g.DATA.baseMul(n),
     baseMul: n => n > 63 ? g.DATA.baseMul(63) * pow(1.032, n - 63) : pow(1.11, Math.min(n, 24)) * pow(1.09, Math.max(0, Math.min(n, 48) - 24)) * pow(1.065, Math.max(0, n - 48)) * (n < TOWER ? 1 : 1.6 + .07 * Math.min(8, n - TOWER)),   // n 由 0 起；後段收慢，因為升級越嚟越貴
     unitStat: (u, lv) => { const m = pow(1.09, lv - 1) * pow(1.2, stageOf(lv)); return { hp: u.hp * m, atk: u.atk * m }; },
@@ -255,16 +255,18 @@
       for (let i = 0; i < c; i++) stars[i] = s.stars?.[Math.min(s.cleared - 1, Math.floor(i * 3 / 5))] || 1;
       return { ...s, v: 2, cleared: c, stars, seen: SCENES.filter(x => c && x.at !== 'all' && x.at <= c).map(x => x.id) };
     },
-    // 出戰隊伍：未揀過就用最早解鎖嗰十隻
-    deck: s => { const open = UNITS.filter(u => u.floor <= s.cleared); return (s.deck ? open.filter(u => s.deck.includes(u.id)) : open).slice(0, DECK); },
+    deck: s => UNITS.filter(u => u.floor <= s.cleared),      // 解鎖咗就全部出得戰
     // 新魔物加入：第二部嘅新兵等級跟返大隊，唔使由一級練起
-    join: (s, n) => { for (const u of UNITS) if (u.floor === n && n > TOWER) { s.units[u.id] = Math.max(s.units[u.id], s.lord - 2); if (s.deck && s.deck.length < DECK) s.deck.push(u.id); } },
+    join: (s, n) => { for (const u of UNITS) if (u.floor === n && n > TOWER) { s.units[u.id] = Math.max(s.units[u.id], s.lord - 2); } },
     dreamNeed: i => i ? TOWER + ((i >> 1) + 1) * PER : TOWER,      // 要打到第幾層先發到第 i 個夢
     openDream: (s, i) => s.dream.cleared >= i * PER && s.cleared >= g.DATA.dreamNeed(i),
     openFinal: s => s.cleared >= FLOORS.length - PER && s.dream.cleared >= DREAMS.length * PER,
     everyStar: s => g.DATA.stars(s) + DREAMS.reduce((n, _, i) => n + [...Array(PER)].reduce((m, _, k) => m + (s.dream.stars[i * PER + k] || 0), 0), 0),
     // 試玩版存檔：第一部啱啱爆機嘅水平
     trialSave: () => { const s = g.DATA.newSave(); return { ...s, seen: SCENES.filter(x => x.at <= TOWER && !/^st_7/.test(x.id)).map(x => x.id), souls: 60000, cleared: TOWER, stars: Object.fromEntries(FLOORS.slice(0, TOWER).map((_, i) => [i, i % 4 ? 3 : 2])), lord: 33, furnace: 32, units: Object.fromEntries(UNITS.map(u => [u.id, u.up < 35 ? 37 : u.up < 70 ? 33 : 29])), skills: Object.fromEntries(SKILLS.map(k => [k.id, 32])) }; },
-    newSave: () => ({ v: 2, seen: [], last: 0, dream: { cleared: 0, stars: {} }, souls: 0, cleared: 0, stars: {}, deck: null, plan: null, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false, skin: '' }),
+    // GM：全部解鎖，等級一齊較
+    gmSave: (lv = 85) => { const s = g.DATA.newSave(), star = n => Object.fromEntries([...Array(n)].map((_, i) => [i, 3])); return { ...s, seen: SCENES.map(x => x.id), souls: 1e15, cleared: FLOORS.length, stars: star(FLOORS.length), dream: { cleared: DREAMS.length * PER, stars: star(DREAMS.length * PER) }, ...g.DATA.gmLevel(lv) }; },
+    gmLevel: lv => ({ lord: lv, furnace: lv, units: Object.fromEntries(UNITS.map(u => [u.id, lv])), skills: Object.fromEntries(SKILLS.map(k => [k.id, lv])) }),
+    newSave: () => ({ v: 2, seen: [], last: 0, dream: { cleared: 0, stars: {} }, souls: 0, cleared: 0, stars: {}, prio: {}, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false, skin: '' }),
   };
 })(typeof window !== 'undefined' ? window : globalThis);

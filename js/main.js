@@ -1,8 +1,9 @@
 // 介面、存檔、遊戲主迴圈
 {
   const D = DATA, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const TEST = /[?&]trial\b/.test(location.search) || /\/trial\//.test(location.pathname);      // 試玩版：獨立存檔，一開就去到第二部
-  const KEY = TEST ? 'demon-king-tower-trial' : 'demon-king-tower-v1', SOUL = '<img class="ic" src="assets/i_soul.webp" alt="">', ic = k => `<img class="ic" src="assets/i_${k}.webp" alt="">`;
+  const LAB = /\/trial2?\//.test(location.pathname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const GM = LAB && /[?&]gm\b/.test(location.search), TEST = GM || /[?&]trial\b/.test(location.search) || /\/trial2?\//.test(location.pathname);      // 試玩版：獨立存檔，一開就去到第二部。GM：全部解鎖
+  const OLD = 'demon-king-tower-trial', KEY = GM ? 'demon-king-tower-gm' : TEST ? 'demon-king-tower-trial2' : 'demon-king-tower-v1', SOUL = '<img class="ic" src="assets/i_soul.webp" alt="">', ic = k => `<img class="ic" src="assets/i_${k}.webp" alt="">`;
   const PER = D.PER, LAST = D.FLOORS.length - 1, isBoss = i => i % PER === PER - 1;
   const num = Lang.num, heroName = (h, elite, dream) => dream ? t('dreamer', h.name) : elite ? t('elite', h.name) : h.name;
   const flr = i => i < D.TOWER ? t('fl', i + 1) : `${(i / PER | 0) + 1}-${i % PER + 1}`;      // 第二部唔再係塔，用「章-關」
@@ -11,14 +12,14 @@
 
   // ---- 存檔 ----
   let save = D.newSave();
-  if (TEST) save = D.trialSave();
+  const fresh = () => GM ? D.gmSave() : TEST ? D.trialSave() : D.newSave(); save = fresh();
   try {
-    const o = D.migrate(JSON.parse(localStorage.getItem(KEY)) || {});
+    const o = D.migrate(JSON.parse(localStorage.getItem(KEY) || (TEST && !GM && localStorage.getItem(OLD)) || null) || {});
     if (o.v === 2) save = { ...save, ...o, units: { ...save.units, ...o.units }, skills: { ...save.skills, ...o.skills } };
   } catch { }
   save.lang ||= Lang.detect(navigator.languages);
   const away = save.last ? (Date.now() - save.last) / 36e5 : 0;      // 離開咗幾多個鐘
-  const store = () => { save.last = Date.now(); const s = JSON.stringify(save); try { localStorage.setItem(KEY, s); } catch { } Shell.save(s); };
+  const store = () => { if (GM) save.souls = 1e15; save.last = Date.now(); const s = JSON.stringify(save); try { localStorage.setItem(KEY, s); } catch { } Shell.save(s); };
 
   // 發夢模式同正常模式共用選關畫面，進度分開計
   let dream = false;
@@ -81,11 +82,15 @@
         : `<div class="lock"><img src="assets/i_seal.webp" alt=""><span>${x.at === 'all' ? t('needStars', D.towerStars(save), D.TOWER * 3) : x.at === 'every' ? t('needStars', D.everyStar(save), (LAST + 1 + D.DREAMS.length * PER) * 3) : typeof x.at === 'string' ? t('dreamLock') : lockTip(x.at)}</span></div>`).join('') + D.TIPS.filter(x => Shell.owned.includes(x.id)).map(x => `<button data-pic="${x.pic}"><img src="assets/${x.pic}.webp" alt="" loading="lazy"><span>${x.title}</span></button>`).join('')}</div>`;
     Art.paint($('#album'));
   }
-  function who(id) {
+  let form = 0, act = false, whoId = '';
+  function who(id, pick) {
     const x = dex(tab).find(v => v.id === id), lore = x.foe ? Lang.p.foes[id][1] : Lang.p.lore[id], s = x.u ? D.unitStat(x.u, save.units[id]) : x.foe || x.h;
     const row = s ? `<dl><div><dt>${t('hp')}</dt><dd>${num(s.hp)}</dd></div><div><dt>${t('atk')}</dt><dd>${num(s.atk)}</dd></div></dl>` : '';
-    const forms = x.u ? `<div class="forms" aria-label="${t('forms')}">${[0, 1, 2].map(i => `<div class="${i <= x.st ? '' : 'dim'}">${spr('u_' + id, i, 140)}<small>${i <= x.st ? x.u.names[i] : 'Lv ' + i * 10}</small></div>`).join('')}</div>` : '';
-    modal(`<h2>${x.name}</h2><p class="lore">${lore}</p>${x.h ? `<p class="line">${t('quote', x.h.line)}</p>` : ''}${row}${x.u ? `<p class="mv"><b>${x.u.mv.name}</b> ${x.u.mv.desc}</p>` : ''}${forms}`, `<button class="hot" data-close>${t('done')}</button>`, spr(x.img, x.st || 0, 512), x.foe || x.h ? 'win' : '');
+    // 魔物：五階任揀嚟睇，撳「出招」換出招圖
+    if (x.u) { if (pick === undefined) { form = x.st; act = false; } else form = pick; }
+    const forms = x.u ? `<div class="forms" role="group" aria-label="${t('forms')}">${D.STAGES.map((lv, i) => `<button data-form="${i}" aria-pressed="${i === form}" aria-label="${x.u.names[i]}">${spr('u_' + id, i, 140)}<small>Lv ${lv}</small></button>`).join('')}</div>` : '';
+    modal(`<h2>${x.u ? x.u.names[form] : x.name}</h2>${forms}<p class="lore">${lore}</p>${x.h ? `<p class="line">${t('quote', x.h.line)}</p>` : ''}${row}${x.u ? `<p class="mv"><b>${x.u.mv.name}</b> ${x.u.mv.desc}</p>` : ''}`, `<button class="hot" data-close>${t('done')}</button>${x.u ? `<button data-pose aria-pressed="${act}">${t('pose')}</button>` : ''}`, x.u ? spr('u_' + id + (form ? '_' + form : '') + (act ? '_atk' : ''), 0, 512) : spr(x.img, x.st || 0, 512), x.foe || x.h ? 'win' : '');
+    whoId = id;
   }
   $('#album').onclick = e => {
     const x = e.target.closest('button'); if (!x) return; const d = x.dataset; Snd.play('click');
@@ -125,15 +130,13 @@
     const c = D.upCost(base, lv), evo = unit && D.stageOf(lv + 1) > D.stageOf(lv);
     return `<button class="${evo ? 'evo' : 'up'}" data-up="${key}" ${save.souls < c ? 'disabled' : ''}>${t(evo ? 'evolve' : 'upgrade')} ${SOUL} ${num(c)}</button>`;
   }
-  const inDeck = () => D.deck(save).map(u => u.id), manage = () => D.UNITS.filter(u => u.floor <= save.cleared).length > D.DECK;
   function hall() {
-    const deck = inDeck(), pick = manage();
     const L = D.lordStat(save.lord), f = D.furnace(save.furnace), top = $('#hall').scrollTop;
     const units = D.UNITS.map(u => {
       const lv = save.units[u.id], st = D.stageOf(lv), s = D.unitStat(u, lv);
       if (u.floor > save.cleared) return `<div class="card lock">${spr('u_' + u.id)}<h3>？？？</h3><p>${lockTip(u.floor)}</p></div>`;
       return `<div class="card">${spr('u_' + u.id, st)}<h3>${u.names[st]}<small>Lv ${lv}</small></h3><p>${u.trait}</p><p class="mv"><b>${u.mv.name}</b> ${u.mv.desc}</p>
-        <dl><div><dt>${t('hp')}</dt><dd>${num(s.hp)}</dd></div><div><dt>${t('atk')}</dt><dd>${num(s.atk)}</dd></div><div><dt>${t('mana')}</dt><dd>${u.cost}</dd></div></dl>${pick ? `<button class="team" data-team="${u.id}" aria-pressed="${deck.includes(u.id)}">${t(deck.includes(u.id) ? 'teamIn' : 'teamOut')}</button>` : ''}${upBtn('u:' + u.id, u.up, lv, true)}</div>`;
+        <dl><div><dt>${t('hp')}</dt><dd>${num(s.hp)}</dd></div><div><dt>${t('atk')}</dt><dd>${num(s.atk)}</dd></div><div><dt>${t('mana')}</dt><dd>${u.cost}</dd></div></dl>${upBtn('u:' + u.id, u.up, lv, true)}</div>`;
     }).join('');
     const skills = D.SKILLS.map(k => {
       const lv = save.skills[k.id], i = `<img src="assets/s_${k.id}.webp" alt="">`, s = D.skillStat(k.id, lv, save.lord);
@@ -144,30 +147,20 @@
     $('#hall').innerHTML = `<div class="lord">${spr('lord', 0, 512)}<div><h2>${t('lord')} <small>Lv ${save.lord}</small></h2><p>${t('lordDesc')}</p>
       <div class="two"><div><b>${t('lordBody')}</b><p>${t('lordStats', num(L.hp), num(L.atk))}</p>${upBtn('lord', 45, save.lord)}</div>
       <div><b>${t('furnace')} Lv ${save.furnace}</b><p>${t('furnaceStats', f.start, f.rate.toFixed(1), f.cap)}</p>${upBtn('furnace', 50, save.furnace)}</div></div></div></div>
-      <h2>${t('army')}${pick ? ` <small>${t('team', deck.length, D.DECK)}</small>` : ''}${deck.length > 1 ? ` <button class="plan" data-plan>${t('plan')}</button>` : ''}</h2><div class="grid">${units}</div><h2>${t('skills')}</h2><div class="grid">${skills}</div>`;
+      <h2>${t('army')}</h2><div class="grid">${units}</div><h2>${t('skills')}</h2><div class="grid">${skills}</div>`;
     Art.paint($('#hall')); $('#hall').scrollTop = top; $('#souls').textContent = num(save.souls);
   }
-  function team(id) {      // 編隊：最多十隻，最少一隻
-    const d = inDeck(), i = d.indexOf(id);
-    if (i >= 0 ? d.length < 2 : d.length >= D.DECK) { Snd.play('no'); return modal(`<h2>${t('team', d.length, D.DECK)}</h2><p>${t(i >= 0 ? 'teamMin' : 'teamFull')}</p>`, `<button class="hot" data-close>${t('done')}</button>`); }
-    if (i >= 0) d.splice(i, 1); else d.push(id);
-    save.deck = d; store(); Snd.play('click'); hall(); $(`[data-team="${id}"]`).focus({ preventScroll: true });
+  // 自動設定：每種兵一個數字，撳一下 0 → 1 → 2 → 3。0 唔出，數字大先出
+  const prioOf = id => save.prio?.[id] ?? 2;
+  const planTile = u => { const st = D.stageOf(save.units[u.id]), n = prioOf(u.id); return `<button data-prio="${u.id}" class="p${n}" aria-label="${u.names[st]}: ${n}">${spr('u_' + u.id, st, 130)}<b>${n}</b><span>${u.names[st]}</span></button>`; };
+  function plan() {
+    modal(`<h2>${t('plan')}</h2><p>${t('planTip')}</p><div class="plan">${D.deck(save).map(planTile).join('')}</div>`, `<button class="hot" data-pok>${t('done')}</button><button data-pre>${t('planReset')}</button>`);
+    $('#modal>div').classList.add('wide');
   }
-  // 自動設定：邊幾種兵自動出，同埋優先次序（上面嗰個排先）
-  const planList = () => { const r = save.plan?.order, at = u => { const i = r ? r.indexOf(u.id) : 0; return i < 0 ? 99 : i; }; return D.deck(save).sort((p, q) => at(p) - at(q) || q.cost - p.cost); };
-  function plan(focus) {
-    const old = $('#modal .plan') && !$('#modal').hidden ? $('#modal .mb').scrollTop : 0, l = planList(), off = save.plan?.off || [];
-    modal(`<h2>${t('plan')}</h2><p>${t('planTip')}</p><ol class="plan">${l.map((u, i) => { const st = D.stageOf(save.units[u.id]), n = u.names[st], on = !off.includes(u.id); return `<li class="${on ? '' : 'no'}"><b>${i + 1}</b>${spr('u_' + u.id, st, 120)}<span>${n}<small>${u.cost}</small></span>
-      <button data-pon="${u.id}" aria-pressed="${on}" aria-label="${n}">${t(on ? 'planOn' : 'planOff')}</button><button data-pup="${u.id}" aria-label="${t('planUp')} ${n}" ${i ? '' : 'disabled'}>▲</button><button data-pdn="${u.id}" aria-label="${t('planDn')} ${n}" ${i < l.length - 1 ? '' : 'disabled'}>▼</button></li>`; }).join('')}</ol>`,
-      `<button class="hot" data-pok>${t('done')}</button><button data-pre ${save.plan ? '' : 'disabled'}>${t('planReset')}</button>`);
-    $('#modal .mb').scrollTop = old; if (focus) { const e = $(focus); (e.disabled ? e.parentNode.querySelector('button:not(:disabled)') : e).focus({ preventScroll: true }); e.closest('li')?.scrollIntoView({ block: 'nearest' }); }
-  }
-  function planDo(d) {
-    if ('pre' in d) { save.plan = null; store(); return plan(); }
-    const id = d.pon || d.pup || d.pdn, p = save.plan ||= { off: [], order: null };
-    if (d.pon) p.off = p.off.includes(id) ? p.off.filter(x => x !== id) : [...p.off, id];
-    else { const l = planList().map(u => u.id), i = l.indexOf(id), j = i + (d.pup ? -1 : 1); if (!(j in l)) return; [l[i], l[j]] = [l[j], l[i]]; p.order = [...l, ...(p.order || []).filter(x => !l.includes(x))]; }
-    store(); plan(d.pon ? `[data-pon="${id}"]` : d.pup ? `[data-pup="${id}"]` : `[data-pdn="${id}"]`);
+  const badges = () => b && ui && b.cards.forEach((c, i) => { const e = ui.cards[i][0], n = prioOf(c.u.id); if (save.auto) e.dataset.p = n; else delete e.dataset.p; });
+  function planDo(d, x) {
+    if ('pre' in d) { save.prio = {}; plan(); } else { const id = d.prio, n = (prioOf(id) + 1) % 4; (save.prio ||= {})[id] = n; x.className = 'p' + n; x.querySelector('b').textContent = n; x.setAttribute('aria-label', x.querySelector('span').textContent + ': ' + n); }
+    store(); badges();
   }
   function upgrade(key) {
     const [k, id] = key.split(':'), u = k === 'u' && D.UNITS.find(x => x.id === id), base = u ? u.up : k === 's' ? D.SKILLS.find(x => x.id === id).up : k === 'lord' ? 45 : 50;
@@ -192,13 +185,13 @@
     Art.need([...b.cards.map(c => pose(c.u.id, D.stageOf(c.lv))), ...new Set(all.map(k => (D.FOES[k].img ? 'u_slime_1' : 'e_' + D.FOES[k].id) + '_atk')), D.HEROES[chOf(floor)].img + '_atk', D.HEROES[chOf(floor) % PART].img + '_atk',
       ...(all.includes('x') || b.rule === 'swap' ? D.UNITS.slice(0, 9).flatMap(u => [pose(u.id, 1), pose(u.id, 2)]) : []), ...(b.rule === 'swap' ? Object.values(D.FOES).filter(f => !f.img).map(f => 'e_' + f.id + '_atk') : []), ...(b.rule === 'slime' ? [pose('slime', 1), pose('slime', D.stageOf(save.units.slime))] : [])]);
     go('battle'); view ||= new View($('#cv')); view.fit(); view.reset(); modal('');
-    $('#cards').innerHTML = b.cards.map((c, i) => `<button data-i="${i}" title="${c.u.trait}${t('key', (i + 1) % 10)}">${spr('u_' + c.u.id, D.stageOf(c.lv), 130)}<span>${c.u.names[D.stageOf(c.lv)]}</span><b>${c.cost}</b><i></i></button>`).join('')
-      + Array.from({ length: Math.max(0, D.DECK - b.cards.length) }, (_, i) => D.UNITS.filter(u => u.floor > save.cleared && u.floor < D.TOWER)[i]).map(u => `<div class="none">${u ? t('lockedShort', u.floor) : ''}</div>`).join('');
+    $('#cards').innerHTML = b.cards.map((c, i) => `<button data-i="${i}" title="${c.u.trait}${i < 10 ? t('key', (i + 1) % 10) : ''}">${spr('u_' + c.u.id, D.stageOf(c.lv), 130)}<span>${c.u.names[D.stageOf(c.lv)]}</span><b>${c.cost}</b><i></i></button>`).join('')
+      + Array.from({ length: Math.max(0, 10 - b.cards.length) }, (_, i) => D.UNITS.filter(u => u.floor > save.cleared && u.floor < D.TOWER)[i]).map(u => `<div class="none">${u ? t('lockedShort', u.floor) : ''}</div>`).join('');
     $('#skills').innerHTML = b.skills.map((k, i) => `<button data-i="${i}" aria-label="${k.s.name}" title="${k.s.name}: ${k.s.desc}${t('key', 'QWERT'[i])}"><img src="assets/${k.s === D.HELP ? D.HEROES[chOf(floor) % PART].img : 's_' + k.s.id}.webp" alt="" draggable="false"><i></i></button>`).join('');
-    Art.paint($('#cards')); fitNames();
+    $('#cards').classList.toggle('many', b.cards.length > 10); Art.paint($('#cards')); fitNames();
     ui = { cards: $$('#cards button').map(e => [e, e.querySelector('i')]), skills: $$('#skills button').map(e => [e, e.querySelector('i')]), prev: {} };
     $('#hbar').hidden = $('#cut').hidden = true;
-    b.cards.forEach((c, i) => c.off && ui.cards[i][0].classList.add('off')); ui.cost = ui.cards.map(([e]) => e.querySelector('b'));
+    b.cards.forEach((c, i) => c.off && ui.cards[i][0].classList.add('off')); ui.cost = ui.cards.map(([e]) => e.querySelector('b')); badges();
     speed(); banner(`${dream ? '' : flr(floor)} ${nameOf(floor)}`, dream || floor > 1 ? lineOf(floor) : floor ? t('hint2') : t('hint1'), 3.4);
     hud();
   }
@@ -263,7 +256,7 @@
     if (b) {
       if (!paused) {
         acc += dt * (b.over ? 1 : save.speed);
-        while (acc >= 1 / 60) { b.step(1 / 60); if (save.auto) autoPlay(b, save.plan); acc -= 1 / 60; }
+        while (acc >= 1 / 60) { b.step(1 / 60); if (save.auto) autoPlay(b, save.prio); acc -= 1 / 60; }
         for (const e of b.ev) {
           view.event(e, b); Snd.play(e.k);
           if (e.k === 'warn') banner(t('heroSoon'), t('heroPrep'), 2.6);
@@ -288,15 +281,17 @@
   $('#next').onclick = () => b && b.callWave();
   $('#pause').onclick = () => pause(true);
   $('#speed').onclick = () => { save.speed = save.speed % 3 + 1; store(); speed(); };
-  const autoUi = () => { const e = $('#auto'); e.textContent = t(save.auto ? 'autoOn' : 'autoOff'); e.setAttribute('aria-pressed', save.auto); e.title = t('autoTip') + t('key', 'A'); };
+  const autoUi = () => { const e = $('#auto'); e.textContent = t(save.auto ? 'autoOn' : 'autoOff'); e.setAttribute('aria-pressed', save.auto); e.title = t('autoTip') + t('key', 'A'); $('#prio').title = t('plan'); $('#prio').setAttribute('aria-label', t('plan')); badges(); };
   const autoFlip = () => { save.auto = !save.auto; store(); autoUi(); Snd.play('click'); };
+  let fromPause = false;
   $('#auto').onclick = autoFlip;
+  $('#prio').onclick = () => { if (!b || b.over || paused) return; Snd.play('click'); paused = true; fromPause = false; plan(); };
   const muteUi = () => { Snd.mute = save.mute; $$('.mute').forEach(x => { x.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z${save.mute ? 'M15.5 8 14 9.5l2.5 2.5-2.5 2.5 1.5 1.5 2.5-2.5 2.5 2.5 1.5-1.5-2.5-2.5L22 9.500 20.500 8 18 10.500z' : 'M15 8.200v7.600a4 4 0 0 0 0-7.600zM15 4.300v2a6 6 0 0 1 0 11.400v2a8 8 0 0 0 0-15.400z'}"/></svg>`; x.title = t(save.mute ? 'soundOff' : 'soundOn'); x.setAttribute('aria-label', x.title); }); };
   $$('.mute').forEach(x => x.onclick = () => { save.mute = !save.mute; store(); muteUi(); });
   $('#floors').onclick = e => { const p = e.target.closest('[data-part]'); if (p) { const n = +p.dataset.part; dream = n === 2; sel = latest(); if (!n) sel = Math.min(sel, D.TOWER - 1); chap = sel / PER | 0; Snd.play(dream ? 'blob' : 'click'); tower(); $(`[data-part="${n}"]`).focus({ preventScroll: true }); if (dream) story(dreamTale(sel)); return; }
     const c = e.target.closest('[data-ch]'); if (c) { chap = +c.dataset.ch; sel = Math.min(latest(), chap * PER + PER - 1); Snd.play('click'); return tower(); } const x = e.target.closest('[data-f]'); if (x) { sel = +x.dataset.f; Snd.play('click'); tower(); } };
   $('#info').onclick = e => { if (e.target.closest('#fight')) fight(sel); };
-  $('#hall').onclick = e => { const x = e.target.closest('[data-up],[data-team],[data-plan]'); if (x) 'plan' in x.dataset ? (Snd.play('click'), plan()) : x.dataset.team ? team(x.dataset.team) : upgrade(x.dataset.up); };
+  $('#hall').onclick = e => { const x = e.target.closest('[data-up]'); if (x) upgrade(x.dataset.up); };
   $$('#nav [data-go]').forEach(x => x.onclick = () => { Snd.play('click'); go(x.dataset.go); });
   // ---- 打賞（淨係 App Store 版）----
   const dressUp = () => { const x = D.TIPS.find(x => x.skin && x.skin === save.skin); Art.skin = x && Shell.owned.includes(x.id) ? x.skin : ''; };
@@ -328,6 +323,7 @@
       <section><h3>${t('sound')}</h3><button data-sound aria-pressed="${!save.mute}">${t(save.mute ? 'soundOff' : 'soundOn')}</button>
       ${PWA.mode() ? `<h3>${t('install')}</h3>${PWA.mode() === 'ios' ? `<p>${t('installIos')}</p>` : `<button data-install>${t('installBtn')}</button>`}` : ''}
       ${Shell.app ? `<button data-tips>${t('tip')}</button>` : ''}
+      ${GM ? `<h3>GM Lv</h3><div class="langs">${[1, 10, 20, 40, 60, 85, 120].map(n => `<button data-gm="${n}" aria-pressed="${save.lord === n}">${n}</button>`).join('')}</div>` : ''}
       <h3 class="pg">${t('progress')}</h3><button data-reset>${t('reset')}</button></section></div>`, `<button class="hot" data-close>${t('done')}</button>`);
   }
   // 換語言：換文字、換字體，再重畫而家嗰版
@@ -344,11 +340,13 @@
   $('#modal').onclick = e => {
     const x = e.target.closest('button'); if (!x) return; const d = x.dataset; Snd.play('click');
     if ('resume' in d) return pause(false);
-    if ('plan' in d) return plan();
-    if (d.pon || d.pup || d.pdn || 'pre' in d) return planDo(d);
-    if ('pok' in d) return b ? pauseUi(true) : modal('');
+    if (d.form || 'pose' in d) { const y = $('#modal .mb').scrollTop; if (d.form) form = +d.form; else act = !act; const show = () => { if (!$('#modal .forms')) return; who(whoId, form); $('#modal .mb').scrollTop = y; $(d.form ? `[data-form="${form}"]` : '[data-pose]').focus({ preventScroll: true }); }; return act ? Art.need(['u_' + whoId + (form ? '_' + form : '') + '_atk'], show) : show(); }
+    if (d.gm) { Object.assign(save, D.gmLevel(+d.gm)); save.souls = 1e15; store(); refresh(); return modal(''); }
+    if ('plan' in d) { fromPause = true; return plan(); }
+    if (d.prio || 'pre' in d) return planDo(d, x);
+    if ('pok' in d) return fromPause ? pauseUi(true) : pause(false);
     if ('quit' in d) { b = null; paused = false; modal(''); return go('tower'); }
-    if ('wipe' in d) { dream = false; save = { ...(TEST ? D.trialSave() : D.newSave()), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang, skin: save.skin }; sel = latest(); store(); home(); modal(''); return go('tower'); }
+    if ('wipe' in d) { dream = false; save = { ...fresh(), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang, skin: save.skin }; sel = latest(); store(); home(); modal(''); return go('tower'); }
     if (d.lang) { language(d.lang); store(); settings(); return $(`[data-lang="${save.lang}"]`).focus({ preventScroll: true }); }
     if ('sound' in d) { save.mute = !save.mute; store(); muteUi(); settings(); return $('[data-sound]').focus({ preventScroll: true }); }
     if ('tips' in d) return openTips();

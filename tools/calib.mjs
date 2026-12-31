@@ -1,9 +1,10 @@
-// 難度校準：由試玩版存檔起，逐段搵一個 HARD 倍率，令普通水平嘅 bot 大約打 N 分鐘過到。node tools/calib.mjs [分鐘]，多核並行，大約兩三分鐘。出到嘅數字貼入 data.js 嘅 HARD。
+// 難度校準：由試玩版存檔起，逐段搵一個 HARD 倍率，令普通水平嘅 bot 大約打 N 分鐘過到。node tools/calib.mjs [分鐘] [0=連第一部]，多核並行，大約兩三分鐘。出到嘅數字貼入 data.js 嘅 HARD。
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { cpus } from 'node:os';
 import '../js/data.js'; import '../js/battle.js'; import '../js/auto.js';
-const D = DATA, PER = D.PER, target = +process.argv[2] || 58; let K = 1, CUR = 56, LAST = 1;
-D.hard = n => n < D.TOWER ? 1 : n >= CUR ? K : LAST;
+const D = DATA, PER = D.PER, target = +process.argv[2] || 58; let K = 1, CUR = 0, LAST = 1;
+D.hard = n => n >= CUR ? K : LAST;
+const P1 = [18, 25, 45, 50, 60, 65, 75], from = process.argv[3] === '0' ? 0 : 7;      // 第一部逐章目標分鐘
 const rngOf = s => () => ((s = Math.imul(s ^ s >>> 15, 1 | s) + 0x6D2B79F5 | 0, (s ^ s >>> 14) >>> 0) / 4294967296);
 // 真人手速：每秒諗一次，每次最多出一隻（遊戲嘅自動模式快過呢個）
 const human = b => { if (b.t < (b.nextT || 0)) return; b.nextT = b.t + 1; b.autoT = 0; let n = 0; b.deploy = i => n++ < 1 && Battle.prototype.deploy.call(b, i); autoPlay(b); delete b.deploy; };
@@ -16,7 +17,7 @@ function seg(s0, ch, dream, seed) {
     spend(s); const b = play(f, s, rng, dream), r = b.result(); tries++; min += (b.t + 15) / 60; s.souls += r.win ? r.base * 3 : r.base;
     if (r.win) { P.cleared = Math.max(P.cleared, f + 1); st += r.stars; if (!dream) D.join(s, f + 1); break; }
     if (min > 130 || n > 14) return { s, min: 999, st, tries };
-    const q = play(f % PER ? f - 1 : 55, s, rng, f % PER ? dream : false); min += (q.t + 15) / 60; tries++; s.souls += q.result().base;
+    const q = play(f % PER ? f - 1 : !dream && ch < 7 ? Math.max(0, f - 1) : 55, s, rng, f % PER ? dream : false); min += (q.t + 15) / 60; tries++; s.souls += q.result().base;
   }
   return { s, min, st, tries };
 }
@@ -25,12 +26,12 @@ else {
 const idle = Array.from({ length: Math.max(2, Math.min(20, cpus().length - 8)) }, () => new Worker(new URL(import.meta.url))), wait = [];
 const next = () => { while (idle.length && wait.length) { const w = idle.pop(), [m, ok] = wait.shift(); w.once('message', x => { idle.push(w); ok(x); next(); }); w.postMessage(m); } };
 const run = m => new Promise(ok => { wait.push([m, ok]); next(); });
-const plan = [...D.CHAPTERS.map((_, i) => [i, false]), ...D.DREAMS.map((_, i) => [i, true])].sort((a, b) => D.at(a[0] * PER, a[1]) - D.at(b[0] * PER, b[1])).slice(7);
-let S = [1, 2, 3].map(() => D.trialSave()), tot = 0; const out = [];
+const plan = [...D.CHAPTERS.map((_, i) => [i, false]), ...D.DREAMS.map((_, i) => [i, true])].sort((a, b) => D.at(a[0] * PER, a[1]) - D.at(b[0] * PER, b[1])).slice(from);
+let S = [1, 2, 3].map(() => from ? D.trialSave() : D.newSave()), tot = 0; const out = [];
 for (const [ch, dr] of plan) {
-  const cur = D.at(ch * PER, dr); let best = null;
+  const cur = D.at(ch * PER, dr), goal = !dr && ch < 7 ? P1[ch] : target; if (ch === 7 && !dr) { S = S.map(() => D.trialSave()); } let best = null;
   const scan = async (lo, hi, n) => { const ks = Array.from({ length: n }, (_, i) => Math.exp(lo + (hi - lo) * i / (n - 1))); const all = await Promise.all(ks.map(k => Promise.all(S.map((s, j) => run({ s, ch, dr, seed: 7919 * (j + 1) + ch, k, cur, last: LAST })))));
-    all.forEach((r, i) => { const a = r.map(x => x.min).sort((p, q) => p - q)[1]; if (r.every(x => x.min < 900) && (!best || Math.abs(a - target) < Math.abs(best.a - target))) best = { a, k: ks[i], r }; }); };
+    all.forEach((r, i) => { const a = r.map(x => x.min).sort((p, q) => p - q)[1]; if (r.every(x => x.min < 900) && (!best || Math.abs(a - goal) < Math.abs(best.a - goal))) best = { a, k: ks[i], r }; }); };
   await scan(Math.log(.4), Math.log(14), 8); if (!best) throw new Error('冇一個倍率過到：' + ch + ' ' + dr);
   const m = Math.log(best.k); await scan(Math.max(Math.log(.4), m - .4), Math.min(Math.log(14), m + .4), 6);
   LAST = best.k; S = best.r.map(x => x.s); tot += best.a; out.push(+best.k.toFixed(2));

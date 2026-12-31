@@ -84,7 +84,7 @@ Lang.more('fr', {
     d13: ['Œil pour Œil', 'Celui qui tombe blesse les adversaires tout proches.', ['Article un : qui frappe prend sa part.', 'Lisez le contrat avant de frapper.', 'Le slime a éclaté. Légitime défense.', 'Les petites lignes sont plus longues que la lance.', "Objection ! Objection à l'objection !", 'Qui a écrit cette loi ? ...Je l\'ai signée.', 'La poule est chère, mais elle caquette juste.', 'Silence ! Explosez moins fort !']],
     d14: ['Bal Costumé', 'Les camps ont échangé leurs habits. Les aventuriers, ce sont VOS monstres.', ['Attends, ce paladin est mon golem ?', 'Un slime en voleur. Où sont les jambes ?', 'Ce dragon a dit bonjour. Suspect.', 'Nous défendons la justice ! ...Beurk.', 'La robe du mage est presque pareille. Économies.', 'Qui marche sur mon écharpe ?', "Le héros me joue mieux que moi. Injuste.", "Roi, tu es déguisé en quoi ? Ah. Tu ne t'es pas changé."]],
   },
-  ui: { helpTip: 'Appelle un héros locataire pour aider un moment', parts: ['Partie 1', 'Partie 2', 'Rêves'], lockedCh: n => `Gagnez le chapitre ${n}`, dreamNote: n => `Gagnez le chapitre ${n} pour faire le prochain rêve.`, finalNote: (a, b) => `Vous avez vu la clé en rêve. Finissez tous les rêves pour ouvrir le dernier chapitre : ${a}/${b}`, teamIn: "Dans l'équipe", teamOut: 'Au repos', team: (a, b) => `Équipe ${a}/${b}`, teamFull: "L'équipe est pleine. Mettez d'abord un monstre au repos.", teamMin: "Gardez au moins un monstre dans l'équipe.",
+  ui: { helpTip: 'Appelle un héros locataire pour aider un moment', parts: ['Partie 1', 'Partie 2', 'Rêves'], lockedCh: n => `Gagnez le chapitre ${n}`, dreamNote: n => `Gagnez le chapitre ${n} pour faire le prochain rêve.`, finalNote: (a, b) => `Vous avez vu la clé en rêve. Finissez tous les rêves pour ouvrir le dernier chapitre : ${a}/${b}`,
     dayOff: 'Congé', steal: 'Mana volé !', tickUs: 'À nous la vitesse !', tickFoe: 'À eux la vitesse !', late: 'Heures sup ! Pressés de rentrer, ils frappent plus fort', saleNew: 'Nouveaux prix !', fin2: 'Enfin chez soi', finMsg2: 'Vous avez la tour, et la clé.<br>Pour la toute vraie fin, gagnez trois étoiles partout : les deux parties et les rêves.' },
 });
 // moves
@@ -106,5 +106,26 @@ Lang.more('fr', {
     mummy: ["Piège en Papier", "Ligote les trois premiers ennemis"],
     duck: ["Tsunami de Mousse", "Une grande vague emporte toute la ligne"],
   },
-  ui: { boo: "BOUH !", lordN: "Roi Démon", rank: "Dégâts", plan: "Réglage auto", planTip: "Envoie de haut en bas. Garde le mana pour le premier, sauf si l’ennemi approche.", planOn: "Oui", planOff: "Non", planUp: "Monter", planDn: "Descendre", planReset: "Par défaut" },
+  ui: { boo: "BOUH !", lordN: "Roi Démon", rank: "Dégâts", plan: "Réglage auto", planTip: "Touchez pour changer. 0 reste ici, 3 part en premier. Les petits numéros attendent le mana des grands, sauf si l’ennemi approche.", planReset: "Par défaut" },
+});
+// evolution 4, 5
+Lang.more('fr', {
+  evo: {
+    slime: ["Slime d’or", "Slime cosmique"],
+    bat: ["Chauve-foudre", "Chauve-fin"],
+    skeleton: ["Général d’os", "Roi immortel"],
+    mage: ["Sage astral", "Grand sorcier"],
+    golem: ["Golem de magma", "Golem titan"],
+    ghost: ["Roi des ombres", "Esprit du vide"],
+    orc: ["Seigneur orc", "Dieu orc"],
+    guard: ["Garde dragon", "Rempart éternel"],
+    dragon: ["Dragon étoilé", "Dragon créateur"],
+    vampire: ["Prince de sang", "Premier vampire"],
+    mimic: ["Mimic de glace", "Mimic coffre-fort"],
+    hen: ["Poule phénix", "Coq cosmique"],
+    shroom: ["Roi champi lueur", "Champi ancien"],
+    mummy: ["Pharaon de papier", "Dieu triple couche"],
+    duck: ["Canard cuirassé", "Canard galaxie"],
+  },
+  ui: { pose: "Pose d’attaque" },
 });

@@ -33,12 +33,16 @@ jobs:
       - name: Stage the site (only what the browser needs)
         run: node tools/stage.mjs
       - uses: actions/checkout@v4
-        with: { ref: version3, path: v2 }
-      - name: Add the version 3 trial under /trial/
+        with: { ref: version3, path: t1 }
+      - uses: actions/checkout@v4
+        with: { ref: version4, path: t2 }
+      - name: Add version 3 under /trial/ and version 4 under /trial2/
         run: |
-          cd v2 && node tools/check-i18n.mjs && node tools/stage.mjs && rm _site/sw.js _site/manifest.webmanifest
-          sed -i 's|<link rel="manifest"[^>]*>|<meta name="robots" content="noindex">|' _site/index.html
-          mv _site ../_site/trial
+          for x in t1:trial t2:trial2; do (
+            cd "${x%%:*}" && node tools/check-i18n.mjs && node tools/stage.mjs && rm _site/sw.js _site/manifest.webmanifest
+            sed -i 's|<link rel="manifest"[^>]*>|<meta name="robots" content="noindex">|' _site/index.html
+            mv _site "../_site/${x##*:}"
+          ) || exit 1; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

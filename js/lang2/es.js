@@ -84,7 +84,7 @@ Lang.more('es', {
     d13: ['Ojo por Ojo', 'Quien cae hiere a los rivales que tenga cerca.', ['Artículo uno: quien pega, cobra.', 'Lea el contrato antes de golpear.', 'El slime estalló. Es legítima defensa.', 'La letra pequeña es más larga que la lanza.', '¡Protesto! ¡Protesto por la protesta!', '¿Quién escribió esta ley? ...La firmé yo.', 'La gallina cobra caro, pero cacarea bien.', '¡Orden! ¡Exploten más bajito!']],
     d14: ['Fiesta de Disfraces', 'Los bandos cambiaron de ropa. Los vestidos de aventurero son TUS monstruos.', ['Espera, ¿ese paladín es mi gólem?', 'Un slime vestido de ladrón. ¿Y las piernas?', 'Ese dragón dijo buenos días. Sospechoso.', '¡Luchamos por la justicia! ...Puaj.', 'La túnica del mago es casi igual. Ahorro.', '¿Quién me pisa la bufanda?', 'El héroe me imita mejor que yo. Injusto.', 'Rey, ¿de qué vas? Ah. No te has cambiado.']],
   },
-  ui: { helpTip: 'Llama a un héroe inquilino para que ayude un rato', parts: ['Parte 1', 'Parte 2', 'Sueños'], lockedCh: n => `Gana el capítulo ${n}`, dreamNote: n => `Gana el capítulo ${n} para tener el próximo sueño.`, finalNote: (a, b) => `Viste la llave en un sueño. Termina todos los sueños para abrir el último capítulo: ${a}/${b}`, teamIn: 'En equipo', teamOut: 'Descansa', team: (a, b) => `Equipo ${a}/${b}`, teamFull: 'El equipo está lleno. Haz descansar a uno primero.', teamMin: 'Deja al menos un monstruo en el equipo.',
+  ui: { helpTip: 'Llama a un héroe inquilino para que ayude un rato', parts: ['Parte 1', 'Parte 2', 'Sueños'], lockedCh: n => `Gana el capítulo ${n}`, dreamNote: n => `Gana el capítulo ${n} para tener el próximo sueño.`, finalNote: (a, b) => `Viste la llave en un sueño. Termina todos los sueños para abrir el último capítulo: ${a}/${b}`,
     dayOff: 'Libre', steal: '¡Maná robado!', tickUs: '¡Vamos rápido!', tickFoe: '¡Van rápido!', late: '¡Hora extra! Quieren irse a casa y pegan más', saleNew: '¡Precios nuevos!', fin2: 'Por fin en casa', finMsg2: 'Tienes la torre y la llave.<br>Para el final más verdadero, consigue tres estrellas en todo: las dos partes y los sueños.' },
 });
 // moves
@@ -106,5 +106,26 @@ Lang.more('es', {
     mummy: ["Trampa de Papel", "Ata a los tres primeros enemigos"],
     duck: ["Tsunami de Espuma", "Una ola se lleva a toda la fila"],
   },
-  ui: { boo: "¡BUU!", lordN: "Rey Demonio", rank: "Daño", plan: "Ajustar auto", planTip: "Envía de arriba abajo. Ahorra maná para el primero, salvo si el enemigo se acerca.", planOn: "Sí", planOff: "No", planUp: "Subir", planDn: "Bajar", planReset: "Restablecer" },
+  ui: { boo: "¡BUU!", lordN: "Rey Demonio", rank: "Daño", plan: "Ajustar auto", planTip: "Toca para cambiar. 0 no sale, 3 va primero. Los números bajos esperan a que haya maná para los altos, salvo si el enemigo se acerca.", planReset: "Restablecer" },
+});
+// evolution 4, 5
+Lang.more('es', {
+  evo: {
+    slime: ["Slime de oro", "Slime cósmico"],
+    bat: ["Murciélago rayo", "Murciélago final"],
+    skeleton: ["General de hueso", "Rey inmortal"],
+    mage: ["Sabio astral", "Gran hechicero"],
+    golem: ["Gólem de magma", "Gólem titán"],
+    ghost: ["Rey del más allá", "Espíritu vacío"],
+    orc: ["Señor orco", "Dios orco"],
+    guard: ["Guardia dragón", "Muro eterno"],
+    dragon: ["Dragón estelar", "Dragón creador"],
+    vampire: ["Príncipe de sangre", "Primer vampiro"],
+    mimic: ["Mímico de hielo", "Mímico bóveda"],
+    hen: ["Gallina fénix", "Gallo cósmico"],
+    shroom: ["Rey seta de luz", "Seta milenaria"],
+    mummy: ["Faraón de papel", "Dios triple capa"],
+    duck: ["Pato acorazado", "Pato galáctico"],
+  },
+  ui: { pose: "Pose de ataque" },
 });
