@@ -47,9 +47,9 @@ ok('save restored from system copy', await until("__s.souls===4321&&Art.skin==='
 for (const [n, w, h, t, r, b, l] of [['portrait', 393, 852, 59, 0, 34, 0], ['landscape', 852, 393, 0, 59, 21, 59], ['se', 375, 667, 20, 0, 0, 0], ['se-land', 667, 375, 0, 0, 0, 0], ['ipad', 1024, 768, 24, 0, 20, 0]].filter(x => !process.argv[3] || x[0] === process.argv[3])) {
   await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await cmd('Emulation.setSafeAreaInsetsOverride', { insets: { top: t, right: r, bottom: b, left: l } });
   const bad = [];
-  for (const lang of ['zh-Hant', 'en', 'ko', 'ja', 'zh-Hans']) {
+  for (const lang of ['zh-Hant', 'en', 'es', 'fr', 'ko', 'ja', 'zh-Hans']) {
     await js(`(__s.lang='${lang}',Shell.save=()=>{},1)`); await js(`(localStorage.setItem('demon-king-tower-v1',JSON.stringify({...__s,lang:'${lang}'})),1)`); await boot(); await js('(Snd.mute=true,await new Promise(r=>setTimeout(r,900)),1)');
-    const see = async (name, sels) => { bad.push(...(await inside(t, l, r, b, sels)).map(x => lang + ' ' + name + ' ' + x)); if (lang === 'zh-Hant' || lang === 'en') await shot(`${n}-${lang}-${name}`); };
+    const see = async (name, sels) => { bad.push(...(await inside(t, l, r, b, sels)).map(x => lang + ' ' + name + ' ' + x)); if (lang === 'zh-Hant' || lang === 'en' || lang === 'es' || lang === 'fr') await shot(`${n}-${lang}-${name}`); };
     await see('title', ['#start', '#tip', '#title .settings', '#title h1']); if (t || l) ok(`${n} ${lang} inset applied`, await js(`getComputedStyle(document.querySelector('#app')).paddingTop==='${t}px'`));
     bad.push(...await js(`(()=>{const a=document.querySelector('#tip').getBoundingClientRect(),h=document.createRange();h.selectNodeContents(document.querySelector('#title h1'));const b=h.getBoundingClientRect();return a.left<b.right&&b.left<a.right&&a.top<b.bottom-8&&b.top+8<a.bottom?['${lang} title touches tip button']:[]})()`));
     await go('#tip'); await until("!!document.querySelector('[data-buy]:not(:disabled)')"); await see('tips', ['#modal .btns button', '.tips button']);

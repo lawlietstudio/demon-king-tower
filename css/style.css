@@ -202,7 +202,7 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 /* 拼音文字較長：容許換行 */
 :lang(ko),:lang(ko) *{word-break:keep-all}
-:lang(en) #cards span,:lang(ko) #cards span,:lang(ja) #cards span{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+:lang(en) #cards span,:lang(es) #cards span,:lang(fr) #cards span,:lang(ko) #cards span,:lang(ja) #cards span{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
 :lang(ja) #cards span{font-size:12px;word-break:auto-phrase}
 
 @media(max-width:760px) and (min-height:501px){
@@ -283,5 +283,7 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
   #cards{gap:5px;grid-template-columns:repeat(10,minmax(0,1fr))}#cards button,#cards .none{min-height:56px;font-size:12px;padding:1px}#cards canvas{height:34px;width:34px}#cards span{display:none}#cards b{font-size:14px;line-height:1}
   #next,#auto{top:6px;min-height:38px;padding:3px 10px;font-size:14px}
 }
+/* 西班牙文同法文標題長好多 */
+@media(orientation:landscape){:lang(es) #title h1,:lang(fr) #title h1{font-size:min(6.6vw,calc(var(--vh,1vh)*17),96px)}}
 .low #title{gap:8px;padding-block:8px}.low #title p{font-size:13px;margin-top:3px}.low #title h1{font-size:min(8vw,calc(var(--vh,1vh)*20))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

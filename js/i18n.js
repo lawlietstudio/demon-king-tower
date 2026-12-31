@@ -42,7 +42,7 @@
   },
     ui: {
       title: '魔王之塔', intro: '你去咗沖涼，冒險者就霸佔咗你座塔。<br>召集魔物，逐層打返上去。', start: '開始奪塔', goOn: '繼續奪塔', homeAt: (f, s) => `${f}F・${s} 粒星`, chapter: n => `第 ${n} 章`, dex: '圖鑑', tabs: ['劇情', '魔物', '冒險者', '勇者'], meet: n => `去到 ${n}F 就會撞見`, forms: '進化', skip: '跳過', more: '繼續', needStars: (a, b) => `集齊全部三星 ${a}/${b}`, giftTitle: '貢品到！', giftMsg: h => `你離開咗 ${h} 個鐘，奪回嘅樓層幫你儲埋啲靈魂。最多儲 12 個鐘。`, take: '收低', tower: '魔塔', hall: '強化', settings: '設定', lord: '魔王', pause: '暫停', speed: '遊戲速度',
-      language: '語言', sound: '聲音', soundOn: '有聲', soundOff: '靜音', progress: '進度', reset: '重設進度', done: '搞掂',
+      fl: n => n + 'F', language: '語言', sound: '聲音', soundOn: '有聲', soundOff: '靜音', progress: '進度', reset: '重設進度', done: '搞掂',
       install: '安裝做 app', installBtn: '安裝遊戲', installIos: '撳 Safari 嘅「分享」，再揀「加入主畫面」。裝咗之後冇網都玩到。', resetQ: '重設進度？', resetMsg: '所有樓層、等級同靈魂都會清空，冇得返轉頭。', no: '唔好', wipe: '清空重來',
       notTaken: '未奪回', info: (n, h) => `${n} 波冒險者，最後由<b>${h}</b>壓軸。`, elite: n => '真・' + n, reward: (n, first) => `勝利獎勵 ${n} 靈魂${first ? '（首次通關三倍）' : ''}`, fight: '出戰', stars: n => `${n} 星`,
       max: '已滿級', evolve: '進化', upgrade: '升級', locked: n => `奪回 ${n}F 解鎖`, lockedShort: n => `${n}F 解鎖`, hp: '血量', atk: '攻擊', mana: '魔力', dmg: '傷害', slow: '減速', dur: '持續', cd: '冷卻', sec: n => `${n} 秒`,
@@ -60,13 +60,13 @@
   const packs = { 'zh-Hant': pack };
   const L = g.Lang = {
     packs, id: 'zh-Hant', add(id, p) { packs[id] = p; },
-    order: ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'],
+    order: ['zh-Hant', 'zh-Hans', 'en', 'es', 'fr', 'ja', 'ko'],
     // 瀏覽器語言 → 支援嘅語言，認唔到用英文
     detect(list) {
       for (const x of list || []) {
         const s = x.toLowerCase();
         if (s.startsWith('zh')) return /hans|cn|sg|my/.test(s) && !/hant/.test(s) ? 'zh-Hans' : 'zh-Hant';
-        for (const k of ['en', 'ja', 'ko']) if (s.split('-')[0] === k) return k;
+        for (const k of ['en', 'es', 'fr', 'ja', 'ko']) if (s.split('-')[0] === k) return k;
       }
       return 'en';
     },
@@ -83,8 +83,8 @@
       L.font = `"${p.body}",${p.local},sans-serif`;
     },
     num(n) {
-      const [d, s] = L.p.big;
-      return n >= 1e5 ? (n / d).toFixed(1) + s : Math.round(n).toLocaleString('en');
+      const [d, s] = L.p.big, loc = L.p.loc || 'en';
+      return n >= 1e5 ? (n / d).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: loc !== 'en' }) + s : Math.round(n).toLocaleString(loc);
     },
   };
   g.t = (k, ...a) => { const v = L.p.ui[k]; return typeof v === 'function' ? v(...a) : v; };

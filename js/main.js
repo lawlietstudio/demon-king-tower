@@ -89,11 +89,11 @@
       <h3>${t('chapter', chap + 1)}<span>${D.CHAPTERS[chap].name}</span></h3><div class="list">`;
     for (let k = PER - 1; k >= 0; k--) {
       const i = chap * PER + k, open = i <= save.cleared, done = i < save.cleared;
-      h += `<button class="floor ${done ? 'done' : open ? 'open' : ''} ${isBoss(i) ? 'boss' : ''} ${i === sel ? 'on' : ''}" data-f="${i}" style="order:${k};--bg:url(../assets/${D.CHAPTERS[chap].bg}.webp);--y:${20 + k * 9}%" ${open ? '' : 'disabled'}><em>${i + 1}F</em><span>${open ? D.FLOORS[i].name : t('notTaken')}</span>${done ? stars(save.stars[i] || 1) : ''}</button>`;
+      h += `<button class="floor ${done ? 'done' : open ? 'open' : ''} ${isBoss(i) ? 'boss' : ''} ${i === sel ? 'on' : ''}" data-f="${i}" style="order:${k};--bg:url(../assets/${D.CHAPTERS[chap].bg}.webp);--y:${20 + k * 9}%" ${open ? '' : 'disabled'}><em>${t('fl', i + 1)}</em><span>${open ? D.FLOORS[i].name : t('notTaken')}</span>${done ? stars(save.stars[i] || 1) : ''}</button>`;
     }
     $('#floors').innerHTML = h + '</div>';
     const f = D.FLOORS[sel], ch = sel / PER | 0, hero = D.HEROES[ch], kinds = [...new Set(f.waves.join(' ').match(/[a-z]/g))].slice(0, 7), done = sel < save.cleared;
-    $('#info').innerHTML = `<h2>${sel + 1}F ${f.name}</h2>
+    $('#info').innerHTML = `<h2>${t('fl', sel + 1)} ${f.name}</h2>
       <div class="scene" style="background-image:url(assets/${D.CHAPTERS[ch].bg}.webp)">${kinds.map((k, i) => spr('e_' + D.FOES[k].id, 0, 160).replace('<canvas', `<canvas style="left:${1 + i * (46 / kinds.length)}%"`)).join('')}${spr(hero.img, 0, 420, 'hero')}</div>
       <p>${t('info', f.waves.length, heroName(hero, isBoss(sel)))}</p>
       <p class="sub">${SOUL} ${t('reward', num(D.reward(sel) * (done ? 1 : 3)), !done)}</p>
@@ -151,7 +151,7 @@
     Art.paint($('#cards'));
     ui = { cards: $$('#cards button').map(e => [e, e.querySelector('i')]), skills: $$('#skills button').map(e => [e, e.querySelector('i')]), prev: {} };
     $('#hbar').hidden = $('#cut').hidden = true;
-    speed(); banner(`${floor + 1}F ${D.FLOORS[floor].name}`, floor === 0 ? t('hint1') : floor === 1 ? t('hint2') : D.FLOORS[floor].line, 3.4);
+    speed(); banner(`${t('fl', floor + 1)} ${D.FLOORS[floor].name}`, floor === 0 ? t('hint1') : floor === 1 ? t('hint2') : D.FLOORS[floor].line, 3.4);
     hud();
   }
   function banner(t, s = '', d = 2) { const e = $('#banner'); e.textContent = t; if (s) { const m = document.createElement('small'); m.textContent = s; e.append(m); } e.classList.add('show'); bannerT = d; }

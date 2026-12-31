@@ -33,6 +33,18 @@
             "state": "translated",
             "value": "마왕의 탑"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour du Roi Démon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torre del Rey Demonio"
+          }
         }
       }
     }

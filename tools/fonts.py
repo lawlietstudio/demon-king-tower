@@ -7,6 +7,7 @@ FACES = {  # 語言: [(檔名, CSS 名, 原裝檔, 粗幼)]
     'zh-Hans': [('body-sc', 'Noto Sans SC', 'NotoSansSC', 1), ('disp-sc', 'WDXL Lubrifont SC', 'WDXLLubrifontSC', 0)],
     'ja': [('body-ja', 'Noto Sans JP', 'NotoSansJP', 1), ('disp-ja', 'WDXL Lubrifont JP N', 'WDXLLubrifontJPN', 0)],
     'ko': [('body-ko', 'Noto Sans KR', 'NotoSansKR', 1), ('disp-ko', 'Black Han Sans', 'BlackHanSans', 0)],
+    'es': [], 'fr': [],   # 同英文用同一套字體
     'en': [('body-en', 'Noto Sans', 'NotoSans', 1)],
 }
 read = lambda p: (ROOT / p).read_text('utf8')
@@ -16,6 +17,7 @@ names = ''.join(re.findall(r"name: '([^']+)', tag", read('js/i18n.js') + ''.join
 want = {}
 for k, fs in FACES.items():
     for f in fs: want[f[0]] = set(text[k] + names)
+want['body-en'] |= set(text['es'] + text['fr'] + '\u202f'); want['disp-tc'] |= set(text['es'] + text['fr'] + '\u202f')
 want['disp-tc'] |= set(text['en'])   # 英文標題都用呢隻
 from fontTools.ttLib import TTFont
 if len(sys.argv) > 1:
