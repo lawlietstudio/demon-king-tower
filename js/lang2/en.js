@@ -106,5 +106,5 @@ Lang.more('en', {
     mummy: ["Toilet Roll Trap", "Ties up the first three enemies"],
     duck: ["Bubble Tsunami", "One big wave washes the whole line away"],
   },
-  ui: { boo: "BOO!!", dmg: "Damage", lordN: "Demon King" },
+  ui: { boo: "BOO!!", lordN: "Demon King", rank: "Damage", plan: "Auto setup", planTip: "Sends from the top down. Saves mana for whoever is first, unless enemies get close.", planOn: "On", planOff: "Off", planUp: "Move up", planDn: "Move down", planReset: "Use default" },
 });

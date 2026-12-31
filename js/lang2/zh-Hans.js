@@ -106,5 +106,5 @@ Lang.more('zh-Hans', {
     mummy: ["厕纸大捆绑", "绑住前面三个敌人"],
     duck: ["泡泡大海啸", "一个大浪把整队人冲走"],
   },
-  ui: { boo: "哇！！", dmg: "伤害排名", lordN: "魔王" },
+  ui: { boo: "哇！！", lordN: "魔王", rank: "伤害排名", plan: "自动设置", planTip: "从上到下出兵。排前面的魔力不够会先攒着，敌人逼近时能出什么就出什么。", planOn: "出", planOff: "不出", planUp: "往前", planDn: "往后", planReset: "恢复默认" },
 });

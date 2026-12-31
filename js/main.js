@@ -144,7 +144,7 @@
     $('#hall').innerHTML = `<div class="lord">${spr('lord', 0, 512)}<div><h2>${t('lord')} <small>Lv ${save.lord}</small></h2><p>${t('lordDesc')}</p>
       <div class="two"><div><b>${t('lordBody')}</b><p>${t('lordStats', num(L.hp), num(L.atk))}</p>${upBtn('lord', 45, save.lord)}</div>
       <div><b>${t('furnace')} Lv ${save.furnace}</b><p>${t('furnaceStats', f.start, f.rate.toFixed(1), f.cap)}</p>${upBtn('furnace', 50, save.furnace)}</div></div></div></div>
-      <h2>${t('army')}${pick ? ` <small>${t('team', deck.length, D.DECK)}</small>` : ''}</h2><div class="grid">${units}</div><h2>${t('skills')}</h2><div class="grid">${skills}</div>`;
+      <h2>${t('army')}${pick ? ` <small>${t('team', deck.length, D.DECK)}</small>` : ''}${deck.length > 1 ? ` <button class="plan" data-plan>${t('plan')}</button>` : ''}</h2><div class="grid">${units}</div><h2>${t('skills')}</h2><div class="grid">${skills}</div>`;
     Art.paint($('#hall')); $('#hall').scrollTop = top; $('#souls').textContent = num(save.souls);
   }
   function team(id) {      // 編隊：最多十隻，最少一隻
@@ -152,6 +152,22 @@
     if (i >= 0 ? d.length < 2 : d.length >= D.DECK) { Snd.play('no'); return modal(`<h2>${t('team', d.length, D.DECK)}</h2><p>${t(i >= 0 ? 'teamMin' : 'teamFull')}</p>`, `<button class="hot" data-close>${t('done')}</button>`); }
     if (i >= 0) d.splice(i, 1); else d.push(id);
     save.deck = d; store(); Snd.play('click'); hall(); $(`[data-team="${id}"]`).focus({ preventScroll: true });
+  }
+  // 自動設定：邊幾種兵自動出，同埋優先次序（上面嗰個排先）
+  const planList = () => { const r = save.plan?.order, at = u => { const i = r ? r.indexOf(u.id) : 0; return i < 0 ? 99 : i; }; return D.deck(save).sort((p, q) => at(p) - at(q) || q.cost - p.cost); };
+  function plan(focus) {
+    const old = $('#modal .plan') && !$('#modal').hidden ? $('#modal .mb').scrollTop : 0, l = planList(), off = save.plan?.off || [];
+    modal(`<h2>${t('plan')}</h2><p>${t('planTip')}</p><ol class="plan">${l.map((u, i) => { const st = D.stageOf(save.units[u.id]), n = u.names[st], on = !off.includes(u.id); return `<li class="${on ? '' : 'no'}"><b>${i + 1}</b>${spr('u_' + u.id, st, 120)}<span>${n}<small>${u.cost}</small></span>
+      <button data-pon="${u.id}" aria-pressed="${on}" aria-label="${n}">${t(on ? 'planOn' : 'planOff')}</button><button data-pup="${u.id}" aria-label="${t('planUp')} ${n}" ${i ? '' : 'disabled'}>▲</button><button data-pdn="${u.id}" aria-label="${t('planDn')} ${n}" ${i < l.length - 1 ? '' : 'disabled'}>▼</button></li>`; }).join('')}</ol>`,
+      `<button class="hot" data-pok>${t('done')}</button><button data-pre ${save.plan ? '' : 'disabled'}>${t('planReset')}</button>`);
+    $('#modal .mb').scrollTop = old; if (focus) { const e = $(focus); (e.disabled ? e.parentNode.querySelector('button:not(:disabled)') : e).focus({ preventScroll: true }); e.closest('li')?.scrollIntoView({ block: 'nearest' }); }
+  }
+  function planDo(d) {
+    if ('pre' in d) { save.plan = null; store(); return plan(); }
+    const id = d.pon || d.pup || d.pdn, p = save.plan ||= { off: [], order: null };
+    if (d.pon) p.off = p.off.includes(id) ? p.off.filter(x => x !== id) : [...p.off, id];
+    else { const l = planList().map(u => u.id), i = l.indexOf(id), j = i + (d.pup ? -1 : 1); if (!(j in l)) return; [l[i], l[j]] = [l[j], l[i]]; p.order = [...l, ...(p.order || []).filter(x => !l.includes(x))]; }
+    store(); plan(d.pon ? `[data-pon="${id}"]` : d.pup ? `[data-pup="${id}"]` : `[data-pdn="${id}"]`);
   }
   function upgrade(key) {
     const [k, id] = key.split(':'), u = k === 'u' && D.UNITS.find(x => x.id === id), base = u ? u.up : k === 's' ? D.SKILLS.find(x => x.id === id).up : k === 'lord' ? 45 : 50;
@@ -217,7 +233,7 @@
     const l = Object.entries(b.dealt).filter(x => x[1] >= 1).sort((p, q) => q[1] - p[1]), sum = l.reduce((a, x) => a + x[1], 0); if (!l.length) return '';
     const who = id => { const u = D.UNITS.find(x => x.id === id), c = b.cards.find(x => x.u.id === id), st = u ? D.stageOf(c ? c.lv : save.units[id]) : 0; return id === 'lord' ? [spr('lord', 0, 120), t('lordN')] : u ? [spr('u_' + id, st, 120), u.names[st]] : (h => [spr(h.img, 0, 120), h.name])(D.HEROES.find(x => x.id === id)); };
     const pc = v => { const p = v / sum * 100; return p < 1 ? '<1%' : Math.round(p) + '%'; };
-    return `<details class="dmg"><summary><b>${t('dmg')}</b><span>${l.slice(0, 3).map(([id, v]) => `<i>${who(id)[0]}${pc(v)}</i>`).join('')}</span></summary>
+    return `<details class="dmg"><summary><b>${t('rank')}</b><span>${l.slice(0, 3).map(([id, v]) => `<i>${who(id)[0]}${pc(v)}</i>`).join('')}</span></summary>
       <ol>${l.map(([id, v]) => { const [pic, name] = who(id); return `<li>${pic}<span>${name}</span><em>${num(Math.round(v))}</em><em>${pc(v)}</em><s style="width:${v / l[0][1] * 100}%"></s></li>`; }).join('')}</ol></details>`;
   }
   function end() {
@@ -237,14 +253,17 @@
   }
   function pause(on) {
     if (!b || b.over || on === paused) return; paused = on;
-    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>${damage()}` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button>`, spr('lord', 0, 512));
+    pauseUi(on);
+  }
+  function pauseUi(on) {
+    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>${damage()}` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-plan>${t('plan')}</button><button data-quit>${t('quit')}</button>`, spr('lord', 0, 512));
   }
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
     if (b) {
       if (!paused) {
         acc += dt * (b.over ? 1 : save.speed);
-        while (acc >= 1 / 60) { b.step(1 / 60); if (save.auto) autoPlay(b); acc -= 1 / 60; }
+        while (acc >= 1 / 60) { b.step(1 / 60); if (save.auto) autoPlay(b, save.plan); acc -= 1 / 60; }
         for (const e of b.ev) {
           view.event(e, b); Snd.play(e.k);
           if (e.k === 'warn') banner(t('heroSoon'), t('heroPrep'), 2.6);
@@ -277,7 +296,7 @@
   $('#floors').onclick = e => { const p = e.target.closest('[data-part]'); if (p) { const n = +p.dataset.part; dream = n === 2; sel = latest(); if (!n) sel = Math.min(sel, D.TOWER - 1); chap = sel / PER | 0; Snd.play(dream ? 'blob' : 'click'); tower(); $(`[data-part="${n}"]`).focus({ preventScroll: true }); if (dream) story(dreamTale(sel)); return; }
     const c = e.target.closest('[data-ch]'); if (c) { chap = +c.dataset.ch; sel = Math.min(latest(), chap * PER + PER - 1); Snd.play('click'); return tower(); } const x = e.target.closest('[data-f]'); if (x) { sel = +x.dataset.f; Snd.play('click'); tower(); } };
   $('#info').onclick = e => { if (e.target.closest('#fight')) fight(sel); };
-  $('#hall').onclick = e => { const x = e.target.closest('[data-up],[data-team]'); if (x) x.dataset.team ? team(x.dataset.team) : upgrade(x.dataset.up); };
+  $('#hall').onclick = e => { const x = e.target.closest('[data-up],[data-team],[data-plan]'); if (x) 'plan' in x.dataset ? (Snd.play('click'), plan()) : x.dataset.team ? team(x.dataset.team) : upgrade(x.dataset.up); };
   $$('#nav [data-go]').forEach(x => x.onclick = () => { Snd.play('click'); go(x.dataset.go); });
   // ---- 打賞（淨係 App Store 版）----
   const dressUp = () => { const x = D.TIPS.find(x => x.skin && x.skin === save.skin); Art.skin = x && Shell.owned.includes(x.id) ? x.skin : ''; };
@@ -325,6 +344,9 @@
   $('#modal').onclick = e => {
     const x = e.target.closest('button'); if (!x) return; const d = x.dataset; Snd.play('click');
     if ('resume' in d) return pause(false);
+    if ('plan' in d) return plan();
+    if (d.pon || d.pup || d.pdn || 'pre' in d) return planDo(d);
+    if ('pok' in d) return b ? pauseUi(true) : modal('');
     if ('quit' in d) { b = null; paused = false; modal(''); return go('tower'); }
     if ('wipe' in d) { dream = false; save = { ...(TEST ? D.trialSave() : D.newSave()), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang, skin: save.skin }; sel = latest(); store(); home(); modal(''); return go('tower'); }
     if (d.lang) { language(d.lang); store(); settings(); return $(`[data-lang="${save.lang}"]`).focus({ preventScroll: true }); }

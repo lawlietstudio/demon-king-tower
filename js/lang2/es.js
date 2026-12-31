@@ -106,5 +106,5 @@ Lang.more('es', {
     mummy: ["Trampa de Papel", "Ata a los tres primeros enemigos"],
     duck: ["Tsunami de Espuma", "Una ola se lleva a toda la fila"],
   },
-  ui: { boo: "¡BUU!", dmg: "Daño", lordN: "Rey Demonio" },
+  ui: { boo: "¡BUU!", lordN: "Rey Demonio", rank: "Daño", plan: "Ajustar auto", planTip: "Envía de arriba abajo. Ahorra maná para el primero, salvo si el enemigo se acerca.", planOn: "Sí", planOff: "No", planUp: "Subir", planDn: "Bajar", planReset: "Restablecer" },
 });
