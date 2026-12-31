@@ -106,5 +106,5 @@ Lang.more('es', {
     mummy: ["Trampa de Papel", "Ata a los tres primeros enemigos"],
     duck: ["Tsunami de Espuma", "Una ola se lleva a toda la fila"],
   },
-  ui: { boo: "¡BUU!" },
+  ui: { boo: "¡BUU!", dmg: "Daño", lordN: "Rey Demonio" },
 });

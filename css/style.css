@@ -303,3 +303,16 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
 @media(max-width:380px) and (max-height:620px){.parts button{padding:1px}.dream .chaps small{display:none}.dream .chaps button{min-height:26px}}
 /* 魔物招式 */
 .mv{font-size:14px;line-height:1.4}.card .mv b{color:var(--gold)}#modal .mv b{color:#a3262f}
+/* 傷害排名 */
+.dmg{width:min(100%,400px);text-align:left;font-size:14px}
+.dmg summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:2px 10px;cursor:pointer;border:2px solid #1d122640;border-radius:9px;list-style:none}
+.dmg summary::-webkit-details-marker{display:none}.dmg summary::after{content:"▾";font-size:16px}.dmg[open] summary::after{content:"▴"}
+.dmg summary span{display:flex;gap:10px;flex:1;justify-content:flex-end}.dmg i{display:flex;align-items:center;gap:3px;font-style:normal;font-weight:900}
+#modal .dmg canvas{width:34px;height:34px;object-fit:contain;flex:none}
+.dmg ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.dmg li{position:relative;display:grid;grid-template-columns:34px 1fr auto 44px;align-items:center;gap:8px;padding:2px 8px;border-radius:7px;overflow:hidden;isolation:isolate}
+.dmg li s{position:absolute;inset:0 auto 0 0;background:#e0a23a66;z-index:-1}.dmg em{font-style:normal;font-weight:900;text-align:right}
+@media(orientation:portrait){.dmg summary{gap:5px;padding:2px 7px}.dmg summary span{gap:5px}.dmg summary i{flex:none;font-size:13px;gap:1px}#modal .dmg summary canvas{width:27px;height:30px}}
+.dmg:not([open]){position:sticky;bottom:0;background:var(--paper);border-radius:9px;z-index:1}
+@media(max-height:350px),(orientation:portrait) and (max-height:640px),(orientation:landscape) and (max-width:700px){.mb:has(.dmg)>.say{display:none}}
+@media(max-width:350px){.dmg summary b{display:none}.dmg summary span{justify-content:space-between}}

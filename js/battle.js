@@ -23,6 +23,7 @@
       if (this.rule === 'exam') for (const x of this.cards) { x.left = 7; x.stat = { hp: x.stat.hp * 1.6, atk: x.stat.atk * 1.6 }; }
       this.phase = 0; this.dropT = 5; this.hold = 0;
       this.hero = null;
+      this.dealt = {}; this.by = null;      // 傷害統計：by 係而家邊個打緊，dealt 係每個兵種同魔王打咗幾多
       this.wave = 0; this.queue = []; this.gap = 0; this.waveT = 4;   // waveT：下一波倒數
       this.warned = false;
     }
@@ -59,7 +60,7 @@
       const { st } = k, id = k.s.id;
       if (id !== 'blood' && !this.foes.length) return false;
       if (id === 'blood' && !this.units.length) return false;
-      k.cd = k.s.cd; this.lord.act = .6;
+      k.cd = k.s.cd; this.lord.act = .6; this.by = 'lord';
       if (id === 'meteor') {
         let best = this.foes[0], score = -1;
         for (const a of this.foes) {
@@ -86,7 +87,7 @@
     }
 
     // ---- 內部 ----
-    later(t, fn) { (this.timers ||= []).push({ t, fn }); }
+    later(t, fn) { const by = this.by; (this.timers ||= []).push({ t, fn: () => { this.by = by; fn(); this.by = null; } }); }
     make(def, dir, x, hp, atk, stage = 0) {
       if (dir > 0) atk *= this.sharp;
       if (this.rule === 'size' && !def.sp) {      // 忽大忽細
@@ -159,7 +160,7 @@
       if (!o.sure && e.def.evade && this.rng() < e.def.evade) { this.emit('miss', { x: e.x, e }); return 0; }
       dmg *= 1 - (e.def.armor || 0); if (e.ward > 0) dmg *= .5;
       if (e.nap > 0) e.nap = e.stun = 0;      // 俾人打醒
-      const before = e.hp; e.hp -= dmg; e.flash = .12;
+      const before = e.hp; e.hp -= dmg; if (e.dir > 0 && this.by) this.dealt[this.by] = (this.dealt[this.by] || 0) + Math.min(before, dmg); e.flash = .12;
       this.emit('dmg', { x: e.x, e, v: Math.round(dmg), big: !!o.big });
       if (e.hp <= 0) return this.die(e), dmg;
       const n = e.def.kb || 0, seg = e.max / (n + 1);
@@ -172,6 +173,7 @@
         e.revived = true; e.hp = e.max * e.def.revive; e.stun = 1.1; e.st = 'walk';
         this.emit(e.boss ? 'heroRevive' : 'revive', { x: e.x, e }); return;
       }
+      const by = this.by; this.by = e.dir < 0 ? e.def.id : null;      // 死咗先爆嘅傷害計自己
       e.hp = 0;
       const list = e.dir < 0 ? this.units : this.foes, i = list.indexOf(e);
       if (i >= 0) list.splice(i, 1);
@@ -180,7 +182,7 @@
       if (this.rule === 'law' && !e.boss) this.later(.15, () => { this.emit('spite', { x: e.x, e }); for (const o of [...(e.dir < 0 ? this.foes : this.units)]) if (Math.abs(o.x - e.x) < 85) this.hurt(o, e.max * (o.boss ? .12 : .3), { sure: true }); });
       if (e.def.flock) { let n = 0; for (const o of list) if (o.def.flock && !o.enraged) { o.enraged = true; n++; } if (n) this.emit('cluck', { x: e.x, e }); }
       if (e.dir > 0) { this.kills++; this.money = Math.min(this.cap, this.money + (e.def.gold || 0)); }
-      this.emit('die', { x: e.x, e });
+      this.by = by; this.emit('die', { x: e.x, e });
     }
     hitLord(d) {
       if (this.over) return;
@@ -244,6 +246,7 @@
       e.sp = e.enraged ? 7 : 10;
     }
     act(e, dt) {
+      this.by = e.dir < 0 ? e.def.id : null;
       const d = e.def, foe = e.dir > 0;
       e.flash = Math.max(0, e.flash - dt); e.ice = Math.max(0, (e.ice || 0) - dt);
       e.slow = Math.max(0, e.slow - dt); e.cd -= dt; e.ward = Math.max(0, (e.ward || 0) - dt); e.tied = Math.max(0, (e.tied || 0) - dt);
@@ -316,7 +319,7 @@
       const L = this.lord; L.hurt = Math.max(0, L.hurt - dt); L.act = Math.max(0, L.act - dt); L.cd -= dt;
       if (L.cd <= 0 && this.rule !== 'nap') {
         let t = null; for (const f of this.foes) if (f.x > LORD_X - 480 && (!t || f.x > t.x)) t = f;
-        if (t) { L.cd = 1.5; L.act = .35; this.emit('shot', { lord: true, x: t.x, c: '#ff4fa8' }); for (const f of this.foes.filter(f => Math.abs(f.x - t.x) < 60)) this.hurt(f, L.atk); }
+        if (t) { this.by = 'lord'; L.cd = 1.5; L.act = .35; this.emit('shot', { lord: true, x: t.x, c: '#ff4fa8' }); for (const f of this.foes.filter(f => Math.abs(f.x - t.x) < 60)) this.hurt(f, L.atk); }
       }
       for (const e of [...this.units]) if (e.hp > 0) this.act(e, dt);
       for (const e of [...this.foes]) if (e.hp > 0) this.act(e, dt);

@@ -106,5 +106,5 @@ Lang.more('fr', {
     mummy: ["Piège en Papier", "Ligote les trois premiers ennemis"],
     duck: ["Tsunami de Mousse", "Une grande vague emporte toute la ligne"],
   },
-  ui: { boo: "BOUH !" },
+  ui: { boo: "BOUH !", dmg: "Dégâts", lordN: "Roi Démon" },
 });

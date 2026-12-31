@@ -42,6 +42,7 @@
   function modal(body, foot = '', art = '', tone = '') {
     const m = $('#modal'), box = m.firstElementChild; m.hidden = !body; if (!body) return;
     box.className = art ? 'has-art' : ''; box.innerHTML = `${art ? `<div class="art ${tone}">${art}</div>` : ''}<div class="mb">${body}</div><div class="btns">${foot}</div>`;
+    m.querySelector('.dmg')?.addEventListener('toggle', e => { if (e.target.open) e.target.scrollIntoView({ block: 'start' }); });
     Art.paint(m); m.querySelector('.btns button')?.focus({ preventScroll: true });
   }
   function home() {
@@ -211,24 +212,32 @@
     b.skills.forEach((k, i) => { const [e, o] = ui.skills[i]; set('s' + i, Math.ceil(k.cd * 5), () => { const p = k.cd / k.s.cd * 100; o.style.background = p ? `conic-gradient(rgba(29,18,38,.82) ${p}%,transparent 0)` : 'none'; o.textContent = k.cd > 0 ? Math.ceil(k.cd) : ''; }); });
     const h = b.hero; if (h) { set('hb', heroName(h.def, h.elite, h.dream), v => { $('#hbar').hidden = false; $('#hname').textContent = v; }); set('hhp', (h.hp / h.max * 100).toFixed(1), v => $('#hhp').style.width = v + '%'); }
   }
+  // 傷害排名：魔王（普攻加技能）同每個兵種。頭三名直接見到，撳開睇晒
+  function damage() {
+    const l = Object.entries(b.dealt).filter(x => x[1] >= 1).sort((p, q) => q[1] - p[1]), sum = l.reduce((a, x) => a + x[1], 0); if (!l.length) return '';
+    const who = id => { const u = D.UNITS.find(x => x.id === id), c = b.cards.find(x => x.u.id === id), st = u ? D.stageOf(c ? c.lv : save.units[id]) : 0; return id === 'lord' ? [spr('lord', 0, 120), t('lordN')] : u ? [spr('u_' + id, st, 120), u.names[st]] : (h => [spr(h.img, 0, 120), h.name])(D.HEROES.find(x => x.id === id)); };
+    const pc = v => { const p = v / sum * 100; return p < 1 ? '<1%' : Math.round(p) + '%'; };
+    return `<details class="dmg"><summary><b>${t('dmg')}</b><span>${l.slice(0, 3).map(([id, v]) => `<i>${who(id)[0]}${pc(v)}</i>`).join('')}</span></summary>
+      <ol>${l.map(([id, v]) => { const [pic, name] = who(id); return `<li>${pic}<span>${name}</span><em>${num(Math.round(v))}</em><em>${pc(v)}</em><s style="width:${v / l[0][1] * 100}%"></s></li>`; }).join('')}</ol></details>`;
+  }
   function end() {
     const P = prog(), r = b.result(), f = b.floor, first = r.win && f >= P.cleared, got = first ? r.base * 3 : r.base, un = first && !dream ? D.unlocks(f + 1) : { units: [], skills: [] };
     save.souls += got; if (r.win) { P.cleared = Math.max(P.cleared, f + 1); P.stars[f] = Math.max(P.stars[f] || 0, r.stars); }
     if (first && !dream) D.join(save, f + 1);
-    store(); b = null; Snd.music(false);
+    const dmg = damage(); store(); b = null; Snd.music(false);
     const news = un.units.map(u => `<div>${spr('u_' + u.id)}${t('newUnit', u.names[0])}</div>`).concat(un.skills.map(s => `<div><img src="assets/s_${s.id}.webp" alt="">${t('newSkill', s.name)}</div>`)).join('');
     const next = r.win && can(f + 1); if (next && first) sel = f + 1;
     const fin = !dream && first && (f === D.TOWER - 1 ? 'finMsg' : f === LAST ? 'finMsg2' : '');
     const tales = D.SCENES.filter(x => r.win && !save.seen.includes(x.id) && (x.at === 'all' ? D.towerStars(save) === D.TOWER * 3 : x.at === 'every' ? D.everyStar(save) === (LAST + 1 + D.DREAMS.length * PER) * 3 : x.at === 'home' ? D.openFinal(save) : first && !dream && x.at === f + 1)).map(x => x.id);
     story(tales, () => modal(`<h2>${t(fin === 'finMsg2' ? 'fin2' : fin ? 'fin' : r.win ? 'win' : 'lose')}</h2>${r.win ? stars(r.stars) : ''}
-      <p>${t(fin ? fin : r.win ? 'star' + r.stars : 'loseMsg')}</p>
-      <div class="gain">${SOUL} +${num(got)}</div>${news ? `<div class="got">${news}</div>` : ''}`,
+      <p${fin ? "" : ` class="say"`}>${t(fin ? fin : r.win ? 'star' + r.stars : 'loseMsg')}</p>
+      <div class="gain">${SOUL} +${num(got)}</div>${news ? `<div class="got">${news}</div>` : ''}${dmg}`,
       `<button class="hot" data-to="hall">${t('toHall')}</button>${next ? `<button data-fight="${f + 1}">${t('next')}</button>` : `<button data-fight="${f}">${t('again')}</button>`}<button data-to="tower">${t('toTower')}</button>`,
       spr(r.win ? 'lord_win' : 'lord_lose', 0, 512), r.win ? 'win' : 'lose'));
   }
   function pause(on) {
     if (!b || b.over || on === paused) return; paused = on;
-    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button>`, spr('lord', 0, 512));
+    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>${damage()}` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button>`, spr('lord', 0, 512));
   }
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;

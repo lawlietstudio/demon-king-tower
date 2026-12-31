@@ -106,5 +106,5 @@ Lang.more('en', {
     mummy: ["Toilet Roll Trap", "Ties up the first three enemies"],
     duck: ["Bubble Tsunami", "One big wave washes the whole line away"],
   },
-  ui: { boo: "BOO!!" },
+  ui: { boo: "BOO!!", dmg: "Damage", lordN: "Demon King" },
 });

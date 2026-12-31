@@ -56,7 +56,7 @@ for (const [w, h, seen] of SIZES) {
     await step('hero', "__b.spawnFoe('H'),await new Promise(r=>setTimeout(r,500))", ['#hbar', '#cards button']);
     await step('pause', "go('#pause')", ['#modal .btns button']);
     await js("(go('[data-quit]'),1)");
-    await step('result', "go('#fight'),__b.wave=__b.waves.length,__b.queue=[],__b.foes=[],await new Promise(r=>setTimeout(r,20)),__b.over='win',endNow()", ['#modal .btns button']);
+    await step('result', "go('#fight'),__b.wave=__b.waves.length,__b.queue=[],__b.foes=[],await new Promise(r=>setTimeout(r,20)),__b.over='win',__b.dealt={lord:3e6,slime:2e6,dragon:1e6,h1:5e5,mage:100},endNow()", ['#modal .btns button', '.dmg summary']);
     await js("(go('#modal [data-to=tower]'),1)");
     await step('evolve', "go('[data-go=hall]'),__s.souls=1e6,__s.units.slime=9,go('[data-go=hall]'),go('[data-up=\"u:slime\"]')", ['#modal .btns button']);
     await js("(go('#modal [data-close]'),__s.units.slime=1,1)");

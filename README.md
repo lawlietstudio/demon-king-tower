@@ -11,7 +11,7 @@
 - 第二部「反攻人間」第 8 至 15 章（64 關）、發夢模式 14 個夢（112 關，每個夢一條怪規則），最終章要發晒所有夢先開。文字喺 `js/lang2/`。
 - 第二部有 5 種新魔物，出戰最多 10 隻，喺「強化」編隊。
 - 難度：`data.js` 嘅 `HARD` 逐段倍率，由 `node tools/calib.mjs` 校出嚟；打過 200 秒會「加時」。
-- 測試：`node tools/test-story.mjs`、`node tools/test-rules.mjs <資料夾> <0-3>`。
+- 測試：`node tools/test-damage.mjs`（傷害排名對數）、`node tools/test-story.mjs`、`node tools/test-rules.mjs <資料夾> <0-3>`。
 - 招式：`data.js` 嘅 `MOVES`（冷卻、倍率、範圍），效果喺 `battle.js` 嘅 `move`，畫面喺 `render.js` 嘅 `move`，名喺 `js/lang2/`。普通攻擊嘅樣喺 `LOOK`。出招圖係 `assets/<名>_atk.webp`，頭要同企定嗰張一樣大。`node tools/shot-moves.mjs <資料夾> slime,bat` 用慢鏡截圖。
 - 試玩：網址加 `?trial`，用獨立存檔，一開就去到第二部。`START=trial node tools/sim.mjs 3 1 v` 淨係模擬新內容。
 
