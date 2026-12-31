@@ -84,7 +84,7 @@
     const x = dex(tab).find(v => v.id === id), lore = x.foe ? Lang.p.foes[id][1] : Lang.p.lore[id], s = x.u ? D.unitStat(x.u, save.units[id]) : x.foe || x.h;
     const row = s ? `<dl><div><dt>${t('hp')}</dt><dd>${num(s.hp)}</dd></div><div><dt>${t('atk')}</dt><dd>${num(s.atk)}</dd></div></dl>` : '';
     const forms = x.u ? `<div class="forms" aria-label="${t('forms')}">${[0, 1, 2].map(i => `<div class="${i <= x.st ? '' : 'dim'}">${spr('u_' + id, i, 140)}<small>${i <= x.st ? x.u.names[i] : 'Lv ' + i * 10}</small></div>`).join('')}</div>` : '';
-    modal(`<h2>${x.name}</h2><p class="lore">${lore}</p>${x.h ? `<p class="line">${t('quote', x.h.line)}</p>` : ''}${row}${forms}`, `<button class="hot" data-close>${t('done')}</button>`, spr(x.img, x.st || 0, 512), x.foe || x.h ? 'win' : '');
+    modal(`<h2>${x.name}</h2><p class="lore">${lore}</p>${x.h ? `<p class="line">${t('quote', x.h.line)}</p>` : ''}${row}${x.u ? `<p class="mv"><b>${x.u.mv.name}</b> ${x.u.mv.desc}</p>` : ''}${forms}`, `<button class="hot" data-close>${t('done')}</button>`, spr(x.img, x.st || 0, 512), x.foe || x.h ? 'win' : '');
   }
   $('#album').onclick = e => {
     const x = e.target.closest('button'); if (!x) return; const d = x.dataset; Snd.play('click');
@@ -131,7 +131,7 @@
     const units = D.UNITS.map(u => {
       const lv = save.units[u.id], st = D.stageOf(lv), s = D.unitStat(u, lv);
       if (u.floor > save.cleared) return `<div class="card lock">${spr('u_' + u.id)}<h3>？？？</h3><p>${lockTip(u.floor)}</p></div>`;
-      return `<div class="card">${spr('u_' + u.id, st)}<h3>${u.names[st]}<small>Lv ${lv}</small></h3><p>${u.trait}</p>
+      return `<div class="card">${spr('u_' + u.id, st)}<h3>${u.names[st]}<small>Lv ${lv}</small></h3><p>${u.trait}</p><p class="mv"><b>${u.mv.name}</b> ${u.mv.desc}</p>
         <dl><div><dt>${t('hp')}</dt><dd>${num(s.hp)}</dd></div><div><dt>${t('atk')}</dt><dd>${num(s.atk)}</dd></div><div><dt>${t('mana')}</dt><dd>${u.cost}</dd></div></dl>${pick ? `<button class="team" data-team="${u.id}" aria-pressed="${deck.includes(u.id)}">${t(deck.includes(u.id) ? 'teamIn' : 'teamOut')}</button>` : ''}${upBtn('u:' + u.id, u.up, lv, true)}</div>`;
     }).join('');
     const skills = D.SKILLS.map(k => {
@@ -170,6 +170,10 @@
     const tale_ = dreamTale(floor); if (tale_.length) { modal(''); return story(tale_, () => fight(floor)); }
     sel = floor; if (isBoss(floor) && !dream) for (const x of D.SCENES) if (x.at === floor + 1) new Image().src = `assets/${x.id}.webp`;
     b = new Battle(floor, save, Math.random, dream); paused = false; acc = 0; endT = 0; window.__b = b;
+    // 出招圖：我哋出戰嗰隊、今關敵人同首領
+    const pose = (id, st) => 'u_' + id + (st ? '_' + st : '') + '_atk', all = b.waves.flat();
+    Art.need([...b.cards.map(c => pose(c.u.id, D.stageOf(c.lv))), ...new Set(all.map(k => (D.FOES[k].img ? 'u_slime_1' : 'e_' + D.FOES[k].id) + '_atk')), D.HEROES[chOf(floor)].img + '_atk', D.HEROES[chOf(floor) % PART].img + '_atk',
+      ...(all.includes('x') || b.rule === 'swap' ? D.UNITS.slice(0, 9).flatMap(u => [pose(u.id, 1), pose(u.id, 2)]) : []), ...(b.rule === 'swap' ? Object.values(D.FOES).filter(f => !f.img).map(f => 'e_' + f.id + '_atk') : []), ...(b.rule === 'slime' ? [pose('slime', 1), pose('slime', D.stageOf(save.units.slime))] : [])]);
     go('battle'); view ||= new View($('#cv')); view.fit(); view.reset(); modal('');
     $('#cards').innerHTML = b.cards.map((c, i) => `<button data-i="${i}" title="${c.u.trait}${t('key', (i + 1) % 10)}">${spr('u_' + c.u.id, D.stageOf(c.lv), 130)}<span>${c.u.names[D.stageOf(c.lv)]}</span><b>${c.cost}</b><i></i></button>`).join('')
       + Array.from({ length: Math.max(0, D.DECK - b.cards.length) }, (_, i) => D.UNITS.filter(u => u.floor > save.cleared && u.floor < D.TOWER)[i]).map(u => `<div class="none">${u ? t('lockedShort', u.floor) : ''}</div>`).join('');
@@ -242,7 +246,7 @@
         b.ev.length = 0;
         if (bannerT > 0 && (bannerT -= dt) <= 0) $('#banner').classList.remove('show');
         if (cutT > 0 && (cutT -= dt) <= 0) $('#cut').hidden = true;
-        view.draw(b, dt); hud();
+        view.draw(b, dt, 1, b.over ? 1 : save.speed); hud();
         if (b.over && (endT += dt) > 1.8) end();
       }
     }

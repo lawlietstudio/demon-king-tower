@@ -93,7 +93,7 @@
         const r = this.rng(), [a, b, c, d] = r < .22 ? [1.6, 2.4, 1.7, .8] : r < .6 ? [.6, .5, .7, 1.6] : [1, 1, 1, 1];
         def = { ...def, h: def.h * a, speed: def.speed * d }; hp *= b; atk *= c;
       }
-      return { n: ++this.seq, def, dir, x, lane: this.rng(), hp, max: hp, atk, stage, st: 'walk', tm: 0, cd: 0, kbT: 0, kbV: 0, stun: 0, slow: 0, flash: 0, born: this.t, revived: false, sp: 5, boss: !!def.sp, ph: this.rng() * 6 };
+      return { n: ++this.seq, def, dir, x, lane: this.rng(), hp, max: hp, atk, stage, mv: def.mv && dir < 0 ? def.mv.cd * (.35 + this.rng() * .4) : 0, st: 'walk', tm: 0, cd: 0, kbT: 0, kbV: 0, stun: 0, slow: 0, flash: 0, born: this.t, revived: false, sp: 5, boss: !!def.sp, ph: this.rng() * 6 };
     }
     spawnFoe(c) {
       if (c === 'H') {
@@ -117,6 +117,36 @@
         this.foes.push(this.make(d, 1, -30, d.hp * this.mul, d.atk * this.mul));
       }
     }
+    // 企位：近戰會行去對手前後位，自己人唔好疊埋（淨係影響 lane，唔影響 x）
+    settle(e, target, dt) {
+      let v = target && target.lane !== undefined ? (target.lane - e.lane) * (e.def.range < 170 ? 1.6 : .3) : 0;
+      for (const o of e.dir < 0 ? this.units : this.foes) if (o !== e && Math.abs(o.x - e.x) < 62) { const d = e.lane - o.lane; if (Math.abs(d) < .3) v += (d || (e.n > o.n ? .01 : -.01)) > 0 ? (.3 - Math.abs(d)) * 5 : -(.3 - Math.abs(d)) * 5; }
+      e.lane = Math.max(0, Math.min(1, e.lane + Math.max(-1.1, Math.min(1.1, v)) * dt));
+    }
+    // 魔物嘅招式
+    move(e) {
+      const m = e.def.mv, id = e.def.id, atk = e.atk * m.mul * (this.blood > 0 ? this.bloodAtk : 1), t = this.nearest(e, this.foes, 460) || this.foes[0];
+      const at = t ? t.x : e.x - 90, near = (x, r) => this.foes.filter(f => Math.abs(f.x - x) <= r), ahead = r => this.foes.filter(f => { const d = this.dist(e, f); return d > -50 && d <= r; });
+      const hit = (l, mul = 1, fn) => { for (const f of [...l]) { if (f.hp <= 0) continue; this.hurt(f, atk * mul, { sure: true, big: true }); if (fn && f.hp > 0) fn(f); } };
+      e.hitT = this.t; this.emit('move', { e, id, x: at, r: m.r });
+      switch (id) {
+        case 'slime': this.later(.3, () => hit(near(at, m.r), 1, f => f.slow = Math.max(f.slow, 1.5))); break;
+        case 'bat': for (let i = 0; i < 3; i++) this.later(.15 + i * .16, () => hit(ahead(m.r))); break;
+        case 'skeleton': this.later(.2, () => hit(ahead(m.r))); this.later(.6, () => hit(ahead(m.r), .7)); break;
+        case 'mage': this.later(.7, () => hit(near(at, m.r))); break;
+        case 'golem': this.later(.2, () => hit(ahead(m.r), 1, f => { if (!f.boss) f.stun = Math.max(f.stun, 1.1); })); break;
+        case 'ghost': this.later(.2, () => hit(ahead(m.r), 1, f => { this.push(f, 120); f.slow = Math.max(f.slow, 3); })); break;
+        case 'orc': for (let i = 0; i < 4; i++) this.later(.12 + i * .17, () => hit(near(e.x, m.r))); break;
+        case 'guard': for (const u of this.units) if (Math.abs(u.x - e.x) <= m.r) u.ward = 4; break;
+        case 'dragon': for (let i = 0; i < 3; i++) this.later(.2 + i * .22, () => hit(this.foes.filter(f => { const d = this.dist(e, f); return d > -40 && d <= m.r * (i + 1) / 3; }), .8)); break;
+        case 'vampire': if (t) e.x = Math.max(170, Math.min(e.x, t.x + 40)); this.later(.15, () => { const l = near(e.x, m.r * .7); hit(l); e.hp = Math.min(e.max, e.hp + Math.min(e.max * .35, atk * l.length * .5)); this.emit('heal', { e, x: e.x }); }); break;
+        case 'mimic': this.later(.25, () => { if (t && t.hp > 0) hit([t]); this.money = Math.min(this.cap, this.money + 12); this.emit('coin', { x: at, e: t || e }); }); break;
+        case 'hen': e.x = Math.max(170, e.x - 40); this.later(.15, () => hit(near(e.x - 40, m.r * .5), 1, f => this.push(f, 30))); break;
+        case 'shroom': for (let i = 0; i < 4; i++) this.later(.3 + i * .6, () => hit(near(at, m.r * .7), 1, f => f.slow = Math.max(f.slow, 1.5))); break;
+        case 'mummy': this.later(.25, () => hit(ahead(m.r).slice(0, 3), 1, f => { f.stun = Math.max(f.stun, f.boss ? .4 : 2); f.tied = f.stun; })); break;
+        case 'duck': this.later(.3, () => hit(ahead(m.r), 1, f => this.push(f, f.boss ? 60 : 200, true))); break;
+      }
+    }
     interrupt(e) { if (e.st === 'special') { e.st = 'walk'; e.sp = 6; this.emit('break', { x: e.x, e }); } else if (e.st === 'wind') e.st = 'walk'; }
     push(e, dist, force) {
       if (e.hp <= 0 || (e.def.steady && !force)) return;
@@ -127,7 +157,7 @@
     hurt(e, dmg, o = {}) {
       if (e.hp <= 0) return 0;
       if (!o.sure && e.def.evade && this.rng() < e.def.evade) { this.emit('miss', { x: e.x, e }); return 0; }
-      dmg *= 1 - (e.def.armor || 0);
+      dmg *= 1 - (e.def.armor || 0); if (e.ward > 0) dmg *= .5;
       if (e.nap > 0) e.nap = e.stun = 0;      // 俾人打醒
       const before = e.hp; e.hp -= dmg; e.flash = .12;
       this.emit('dmg', { x: e.x, e, v: Math.round(dmg), big: !!o.big });
@@ -165,13 +195,18 @@
     }
     strike(e) {
       const foesSide = e.dir > 0, list = foesSide ? this.units : this.foes, d = e.def;
-      const t = this.nearest(e, list, d.range + 25);
+      const t = this.nearest(e, list, d.range + 25), T = .24;      // 遠程要飛 T 秒先到
       const atk = e.atk * (!foesSide && this.blood > 0 ? this.bloodAtk : 1) * (e.enraged ? 1.35 : 1);
       if (!t) {
-        if (foesSide && e.x + d.range >= FRONT - 5) { if (d.shot) this.emit('shot', { e, x: LORD_X, c: d.shot }); this.hitLord(atk); }
+        if (foesSide && e.x + d.range >= FRONT - 5) { if (d.shot) { this.emit('shot', { e, x: LORD_X, c: d.shot, t: T }); this.later(T, () => this.hitLord(atk)); } else { this.emit('slash', { e, x: LORD_X - 40 }); this.hitLord(atk); } }
         return;
       }
-      if (d.shot) this.emit('shot', { e, x: t.x, c: d.shot, aoe: d.aoe }); else this.emit('slash', { e, x: t.x });
+      if (d.shot) this.emit('shot', { e, x: t.x, c: d.shot, aoe: d.aoe, to: t, t: T }); else this.emit('slash', { e, x: t.x, to: t });
+      if (d.shot) this.later(T, () => this.land(e, t, atk)); else this.land(e, t, atk);
+    }
+    land(e, t, atk) {
+      const foesSide = e.dir > 0, list = foesSide ? this.units : this.foes, d = e.def;
+      if (!d.aoe && t.hp <= 0) return;
       const hit = d.aoe ? list.filter(o => Math.abs(o.x - t.x) <= d.aoe) : [t];
       let sum = 0;
       for (const o of hit) {
@@ -211,7 +246,7 @@
     act(e, dt) {
       const d = e.def, foe = e.dir > 0;
       e.flash = Math.max(0, e.flash - dt); e.ice = Math.max(0, (e.ice || 0) - dt);
-      e.slow = Math.max(0, e.slow - dt); e.cd -= dt;
+      e.slow = Math.max(0, e.slow - dt); e.cd -= dt; e.ward = Math.max(0, (e.ward || 0) - dt); e.tied = Math.max(0, (e.tied || 0) - dt);
       if (e.kbT > 0) { e.kbT -= dt; e.x = Math.max(-30, Math.min(LORD_X - 40, e.x + e.kbV * dt)); return; }
       e.nap = Math.max(0, (e.nap || 0) - dt);
       if (e.stun > 0) { e.stun -= dt; return; }
@@ -223,6 +258,7 @@
         e.sp -= dt;
         if (e.sp <= 0 && e.st === 'walk' && this.nearest(e, this.units, d.sp.range * .7)) { e.st = 'special'; e.tm = 1.3; e.tm0 = 1.3; this.emit('charge', { e, x: e.x }); return; }
       }
+      if (e.st === 'cast') { e.tm -= dt; if (e.tm <= 0) { e.st = 'walk'; e.cd = .5; e.mv = d.mv.cd; this.move(e); } return; }
       if (e.st === 'wind') { e.tm -= dt * haste; if (e.tm <= 0) { e.st = 'walk'; e.cd = d.iv * .75 / haste; e.hitT = this.t; this.strike(e); } return; }
       if (d.heal && e.cd <= 0) {
         let w = null; for (const o of this.foes) if (o !== e && !o.boss && o.hp < o.max * .95 && Math.abs(o.x - e.x) < 260 && (!w || o.hp / o.max < w.hp / w.max)) w = o;
@@ -230,6 +266,8 @@
       }
       const reach = this.rule === 'steam' && d.range >= 140 ? d.range * .45 : d.range;
       const target = this.nearest(e, foe ? this.units : this.foes, reach) || (foe && e.x + d.range >= FRONT);
+      this.settle(e, target, dt);
+      if (target && d.mv && !foe && (e.mv -= dt * haste) <= 0 && e.cd <= 0) { e.st = 'cast'; e.tm = .45; e.moving = false; return this.emit('cast', { e, x: e.x }); }
       if (target) { if (e.cd <= 0) { e.st = 'wind'; e.tm = d.iv * .25; } e.moving = false; return; }
       e.moving = true;
       e.x += e.dir * d.speed * haste * dt;

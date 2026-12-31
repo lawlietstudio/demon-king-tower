@@ -63,8 +63,8 @@
     // 第二部同發夢模式嘅文字（js/lang2/），接喺第一部後面
     more(id, x) {
       const p = packs[id];
-      p.chapters = [...p.chapters.filter(Boolean), ...x.chapters]; p.floors = [...p.floors.filter(f => f[0]), ...x.floors];
-      p.dreams ||= {}; for (const k of ['dreams', 'units', 'heroes', 'scenes', 'lore', 'foes', 'ui']) Object.assign(p[k], x[k]);
+      p.chapters = [...p.chapters.filter(Boolean), ...x.chapters || []]; p.floors = [...p.floors.filter(f => f[0]), ...x.floors || []];
+      p.dreams ||= {}; p.moves ||= {}; for (const k of ['dreams', 'moves', 'units', 'heroes', 'scenes', 'lore', 'foes', 'ui']) Object.assign(p[k], x[k]);
     },
     order: ['zh-Hant', 'zh-Hans', 'en', 'es', 'fr', 'ja', 'ko'],
     // 瀏覽器語言 → 支援嘅語言，認唔到用英文
@@ -78,7 +78,7 @@
     },
     use(id) {
       const p = packs[id] || packs.en; L.id = packs[id] ? id : 'en'; L.p = p;
-      for (const u of D.UNITS) { const x = p.units[u.id]; u.names = x.slice(0, 3); u.trait = x[3]; }
+      for (const u of D.UNITS) { const x = p.units[u.id]; u.names = x.slice(0, 3); u.trait = x[3]; [u.mv.name, u.mv.desc] = p.moves[u.id]; }
       for (const s of D.SKILLS) [s.name, s.desc] = p.skills[s.id];
       for (const h of D.HEROES) [h.name, h.sp.name, h.line] = p.heroes[h.id];
       D.CHAPTERS.forEach((c, i) => c.name = p.chapters[i]);

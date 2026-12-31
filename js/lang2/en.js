@@ -87,3 +87,24 @@ Lang.more('en', {
   ui: { helpTip: 'Call a hero tenant to fight for a while', parts: ['Part 1', 'Part 2', 'Dreams'], lockedCh: n => `Beat chapter ${n} to unlock`, dreamNote: n => `Beat chapter ${n} to have the next dream.`, finalNote: (a, b) => `You saw the key in a dream. Finish every dream to open the last chapter: ${a}/${b}`, teamIn: 'In team', teamOut: 'Resting', team: (a, b) => `Team ${a}/${b}`, teamFull: 'The team is full. Rest one monster first.', teamMin: 'Keep at least one monster in the team.',
     dayOff: 'Day off', steal: 'Mana stolen!', tickUs: 'We are fast!', tickFoe: 'They are fast!', late: 'Overtime! They want to go home and hit harder', saleNew: 'New prices!', fin2: 'Home at last', finMsg2: 'You have the tower, and the key.<br>For the truest ending, earn three stars everywhere: both parts and every dream.' },
 });
+// moves
+Lang.more('en', {
+  moves: {
+    slime: ["Belly Flop", "Drops from the sky and squashes a crowd"],
+    bat: ["Bat Storm", "Three swarms fly through the enemy line"],
+    skeleton: ["Bone-merang", "A bone that hits on the way out and back"],
+    mage: ["Falling Stars", "A magic circle, then five stars crash down"],
+    golem: ["Ground Breaker", "Rocks burst up and stun those ahead"],
+    ghost: ["Jump Scare", "Grows huge, scares enemies back and slows them"],
+    orc: ["Club Cyclone", "Four spins that hit everyone nearby"],
+    guard: ["Golden Ward", "Nearby allies take half damage for four seconds"],
+    dragon: ["Sea of Fire", "Three waves of flame roll forward"],
+    vampire: ["Midnight Raid", "Dashes in, claws twice and drains blood"],
+    mimic: ["One Big Bite", "A huge bite on one enemy, plus some mana"],
+    hen: ["Flying Drumstick", "A flying kick that shoves enemies back"],
+    shroom: ["Toxic Fog", "Leaves a poison cloud that keeps hurting"],
+    mummy: ["Toilet Roll Trap", "Ties up the first three enemies"],
+    duck: ["Bubble Tsunami", "One big wave washes the whole line away"],
+  },
+  ui: { boo: "BOO!!" },
+});

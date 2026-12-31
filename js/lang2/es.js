@@ -87,3 +87,24 @@ Lang.more('es', {
   ui: { helpTip: 'Llama a un héroe inquilino para que ayude un rato', parts: ['Parte 1', 'Parte 2', 'Sueños'], lockedCh: n => `Gana el capítulo ${n}`, dreamNote: n => `Gana el capítulo ${n} para tener el próximo sueño.`, finalNote: (a, b) => `Viste la llave en un sueño. Termina todos los sueños para abrir el último capítulo: ${a}/${b}`, teamIn: 'En equipo', teamOut: 'Descansa', team: (a, b) => `Equipo ${a}/${b}`, teamFull: 'El equipo está lleno. Haz descansar a uno primero.', teamMin: 'Deja al menos un monstruo en el equipo.',
     dayOff: 'Libre', steal: '¡Maná robado!', tickUs: '¡Vamos rápido!', tickFoe: '¡Van rápido!', late: '¡Hora extra! Quieren irse a casa y pegan más', saleNew: '¡Precios nuevos!', fin2: 'Por fin en casa', finMsg2: 'Tienes la torre y la llave.<br>Para el final más verdadero, consigue tres estrellas en todo: las dos partes y los sueños.' },
 });
+// moves
+Lang.more('es', {
+  moves: {
+    slime: ["Planchazo", "Cae del cielo y aplasta a un grupo"],
+    bat: ["Nube de Murciélagos", "Tres bandadas cruzan la fila enemiga"],
+    skeleton: ["Hueso Bumerán", "Golpea a la ida y a la vuelta"],
+    mage: ["Lluvia de Estrellas", "Un círculo mágico y caen cinco estrellas"],
+    golem: ["Rompesuelos", "Brotan rocas que aturden a los de delante"],
+    ghost: ["Susto", "Se hace enorme, asusta y frena"],
+    orc: ["Ciclón de Garrote", "Cuatro giros que golpean a todos"],
+    guard: ["Escudo Dorado", "Los aliados cercanos sufren la mitad cuatro segundos"],
+    dragon: ["Mar de Fuego", "Tres olas de llamas avanzan"],
+    vampire: ["Asalto Nocturno", "Se lanza, araña dos veces y absorbe vida"],
+    mimic: ["De un Bocado", "Un gran mordisco a un enemigo y algo de maná"],
+    hen: ["Muslo Volador", "Patada voladora que empuja"],
+    shroom: ["Niebla Tóxica", "Deja una nube que sigue dañando"],
+    mummy: ["Trampa de Papel", "Ata a los tres primeros enemigos"],
+    duck: ["Tsunami de Espuma", "Una ola se lleva a toda la fila"],
+  },
+  ui: { boo: "¡BUU!" },
+});

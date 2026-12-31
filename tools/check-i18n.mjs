@@ -6,7 +6,7 @@ for (const f of readdirSync(new URL('../js/lang2/', import.meta.url))) await imp
 const { packs, order } = globalThis.Lang, base = packs['zh-Hant'], bad = [];
 for (const id of order) {
   const p = packs[id]; if (!p) { bad.push(id + ' missing'); continue; }
-  for (const sec of ['ui', 'units', 'skills', 'heroes', 'chapters', 'floors', 'scenes', 'tips', 'lore', 'foes', 'dreams']) {
+  for (const sec of ['ui', 'units', 'skills', 'heroes', 'chapters', 'floors', 'scenes', 'tips', 'lore', 'foes', 'dreams', 'moves']) {
     const a = base[sec], b = p[sec];
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       const x = a[k], y = b[k], at = `${id}.${sec}.${k}`;

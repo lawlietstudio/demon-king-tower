@@ -21,6 +21,14 @@
     { id: 'duck', cost: 850, cd: 30, hp: 6400, atk: 200, iv: 2.2, range: 100, aoe: 90, speed: 30, kb: 1, h: 210, steady: true, up: 120, floor: 96, bump: 90 },
   ];
 
+  // 每隻魔物一招：打緊交先會儲，儲滿就自動出。cd 秒數；名同介紹喺 js/lang2/ 嘅 moves
+  const MOVES = { slime: { cd: 8, mul: 2.6, r: 90 }, bat: { cd: 7, mul: .8, r: 230 }, skeleton: { cd: 9, mul: 1.3, r: 260 }, mage: { cd: 11, mul: 1.7, r: 130 }, golem: { cd: 10, mul: 2, r: 210 }, ghost: { cd: 9, mul: .9, r: 220 }, orc: { cd: 10, mul: .5, r: 130 }, guard: { cd: 12, mul: 0, r: 240 }, dragon: { cd: 13, mul: .8, r: 460 }, vampire: { cd: 9, mul: 1.7, r: 190 }, mimic: { cd: 9, mul: 3.4, r: 110 }, hen: { cd: 7, mul: 1.6, r: 150 }, shroom: { cd: 9, mul: .5, r: 170 }, mummy: { cd: 10, mul: .7, r: 240 }, duck: { cd: 12, mul: 1.1, r: 380 } };
+  // 每次普通攻擊嘅樣：cut 斬、claw 爪、smash 砸地、thrust 突刺、bite 咬、punch 拳；遠程嘅寫飛咩過去
+  const LOOK = { slime: 'splat', bat: 'claw', skeleton: 'cut', mage: 'orb', golem: 'smash', ghost: 'wisp', orc: 'smash', guard: 'cut', dragon: 'fire', vampire: 'claw', mimic: 'bite', hen: 'punch', shroom: 'punch', mummy: 'roll', duck: 'smash',
+    warrior: 'cut', thief: 'cut', archer: 'arrow', priest: 'holy', wizard: 'fire', paladin: 'smash', monk: 'punch', ninja: 'cut', lancer: 'thrust', gunner: 'ball', villager: 'thrust', chicken: 'punch', clerk: 'paper', bather: 'smash', student: 'cut', sales: 'punch', bailiff: 'smash', fake: 'cut',
+    h1: 'cut', h2: 'cut', h5: 'thrust', h3: 'smash', h6: 'thrust', h7: 'cut', h4: 'cut', h8: 'smash', h9: 'roll', h10: 'smash', h11: 'thrust', h12: 'punch', h13: 'smash', h14: 'smash', h15: 'smash' };
+  const GAP = 30;      // 近戰企開啲打，唔好疊住
+
   // 冒險者。字母係關卡表用嘅代號
   const FOES = {
     w: { id: 'warrior', name: '劍士', hp: 180, atk: 22, iv: 1.3, range: 56, speed: 50, kb: 2, h: 116, gold: 14 },
@@ -212,10 +220,12 @@
   ];
 
   const HELP = { id: 'help', cd: 50, dur: 14 };      // 第二部：叫租客（熱血勇者）幫手
-  const HARD = [0.42, 2.64, 1.36, 0.92, 0.92, 0.87, 1.89, 1.36, 0.97, 1.22, 13.24, 1.09, 8.98, 3.49, 3.69, 13.24, 0.62, 13.24, 8.98, 7.19, 11.21, 5.76];
+  const HARD = [0.4, 3.05, 1.1, 0.87, 1.02, 1.02, 1.99, 1.1, 0.87, 1.2, 14, 0.87, 7.78, 3.88, 5.07, 14, 0.55, 11.01, 10.71, 5.07, 12.57, 10.17];
   const MAX_LV = 120, DECK = 10;
   const stageOf = lv => lv >= 20 ? 2 : lv >= 10 ? 1 : 0;
   const pow = Math.pow;
+  for (const d of [...UNITS, ...Object.values(FOES), ...HEROES]) { d.look = LOOK[d.id]; if (d.range < 140) d.range += GAP; }
+  for (const u of UNITS) u.mv = MOVES[u.id];
   g.DATA = {
     UNITS, FOES, HEROES, CHAPTERS, PER, FLOORS, SCENES, TIPS, SKILLS, HELP, DREAMS, TOWER, DECK, MAX_LV, HARD, stageOf,
     W: 1600, LORD_X: 1490,

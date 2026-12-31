@@ -87,3 +87,24 @@ Lang.more('fr', {
   ui: { helpTip: 'Appelle un héros locataire pour aider un moment', parts: ['Partie 1', 'Partie 2', 'Rêves'], lockedCh: n => `Gagnez le chapitre ${n}`, dreamNote: n => `Gagnez le chapitre ${n} pour faire le prochain rêve.`, finalNote: (a, b) => `Vous avez vu la clé en rêve. Finissez tous les rêves pour ouvrir le dernier chapitre : ${a}/${b}`, teamIn: "Dans l'équipe", teamOut: 'Au repos', team: (a, b) => `Équipe ${a}/${b}`, teamFull: "L'équipe est pleine. Mettez d'abord un monstre au repos.", teamMin: "Gardez au moins un monstre dans l'équipe.",
     dayOff: 'Congé', steal: 'Mana volé !', tickUs: 'À nous la vitesse !', tickFoe: 'À eux la vitesse !', late: 'Heures sup ! Pressés de rentrer, ils frappent plus fort', saleNew: 'Nouveaux prix !', fin2: 'Enfin chez soi', finMsg2: 'Vous avez la tour, et la clé.<br>Pour la toute vraie fin, gagnez trois étoiles partout : les deux parties et les rêves.' },
 });
+// moves
+Lang.more('fr', {
+  moves: {
+    slime: ["Gros Plat", "Tombe du ciel et écrase un groupe"],
+    bat: ["Nuée de Chauves-souris", "Trois nuées traversent la ligne ennemie"],
+    skeleton: ["Os Boomerang", "Frappe à l'aller et au retour"],
+    mage: ["Pluie d'Étoiles", "Un cercle magique, puis cinq étoiles tombent"],
+    golem: ["Brise-Sol", "Des rocs jaillissent et assomment devant lui"],
+    ghost: ["Grosse Frousse", "Devient immense, fait reculer et ralentit"],
+    orc: ["Cyclone de Gourdin", "Quatre tours qui frappent tout autour"],
+    guard: ["Rempart d'Or", "Les alliés proches prennent moitié moins, quatre secondes"],
+    dragon: ["Mer de Feu", "Trois vagues de flammes avancent"],
+    vampire: ["Raid de Minuit", "Fonce, griffe deux fois et boit le sang"],
+    mimic: ["Une Bouchée", "Une énorme morsure, et un peu de mana"],
+    hen: ["Cuisse Volante", "Un coup de pied volant qui repousse"],
+    shroom: ["Brume Toxique", "Laisse un nuage qui blesse longtemps"],
+    mummy: ["Piège en Papier", "Ligote les trois premiers ennemis"],
+    duck: ["Tsunami de Mousse", "Une grande vague emporte toute la ligne"],
+  },
+  ui: { boo: "BOUH !" },
+});
