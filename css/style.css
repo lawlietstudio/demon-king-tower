@@ -48,7 +48,7 @@ button:disabled{cursor:default;filter:saturate(.25) brightness(.7)}
 #tower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--night) url(../assets/title.webp) center/cover}
 #floors{overflow:hidden;min-height:0;padding:20px max(16px,5%);display:flex;flex-direction:column;gap:12px}
 .chaps{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:6px;flex:none}
-.chaps svg{width:26px;height:26px;fill:var(--gold)}#tower.dream{background-color:#2a1250;background-blend-mode:luminosity}.dream .floor.done,.dream .floor.open{background:linear-gradient(90deg,#3b1a72f2 30%,#3b1a7280),var(--bg) 50% var(--y)/100%}.dream .floor.on{background:var(--gold)}
+#tower.dream{background-color:#2a1250;background-blend-mode:luminosity}.dream .floor.done,.dream .floor.open{background:linear-gradient(90deg,#3b1a72f2 30%,#3b1a7280),var(--bg) 50% var(--y)/100%}.dream .floor.on{background:var(--gold)}
 .dream #info .scene canvas{filter:hue-rotate(25deg)}.rule{background:#3b1a72;color:var(--paper);border-radius:10px;padding:8px 12px;font-size:15px}.rule b{color:#b6f56a}
 .chaps button{padding:3px 0;background:var(--stone);color:var(--paper);display:grid;place-items:center;align-content:center;line-height:1.1}
 .chaps b{font:400 22px/1 var(--disp),sans-serif}.chaps small{font-size:12px;color:var(--gold)}
@@ -288,5 +288,16 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* 第二部之後章節掣多咗，細螢幕要再縮 */
-@media(max-width:380px),(max-height:340px){.chaps{gap:3px}.chaps button{border-width:2px;min-width:0}.chaps b{font-size:16px}.chaps small{font-size:9px;letter-spacing:-.5px}.chaps svg{width:18px;height:18px}}
+@media(max-width:380px),(max-height:340px){.chaps{gap:3px}.chaps button{border-width:2px;min-width:0}.chaps b{font-size:16px}.chaps small{font-size:9px;letter-spacing:-.5px}}
 @media(max-width:340px){#modal .btns button{font-size:12px;padding:6px 0;letter-spacing:-.4px}}
+
+/* 三部分：第一部、第二部、發夢；編隊；發夢規則 */
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
+.parts button{padding:5px 2px;font-size:15px;background:var(--stone);color:var(--paper);white-space:nowrap}
+.parts [aria-selected=true]{background:var(--gold);color:var(--ink)}
+.card .team{margin-top:auto;padding:5px 4px;font-size:14px;background:var(--stone);color:var(--paper)}.card .team+button{margin-top:0}
+.card .team[aria-pressed=true]{background:#2f7d5a;color:#fff}
+#cards button.off canvas{opacity:.25}#cards button.off b{font-size:12px}
+@media(max-height:500px){.parts{gap:4px}.parts button{padding:2px;font-size:13px;border-width:2px;box-shadow:none}}
+@media(max-width:380px){.parts button{font-size:13px;padding:4px 1px;letter-spacing:-.2px}}
+@media(max-width:380px) and (max-height:620px){.parts button{padding:1px}.dream .chaps small{display:none}.dream .chaps button{min-height:26px}}

@@ -17,6 +17,6 @@
     // 由貴到平出兵；前排夠兩隻先出遠程
     const melee = b.units.filter(u => u.def.range < 140).length;
     const order = b.cards.map((c, i) => [c, i]).sort((x, y) => y[0].u.cost - x[0].u.cost);
-    for (const [c, i] of order) if (c.cd <= 0 && b.money >= c.cost && (c.u.range < 140 || melee >= 2)) b.deploy(i);
+    for (const [c, i] of order) if (!c.off && c.left !== 0 && b.hold <= 0 && c.cd <= 0 && b.money >= c.cost && (c.u.range < 140 || melee >= 2)) b.deploy(i);
   };
 })(typeof window !== 'undefined' ? window : globalThis);

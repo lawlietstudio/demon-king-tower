@@ -10,7 +10,7 @@ export function play(floor, save, rng, dream) {
 function spend(s) {   // 平均咁升，偏好平嗰個
   for (;;) {
     const o = [['lord', s.lord, 45], ['furnace', s.furnace, 50]];
-    for (const u of D.UNITS) if (u.floor <= s.cleared) o.push(['u' + u.id, s.units[u.id], u.up]);
+    for (const u of D.deck(s)) o.push(['u' + u.id, s.units[u.id], u.up]);
     for (const k of D.SKILLS) if (k.floor <= s.cleared) o.push(['s' + k.id, s.skills[k.id], k.up]);
     const c = o.filter(x => x[1] < D.MAX_LV).map(x => [...x, D.upCost(x[2], x[1])]).sort((a, b) => a[3] - b[3])[0];
     if (!c || c[3] > s.souls) return; s.souls -= c[3];
@@ -19,7 +19,7 @@ function spend(s) {   // 平均咁升，偏好平嗰個
 }
 const seeds = +process.argv[2] || 3, from = +process.argv[3] || 1, detail = process.argv[4] === 'v', MAX = 25;
 // 每日一段：先打晒所有章，再打發夢。START=trial 由試玩版存檔開始
-const plan = [...D.CHAPTERS.map((_, i) => [i, false]), ...D.DREAMS.map((_, i) => [i, true])].slice(process.env.START ? D.TOWER / D.PER : 0);
+const plan = [...D.CHAPTERS.map((_, i) => [i, false]), ...D.DREAMS.map((_, i) => [i, true])].sort((a, b) => D.at(a[0] * D.PER, a[1]) - D.at(b[0] * D.PER, b[1])).slice(process.env.START ? D.TOWER / D.PER : 0, +process.env.STOP || 99);
 const days = plan.map(() => []), floors = plan.flatMap(([c, dr]) => [...Array(D.PER)].map((_, k) => [(dr ? '夢' : 'F') + (c * D.PER + k + 1)]));
 for (let sd = from; sd < from + seeds; sd++) {
   const s = process.env.START ? D.trialSave() : D.newSave(), rng = rngOf(sd * 7919);
@@ -35,12 +35,12 @@ for (let sd = from; sd < from + seeds; sd++) {
       } while (!r.win && tries < MAX);
       day.tries += tries; day.stars += r.stars; if (!r.win) day.stuck++;
       floors[n * D.PER + f % D.PER].push(`${tries}次 ${b.t | 0}s ${'*'.repeat(r.stars).padEnd(3)} L${s.lord}`);
-      P.cleared = Math.max(P.cleared, f + 1);
+      P.cleared = Math.max(P.cleared, f + 1); if (!dream) D.join(s, f + 1);
     }
     day.lv = `L${s.lord}/s${s.units.slime}/爐${s.furnace}/技${s.skills.bolt}/龍${s.units.dragon}`; days[n].push(day);
   }
 }
 if (detail) floors.forEach(r => console.log(r.join('  |  ')));
 let bad = 0;
-days.forEach((d, i) => { bad += d.reduce((a, x) => a + x.stuck, 0); console.log(`第${i + 1}日`, d.map(x => `${Math.round(x.sec / 60)}分 ${x.tries}場 ${x.stars}★ ${x.lv}${x.stuck ? ' 卡關' + x.stuck : ''}`).join('  |  ')); });
+days.forEach((d, i) => { bad += d.reduce((a, x) => a + x.stuck, 0); console.log(`${plan[i][1] ? '夢' + D.DREAMS[plan[i][0]].rule : '章'}${plan[i][0] + 1}`, d.map(x => `${Math.round(x.sec / 60)}分 ${x.tries}場 ${x.stars}★ ${x.lv}${x.stuck ? ' 卡關' + x.stuck : ''}`).join('  |  ')); });
 process.exit(bad ? 1 : 0);

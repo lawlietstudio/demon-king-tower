@@ -8,7 +8,10 @@
 
 - 目標係 30 日份量，一樣冇時間鎖。Version 1 備份喺 `version1` branch。
 - 戰鬥中唔使再升魔力爐：100 秒內自己燒到最旺（`js/battle.js` 嘅 `step`）。
-- 第二部「反攻人間」：做咗第 8 章新手村。發夢模式：做咗史萊姆日（`js/data.js` 嘅 `DREAMS`）。文字喺 `js/lang2/`。
+- 第二部「反攻人間」第 8 至 15 章（64 關）、發夢模式 14 個夢（112 關，每個夢一條怪規則），最終章要發晒所有夢先開。文字喺 `js/lang2/`。
+- 第二部有 5 種新魔物，出戰最多 10 隻，喺「強化」編隊。
+- 難度：`data.js` 嘅 `HARD` 逐段倍率，由 `node tools/calib.mjs` 校出嚟；打過 200 秒會「加時」。
+- 測試：`node tools/test-story.mjs`、`node tools/test-rules.mjs <資料夾> <0-3>`。
 - 試玩：網址加 `?trial`，用獨立存檔，一開就去到第二部。`START=trial node tools/sim.mjs 3 1 v` 淨係模擬新內容。
 
 ## 開始

@@ -4,7 +4,7 @@
   const D = g.DATA;
   const pack = {
     name: '繁體中文', tag: 'zh-Hant-HK', disp: 'WDXL Lubrifont TC', body: 'Noto Sans TC', local: '"Microsoft JhengHei","PingFang HK"', big: [1e4, '萬'],
-    units: Object.fromEntries(D.UNITS.map(u => [u.id, [...u.names, u.trait]])),
+    units: Object.fromEntries(D.UNITS.filter(u => u.names).map(u => [u.id, [...u.names, u.trait]])),
     skills: Object.fromEntries(D.SKILLS.map(s => [s.id, [s.name, s.desc]])),
     heroes: Object.fromEntries(D.HEROES.map(h => [h.id, [h.name, h.sp.name, h.line]])),
     chapters: D.CHAPTERS.map(c => c.name), floors: D.FLOORS.map(f => [f.name, f.line]), scenes: Object.fromEntries(D.SCENES.map(x => [x.id, [x.title, ...x.text]])), tips: Object.fromEntries(D.TIPS.map(x => [x.id, [x.name, x.gift, x.title, ...x.text]])),
@@ -63,8 +63,8 @@
     // 第二部同發夢模式嘅文字（js/lang2/），接喺第一部後面
     more(id, x) {
       const p = packs[id];
-      p.chapters = [...p.chapters.slice(0, D.TOWER / D.PER), ...x.chapters]; p.floors = [...p.floors.slice(0, D.TOWER), ...x.floors];
-      p.dreams = x.dreams; for (const k of ['heroes', 'scenes', 'lore', 'foes', 'ui']) Object.assign(p[k], x[k]);
+      p.chapters = [...p.chapters.filter(Boolean), ...x.chapters]; p.floors = [...p.floors.filter(f => f[0]), ...x.floors];
+      p.dreams ||= {}; for (const k of ['dreams', 'units', 'heroes', 'scenes', 'lore', 'foes', 'ui']) Object.assign(p[k], x[k]);
     },
     order: ['zh-Hant', 'zh-Hans', 'en', 'es', 'fr', 'ja', 'ko'],
     // 瀏覽器語言 → 支援嘅語言，認唔到用英文

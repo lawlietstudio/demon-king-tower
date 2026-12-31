@@ -2,7 +2,7 @@
 (function (g) {
   const D = g.DATA, { W, LORD_X } = D, TAU = Math.PI * 2;
   const calm = g.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const names = [...D.TIPS.filter(x => x.skin && g.Shell.app).flatMap(x => ['', '_cast', '_win', '_lose'].map(p => `lord_${x.skin}${p}`)), 'lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
+  const names = [...D.TIPS.filter(x => x.skin && g.Shell.app).flatMap(x => ['', '_cast', '_win', '_lose'].map(p => `lord_${x.skin}${p}`)), 'lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).filter(f => !f.img).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
   const img = {}, cache = {};
 
   function load(onStep) {
@@ -18,9 +18,9 @@
   function sprite(key, stage = 0, white = false) {
     key = dress(key);
     const src = (stage && img[`${key}_${stage}`]) || img[key]; if (!src || !white) return src || null;
-    const k = key + stage; if (cache[k]) return cache[k];
+    const k = key + stage + white; if (cache[k]) return cache[k];
     const c = canvas(src.width, src.height), x = c.getContext('2d');
-    x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(src, 0, 0); x.globalCompositeOperation = white === 'fake' ? 'source-atop' : 'source-in'; x.fillStyle = white === 'fake' ? 'rgba(255,120,190,.38)' : '#fff'; x.fillRect(0, 0, c.width, c.height);
     return cache[k] = c;
   }
   // 將角色畫入介面入面嘅 <canvas data-sp="u_slime" data-st="1">
@@ -33,6 +33,7 @@
     }
   }
 
+  const SWAP = { slime: 'e_thief', bat: 'e_ninja', skeleton: 'e_warrior', mage: 'e_wizard', golem: 'e_paladin', ghost: 'e_priest', orc: 'e_monk', guard: 'e_bailiff', dragon: 'e_gunner', vampire: 'e_lancer', mimic: 'e_sales', hen: 'e_student', shroom: 'e_clerk', mummy: 'e_bather', duck: 'e_villager' };
   class View {
     constructor(cv) {
       this.cv = cv; this.x = cv.getContext('2d'); this.cam = W; this.manual = 0; this.fx = []; this.nums = []; this.shake = 0; this.time = 0; this.dark = 0;
@@ -66,7 +67,7 @@
   // 每章唔同嘅飄浮粒子：孢子、雪、火星、花瓣
   motes(X, ch, VH, T) {
     if (calm) return;
-    const [c, vy, r, sway] = [['#c9f58a', -14, 4, 26], ['#ffffff', 38, 4, 18], ['#ff8fae', 26, 5, 44], ['#ffb04a', -46, 3.5, 14], ['#d9b3ff', 9, 3.5, 30], ['#bfe0ff', -6, 3, 8], ['#ff9fc0', 24, 5, 40], ['#fff6da', 20, 5, 46]][ch];
+    const [c, vy, r, sway] = [['#c9f58a', -14, 4, 26], ['#ffffff', 38, 4, 18], ['#ff8fae', 26, 5, 44], ['#ffb04a', -46, 3.5, 14], ['#d9b3ff', 9, 3.5, 30], ['#bfe0ff', -6, 3, 8], ['#ff9fc0', 24, 5, 40], ['#fff6da', 20, 5, 46], ['#ffe9b0', 8, 3.5, 24], ['#ffffff', -30, 6, 30], ['#ffd9ec', 18, 5, 40], ['#ffcf5a', -18, 4, 30], ['#d8dde8', 10, 3, 16], ['#ffe6f0', 22, 5, 44], ['#ff8fd0', -24, 6, 26]][ch];
     X.fillStyle = c;
     for (let i = 0; i < 34; i++) {
       const a = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1, H = VH + 40;
@@ -79,7 +80,7 @@
     event(e, b) {
       const gm = this.gy(.5);
       switch (e.k) {
-        case 'dmg': this.text(e.x, this.mid(e.e) - e.e.def.h * .4, e.v, e.e.dir > 0 ? '#fff3c4' : '#ffb3bd', e.big ? 32 : 22); break;
+        case 'dmg': this.text(e.x, this.mid(e.e) - e.e.def.h * .4, e.v >= 1e5 ? Lang.num(e.v) : e.v, e.e.dir > 0 ? '#fff3c4' : '#ffb3bd', e.big ? 32 : 22); break;
         case 'miss': this.text(e.x, this.mid(e.e) - 30, t('miss'), '#c9d8ff', 20); break;
         case 'heal': this.burst(e.x, this.mid(e.e), '#fff2a8', 6, 60); break;
         case 'slash': this.pop('fx_hit', e.x + e.e.dir * 8, this.mid(e.e), 74, .2); break;
@@ -105,7 +106,7 @@
           this.add(.5, (X, p) => { X.globalAlpha = 1 - p * p; X.lineJoin = 'miter'; for (const [c, w] of [['#ff4fd0', 20], ['#fff', 7]]) { X.strokeStyle = c; X.lineWidth = w * (1 - p * .6); X.beginPath(); pts.forEach(([a, y], i) => i ? X.lineTo(a, y) : X.moveTo(a, y)); X.stroke(); } });
         } break;
         case 'special': {
-          this.quake(16); const s = e.e, c = { freeze: '#a8ecff', slash: '#ff6a4a', drain: '#ff6fa0', summon: '#c79bff', sleep: '#e8dcb0', time: '#8fb8ff' }[e.kind] || '#ffe27a';
+          this.quake(16); const s = e.e, c = { freeze: '#a8ecff', slash: '#ff6a4a', drain: '#ff6fa0', summon: '#c79bff', sleep: '#e8dcb0', queue: '#c8f0b0', splash: '#a8e4ff', exam: '#fff', tax: '#ffd35a', copy: '#ff9fdc', time: '#8fb8ff' }[e.kind] || '#ffe27a';
           this.add(.55, (X, p) => { const q = Math.min(1, p * 2.2); X.globalAlpha = 1 - p; X.fillStyle = c; X.beginPath(); X.moveTo(s.x, gm + 30); X.quadraticCurveTo(s.x + e.range * q, gm - 20, s.x + e.range * q * .9, gm - 230); X.quadraticCurveTo(s.x + e.range * q * .6, gm - 40, s.x, gm - 20); X.fill(); });
           this.ring(s.x, gm, e.range, c, .6); break;
         }
@@ -113,20 +114,32 @@
         case 'break': this.text(e.x, this.mid(e.e) - 130, t('broke'), '#7dffcf', 40, 1); break;
         case 'rage': this.text(e.x, this.mid(e.e) - 130, t('rage'), '#ff7a5a', 40, 1.4); this.ring(e.x, gm, 260, '#ff5a3a'); break;
         case 'blob': this.text(e.x, this.mid(e.e) - 60, t('blob'), '#b6f56a', 26, 1.1); this.burst(e.x, this.mid(e.e), '#8fd94a', 12, 90); break;
+        case 'spore': this.burst(e.x, this.mid(e.e), '#b98cff', 18, 130); this.ring(e.x, gm, 130, '#b98cff'); break;
+        case 'spite': this.burst(e.x, this.mid(e.e), '#ff8a5a', 10, 85); this.ring(e.x, gm, 85, '#ff8a5a', .35); break;
+        case 'coin': this.text(e.x, this.mid(e.e) - 40, '+' + D.UNITS.find(u => u.bounty).bounty, '#7fd4ff', 26, .9); this.burst(e.x, this.mid(e.e), '#ffd35a', 8, 80); break;
+        case 'steal': this.text(e.x, this.mid(e.e) - 60, t('steal'), '#7fd4ff', 24, .9); break;
+        case 'tick': this.text(W / 2, 150, t(e.ours ? 'tickUs' : 'tickFoe'), e.ours ? '#b6f56a' : '#ff9a8a', 40, 1.5); break;
+        case 'late': this.quake(6); this.text(W / 2, 190, t('late'), '#ff9a8a', 40, 2.4); break;
+        case 'sale': this.text(LORD_X - 200, 170, t('saleNew'), '#ffe27a', 36, 1.6); break;
+        case 'drop': { const x = e.x; this.add(1, (X, p) => { const q = Math.min(1, p / .7), y = (gm - 30) * q * q; X.globalAlpha = p > .8 ? (1 - p) * 5 : 1; X.translate(x, y); X.rotate(Math.sin(p * 9) * .3); X.lineWidth = 5; X.strokeStyle = '#1d1226'; X.fillStyle = '#c9702a'; X.beginPath(); X.ellipse(0, 0, 40, 28, 0, 0, TAU); X.fill(); X.stroke(); X.fillStyle = '#fff3dc'; for (const s of [-1, 1]) { X.beginPath(); X.roundRect(s * 38 - 9, -26, 18, 10, 5); X.fill(); X.stroke(); } X.fillStyle = '#eaa05a'; X.beginPath(); X.ellipse(-8, -8, 16, 8, -.3, 0, TAU); X.fill(); }); break; }
         case 'cluck': this.text(e.x, this.mid(e.e) - 40, t('cluck'), '#ffd35a', 28, .9); break;
         case 'help': this.quake(8); this.text(e.x - 190, this.mid(e.e) - 110, t('helpIn'), '#ffe27a', 32, 1.4); this.ring(e.x, gm, 260, '#ffe27a'); break;
         case 'bye': this.text(e.x, this.mid(e.e) - 110, t('helpOut'), '#ffe27a', 32, 1.4); this.burst(e.x, this.mid(e.e), '#fff3c4', 10, 90); break;
         case 'revive': this.text(e.x, this.mid(e.e) - 30, t('rebuild'), '#e8e2ff', 22); break;
         case 'heroRevive': this.text(e.x, this.mid(e.e) - 130, t('revive'), '#fff2a8', 42, 1.6); this.ring(e.x, gm, 420, '#fff2a8', .9); this.quake(10); break;
         case 'hero': this.quake(20); this.ring(0, gm, 900, '#fff2a8', .8); if (this.vw < W - 50) { this.cam = 0; this.manual = 1.6; } break;
-        case 'lordHit': this.quake(5); this.text(LORD_X, gm - 250, e.v, '#ff5a6e', 30); break;
+        case 'lordHit': this.quake(5); this.text(LORD_X, gm - 250, e.v >= 1e5 ? Lang.num(e.v) : e.v, '#ff5a6e', 30); break;
       }
     }
     quake(n) { if (!calm) this.shake = Math.max(this.shake, n); }
-    spOf(e) { return sprite(e.def.img || (e.dir < 0 ? 'u_' : 'e_') + e.def.id, e.stage); }
+    // 扮嘢：山寨魔物染粉紅；角色互換嗰晚，我哋著晒冒險者衫
+    key(e) { return e.def.img || (e.dir < 0 ? this.swap && SWAP[e.def.id] || 'u_' : 'e_') + (e.dir < 0 && this.swap && SWAP[e.def.id] ? '' : e.def.id); }
+    fake(e) { return e.dir > 0 && e.def.img?.[0] === 'u'; }
+    spOf(e) { return sprite(this.key(e), e.stage, this.fake(e) && 'fake'); }
 
     draw(b, dt, alpha = 1) {
       const X = this.x, { s, w, h } = this; if (!w) return;
+      this.swap = b.rule === 'swap';
       this.time += dt; const T = this.time;
       // 鏡頭：細螢幕自動跟住戰線
       this.manual = Math.max(0, this.manual - dt);
@@ -190,9 +203,9 @@
       else if (b.t - (e.hitT ?? -9) < .18) { const p = 1 - (b.t - e.hitT) / .18; rot = e.dir * .28 * p; dx = e.dir * 26 * p; }
       else if (e.moving) { dy -= Math.abs(Math.sin(q)) * 9; rot = Math.sin(q) * .07; if (d.id === 'slime') { sx = 1 + Math.sin(q * 2) * .12; sy = 2 - sx; } }
       else { sy = 1 + Math.sin(T * 4 + e.ph) * .025; sx = 2 - sy; }
-      const sp = e.flash > .05 ? sprite(d.img || (e.dir < 0 ? 'u_' : 'e_') + d.id, e.stage, true) : sp0;
+      const sp = e.flash > .05 ? sprite(this.key(e), e.stage, true) : sp0;
       if (e.st === 'special') { const p = 1 - e.tm / e.tm0; X.globalAlpha = .25 + .5 * p; X.fillStyle = d.sp.kind === 'freeze' ? '#a8ecff' : '#ffd35a'; X.beginPath(); X.ellipse(e.x + d.sp.range / 2 * p, y, d.sp.range / 2 * p + 40, 24, 0, 0, TAU); X.fill(); X.globalAlpha = 1; }
-      X.save(); X.translate(e.x + dx, y + dy); X.rotate(rot); X.scale(d.img && d.img[0] === (e.dir < 0 ? 'h' : 'u') ? -sx : sx, sy);      // 借用對面陣營嘅圖要反轉
+      X.save(); X.translate(e.x + dx, y + dy); X.rotate(rot); X.scale(this.key(e)[0] === (e.dir < 0 ? 'u' : 'h') || this.key(e)[0] === (e.dir < 0 ? 'l' : 'e') ? sx : -sx, sy);      // 借用對面陣營嘅圖要反轉
       if (d.id === 'ghost') X.globalAlpha = .85;
       if (sp) { const w = H * sp.width / sp.height; X.drawImage(sp, -w / 2, -H, w, H); }
       else { X.fillStyle = e.dir < 0 ? '#8d4fd0' : '#e8c25a'; X.beginPath(); X.ellipse(0, -H / 2, H * .35, H / 2, 0, 0, TAU); X.fill(); }
@@ -221,14 +234,14 @@
       const s = a.createBufferSource(), f = a.createBiquadFilter(), n = a.createGain(); s.buffer = bf; f.type = 'lowpass'; f.frequency.value = freq; n.gain.value = v; s.connect(f).connect(n).connect(a.destination); s.start();
     },
     play(k) {
-      const now = performance.now(), gap = { dmg: 70, shot: 90, die: 90 }[k] || 0; if (now - (this.last[k] || -999) < gap) return; this.last[k] = now;
+      const now = performance.now(), gap = { dmg: 70, shot: 90, die: 90, coin: 150, spore: 150 }[k] || 0; if (now - (this.last[k] || -999) < gap) return; this.last[k] = now;
       const seq = (a, type, d = .12, v = .06) => a.forEach((f, i) => this.tone(f, d * 1.8, type, v, f, i * d));
       ({
         click: () => this.tone(520, .06, 'triangle', .07), deploy: () => this.tone(240, .12, 'square', .04, 480), dmg: () => this.noise(.06, .09, 1600), shot: () => this.tone(700, .1, 'sawtooth', .02, 250),
         die: () => this.tone(300, .18, 'triangle', .06, 80), boom: () => { this.noise(.7, .5, 500); this.tone(110, .5, 'sine', .25, 30); },
         roar: () => { this.tone(130, .9, 'sawtooth', .12, 50); this.noise(.8, .3, 400); }, blood: () => seq([220, 262, 330, 440], 'sawtooth', .08, .04), bolt: () => { this.noise(.5, .5, 5000); this.tone(1200, .4, 'sawtooth', .07, 60); },
         warn: () => seq([440, 330, 440, 330], 'square', .22, .05), hero: () => { seq([392, 523, 659, 784], 'square', .12, .06); this.noise(.5, .3, 600); }, charge: () => this.tone(200, 1.2, 'sawtooth', .04, 900), special: () => this.noise(.5, .45, 1500),
-        break: () => seq([880, 660], 'square', .07), blob: () => this.tone(180, .22, 'sine', .14, 520), cluck: () => seq([740, 990, 740], 'square', .05, .05), help: () => seq([392, 523, 784], 'square', .09, .06), bye: () => seq([523, 392], 'triangle', .1, .07), wave: () => this.tone(180, .3, 'square', .04, 150), lordHit: () => this.tone(95, .15, 'square', .08, 60), up: () => seq([523, 659, 784], 'triangle', .07, .08), evo: () => seq([392, 494, 587, 784, 988], 'square', .09, .05),
+        break: () => seq([880, 660], 'square', .07), blob: () => this.tone(180, .22, 'sine', .14, 520), late: () => seq([330, 440, 330, 440], 'square', .16, .05), spore: () => this.noise(.3, .2, 700), coin: () => seq([988, 1319], 'square', .05, .04), steal: () => seq([660, 440], 'square', .06, .04), tick: () => seq([1200, 900, 1200, 900], 'triangle', .09, .06), sale: () => seq([784, 988, 1175], 'square', .07, .05), drop: () => this.tone(900, .6, 'sine', .05, 200), cluck: () => seq([740, 990, 740], 'square', .05, .05), help: () => seq([392, 523, 784], 'square', .09, .06), bye: () => seq([523, 392], 'triangle', .1, .07), wave: () => this.tone(180, .3, 'square', .04, 150), lordHit: () => this.tone(95, .15, 'square', .08, 60), up: () => seq([523, 659, 784], 'triangle', .07, .08), evo: () => seq([392, 494, 587, 784, 988], 'square', .09, .05),
         win: () => seq([523, 523, 523, 698, 880, 1047], 'square', .14, .06), lose: () => seq([330, 294, 262, 196], 'triangle', .25, .1), no: () => this.tone(140, .1, 'square', .04, 110),
       }[k] || (() => { }))();
     },

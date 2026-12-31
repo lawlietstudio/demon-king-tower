@@ -1,0 +1,30 @@
+// 難度校準：由試玩版存檔起，逐段搵一個 HARD 倍率，令普通水平嘅 bot 大約打 N 分鐘過到。node tools/calib.mjs [分鐘]，大約十分鐘。出到嘅數字貼入 data.js 嘅 HARD。
+import '../js/data.js'; import '../js/battle.js'; import '../js/auto.js';
+const D = DATA, PER = D.PER, target = +process.argv[2] || 58; let K = 1, CUR = 56, LAST = 1;
+D.hard = n => n < D.TOWER ? 1 : n >= CUR ? K : LAST;
+const rngOf = s => () => ((s = Math.imul(s ^ s >>> 15, 1 | s) + 0x6D2B79F5 | 0, (s ^ s >>> 14) >>> 0) / 4294967296);
+// 真人手速：每秒諗一次，每次最多出一隻（遊戲嘅自動模式快過呢個）
+const human = b => { if (b.t < (b.nextT || 0)) return; b.nextT = b.t + 1; b.autoT = 0; let n = 0; b.deploy = i => n++ < 1 && Battle.prototype.deploy.call(b, i); autoPlay(b); delete b.deploy; };
+const play = (f, s, r, d) => { const b = new Battle(f, s, r, d); while (!b.over && b.t < 900) { b.step(1 / 30); b.ev.length = 0; human(b); } return b; };
+const spend = s => { for (;;) { const o = [['lord', s.lord, 45], ['furnace', s.furnace, 50]]; for (const u of D.deck(s)) o.push(['u' + u.id, s.units[u.id], u.up]); for (const k of D.SKILLS) o.push(['s' + k.id, s.skills[k.id], k.up]);
+  const c = o.map(x => [...x, D.upCost(x[2], x[1])]).sort((a, b) => a[3] - b[3])[0]; if (c[3] > s.souls) return; s.souls -= c[3]; if (c[0] === 'lord' || c[0] === 'furnace') s[c[0]]++; else if (c[0][0] === 'u') s.units[c[0].slice(1)]++; else s.skills[c[0].slice(1)]++; } };
+function seg(s0, ch, dream, seed) {
+  const s = structuredClone(s0), rng = rngOf(seed), P = dream ? s.dream : s; let min = 0, st = 0, tries = 0;
+  for (let f = ch * PER; f < (ch + 1) * PER; f++) for (let n = 0; ; n++) {
+    spend(s); const b = play(f, s, rng, dream), r = b.result(); tries++; min += (b.t + 15) / 60; s.souls += r.win ? r.base * 3 : r.base;
+    if (r.win) { P.cleared = Math.max(P.cleared, f + 1); st += r.stars; if (!dream) D.join(s, f + 1); break; }
+    if (min > 130 || n > 14) return { s, min: 999, st, tries };
+    const q = play(f % PER ? f - 1 : 55, s, rng, f % PER ? dream : false); min += (q.t + 15) / 60; tries++; s.souls += q.result().base;
+  }
+  return { s, min, st, tries };
+}
+const plan = [...D.CHAPTERS.map((_, i) => [i, false]), ...D.DREAMS.map((_, i) => [i, true])].sort((a, b) => D.at(a[0] * PER, a[1]) - D.at(b[0] * PER, b[1])).slice(7);
+let S = [1, 2, 3].map(() => D.trialSave()), tot = 0; const out = [];
+for (const [ch, dr] of plan) {
+  CUR = D.at(ch * PER, dr); let lo = Math.log(.4), hi = Math.log(14), best = null;
+  for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; K = Math.exp(m); const r = S.map((s, j) => seg(s, ch, dr, 7919 * (j + 1) + ch)); const a = r.map(x => x.min).sort((p, q) => p - q)[1];
+    if (r.every(x => x.min < 900) && (!best || Math.abs(a - target) < Math.abs(best.a - target))) best = { a, k: K, r }; if (a > target) hi = m; else lo = m; }
+  LAST = best.k; S = best.r.map(x => x.s); tot += best.a; out.push(+best.k.toFixed(2));
+  console.log(dr ? D.DREAMS[ch].rule : '章' + (ch + 1), best.k.toFixed(2), best.r.map(x => `${x.min | 0}分/${x.tries}場/${x.st}★`).join(' '), 'L' + S[0].lord);
+}
+console.log('total h', (tot / 60).toFixed(1), JSON.stringify(out));

@@ -37,12 +37,17 @@ for (const [w, h, seen] of SIZES) {
       await js("(go('#modal [data-close]'),1)");
     }
     // 第二部同發夢模式
-    await js("(__s.cleared=64,1)");
-    await step('ch8', "go('[data-go=tower]'),go('[data-ch=\"7\"]')", ['#fight', '#nav button', '.chaps button', '.floor.on']);
+    await js("(__s.cleared=112,__s.dream.cleared=104,1)");
+    await step('ch8', "go('[data-go=tower]'),go('[data-part=\"1\"]'),go('[data-ch=\"7\"]')", ['#fight', '#nav button', '.parts button', '.chaps button', '.floor.on']);
     await step('ch8fight', "go('#fight'),__b.t=1,__b.spawnFoe('H'),['v','c','c'].forEach(c=>__b.spawnFoe(c)),__b.foes.forEach((f,i)=>f.x=500+i*90),__b.skills[4].cd=0,__b.cast(4),await new Promise(r=>setTimeout(r,500))", ['#cards button', '#skills button', '.tools button']);
     await js("(go('#pause'),go('[data-quit]'),1)");
-    await step('dream', "go('[data-dream]')", ['#fight', '#nav button', '.chaps button', '.floor.on']);
-    await js("(go('[data-dream]'),go('[data-go=album]'),1)");
+    await step('dream', "go('[data-part=\"2\"]')", ['#fight', '.parts button', '#nav button', '.chaps button', '.floor.on']);
+    await step('exam', "__s.dream.cleared=88,go('[data-ch=\"10\"]'),go('#fight'),__b.t=1", ['#cards button', '#skills button', '.tools button']);
+    await js("(go('#pause'),go('[data-quit]'),__s.dream.cleared=0,__s.stars={},1)");
+    await step('part2', "go('[data-part=\"1\"]')", ['#fight', '.parts button', '.chaps button', '.floor.on']);
+    await step('team', "go('[data-go=hall]'),document.querySelector('[data-team=duck]').scrollIntoView({block:'center'})", ['#nav button', '[data-team=duck]']);
+    await step('teamfull', "go('[data-team=duck]')", ['#modal .btns button']);
+    await js("(go('#modal [data-close]'),go('[data-go=tower]'),go('[data-part=\"0\"]'),go('[data-go=album]'),1)");
     await js("(go('[data-tab=\"0\"]'),__s.cleared=0,1)");
     await step('story', "go('[data-pic]')", ['#story [data-more]', '#story [data-skip]']);
     await step('story2', "go('[data-more]'),go('[data-more]')", ['#story [data-more]', '#story .lines p:last-child']);
