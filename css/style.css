@@ -2,7 +2,16 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body,#app{height:100%}
-#app{height:100dvh}
+/* iOS 主畫面 app 打橫開嗰陣，vh／dvh 會大過真正見到嘅高度，所以高度由 js/pwa.js 量好放入 --h、--vh */
+html,body{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}
+#app{height:var(--h,100dvh)}
+/* 瀏海同 Home 橫條：App 版鋪滿成個螢幕，內容縮入安全範圍（網頁版全部係 0） */
+:root{--st:0px;--sr:0px;--sb:0px;--sl:0px}
+.native{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+.native #app{padding:var(--st) var(--sr) var(--sb) var(--sl)}
+.native #title{position:absolute;inset:0;border:solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background-origin:border-box;background-clip:border-box}
+.native #modal{border:solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background-clip:border-box}
+.native #story{padding:var(--st) var(--sr) var(--sb) var(--sl)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--ink);color:var(--paper);font:500 16px/1.5 var(--body,sans-serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
 #app{position:relative;display:flex;flex-direction:column}
@@ -17,7 +26,7 @@ button:disabled{cursor:default;filter:saturate(.25) brightness(.7)}
 .ic{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em;margin-right:.25em}
 
 /* 封面：直向＝標題喺上、掣喺下；橫向＝左邊一欄標題同掣，右邊留畀魔王 */
-#title{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:10px;padding:max(64px,7vh) 20px max(26px,5vh);background:var(--night) url(../assets/key_tall.webp) center/cover}
+#title{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:10px;padding:max(64px,calc(var(--vh,1vh)*7)) 20px max(26px,calc(var(--vh,1vh)*5));background:var(--night) url(../assets/key_tall.webp) center/cover}
 #title h1{font-size:clamp(62px,19vw,132px);color:var(--paper);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}
 #title p{font-weight:700;font-size:16px;margin-top:10px;text-shadow:0 0 6px var(--ink),0 2px 0 var(--ink),0 0 16px var(--ink)}
 #title .menu{width:min(100%,340px);display:grid;gap:12px;justify-items:center}
@@ -25,7 +34,7 @@ button:disabled{cursor:default;filter:saturate(.25) brightness(.7)}
 #start small{font:700 14px/1.2 var(--body,sans-serif);color:#ffdfe4}#start small:empty{display:none}
 #load{width:100%;height:18px;border:3px solid var(--ink);background:var(--stone);border-radius:9px;overflow:hidden}
 #load i{display:block;height:100%;width:0;background:var(--gold)}
-#title .settings{position:absolute;right:14px;top:14px;z-index:2}
+#title .settings,#tip{position:absolute;right:14px;top:14px;z-index:2}#tip{right:auto;left:14px}
 
 /* 導航：直向喺底，橫向手機喺左 */
 #nav{order:9;display:flex;gap:6px;align-items:stretch;justify-content:center;padding:6px 10px 8px;background:var(--ink)}
@@ -58,7 +67,7 @@ button:disabled{cursor:default;filter:saturate(.25) brightness(.7)}
 #info .say{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:end}
 #info .say canvas{width:104px;height:104px}
 #info .say p{background:var(--paper);color:var(--ink);font-weight:700;padding:11px 15px;border-radius:14px 14px 14px 2px;align-self:center}
-#info .scene{position:relative;height:clamp(150px,25vh,240px);border-radius:12px;background-size:cover;background-position:center 85%;overflow:hidden;flex:none}
+#info .scene{position:relative;height:clamp(150px,calc(var(--vh,1vh)*25),240px);border-radius:12px;background-size:cover;background-position:center 85%;overflow:hidden;flex:none}
 #info .scene canvas{position:absolute;bottom:8px;width:30%;max-width:120px;aspect-ratio:1}
 #info .scene canvas.hero{right:3%;width:48%;max-width:215px}
 .sub{color:var(--moon)}
@@ -185,6 +194,9 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
 #modal .hot{background:var(--red);color:#fff}
 
 .set{display:grid;gap:12px;width:100%;text-align:start}.set section{display:grid;gap:8px;align-content:start}.set h3{font-size:21px}.set button{width:100%}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}.tips>div{display:flex;flex-direction:column;gap:6px;line-height:1.3}
+.tips .act{display:flex;gap:6px}.tips canvas,.tips img{width:100%;aspect-ratio:4/3;object-fit:contain;background:radial-gradient(#8a5bb0,#3a2152 80%);border:3px solid var(--ink);border-radius:10px}.tips small{font-size:14px}.tips img{object-fit:cover}.tips button{flex:1;padding:5px 4px;font-size:14px;line-height:1.15}.tips b+small{margin-bottom:auto}
+.note{color:#a3213f;font-weight:700}.note:empty{display:none}
 .langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .set [data-lang][aria-pressed=true]{background:var(--gold)}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
@@ -197,7 +209,7 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
   #tower{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   #floors{padding:12px 14px;gap:8px}.floor{min-height:46px}#floors h3{font-size:22px}
   .pics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pics.who{grid-template-columns:repeat(3,minmax(0,1fr))}.pics span{font-size:14px;padding:6px}
-  #info{padding:12px 16px;gap:8px;max-height:50vh}
+  #info{padding:12px 16px;gap:8px;max-height:calc(var(--vh,1vh)*50)}
   #info .scene{height:112px}#info .scene canvas{max-width:62px}#info .scene canvas.hero{max-width:104px}
   #info .say{grid-template-columns:54px 1fr}#info .say canvas{width:54px;height:54px}#info .say p{font-size:15px;padding:7px 12px}
   #info h2{font-size:28px}#info .big{font-size:23px;min-height:48px;padding:8px}
@@ -214,31 +226,33 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
 /* 細直向手機 */
 @media(max-width:760px) and (min-height:501px) and (max-height:700px){#info .say{display:none}#info .scene{height:76px}.floor{min-height:44px}#title{padding-top:58px}}
 
+@media(max-width:760px) and (orientation:portrait){.tips{grid-template-columns:minmax(0,1fr)}.tips>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;text-align:start}.tips canvas,.tips img{grid-row:1/4;align-self:center;aspect-ratio:1}}
 @media(max-width:360px){.tabs{gap:5px}.tabs button{font-size:13px;padding:4px 0;border-width:2px}}
 /* ==== 橫向：另一套版面 ==== */
 @media(orientation:landscape){
-  #title{background:var(--night) url(../assets/key_wide.webp) 60% 30%/cover;align-items:flex-start;text-align:left;justify-content:center;gap:clamp(12px,5vh,44px);padding:20px 24px 20px max(28px,6vw)}
+  #title{background:var(--night) url(../assets/key_wide.webp) 60% 30%/cover;align-items:flex-start;text-align:left;justify-content:center;gap:clamp(12px,calc(var(--vh,1vh)*5),44px);padding:20px 24px 20px max(28px,6vw)}
+  #tip{left:auto;right:14px;top:68px}
   #title .logo,#title .menu{width:min(43%,560px)}
-  #title h1{font-size:clamp(46px,min(9.5vw,24vh),136px)}
+  #title h1{font-size:clamp(46px,min(9.5vw,calc(var(--vh,1vh)*24)),136px)}
   #title p{font-size:clamp(14px,1.5vw,20px)}
   #title .menu{max-width:340px}
   #story{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-  #story .txt{border-top:0;border-left:5px solid var(--gold);justify-content:center;padding:clamp(14px,4vh,48px) clamp(16px,2.6vw,44px)}
+  #story .txt{border-top:0;border-left:5px solid var(--gold);justify-content:center;padding:clamp(14px,calc(var(--vh,1vh)*4),48px) clamp(16px,2.6vw,44px)}
   #story .lines{flex:0 1 auto}
   /* 視窗：左圖右文 */
-  #modal>div{width:min(100%,680px)}
+  #modal>div{width:min(100%,680px)}#modal>div.wide{width:min(100%,780px)}
   #modal>div.has-art{width:min(100%,820px);height:min(100%,460px);display:grid;grid-template:minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr)}
   #modal .has-art .art{grid-row:1/3;min-height:0}
   .set{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 }
 /* 橫向手機：導航搬去左邊，成個高度留返畀內容 */
 @media(max-height:500px){
-  #app{flex-direction:row}#app>.screen{height:100%}
+  #app{flex-direction:row}#app>.screen{height:100%}.native #app>#title{height:auto}.native #title h1{font-size:min(7.6vw,calc(var(--vh,1vh)*20))}
   #nav{order:-1;flex-direction:column;width:82px;flex:none;gap:3px;padding:5px;justify-content:flex-start}
   #nav button,#nav .souls{flex:1 1 0;max-width:none;width:100%;min-height:0;font-size:12px;padding:1px;overflow:hidden}
   #nav .ic{width:28px;height:28px}#nav .souls{font-size:13px;flex:0 0 auto;padding:4px 1px}#nav .souls .ic{width:22px;height:22px}
   #title h1{-webkit-text-stroke-width:10px}#title p{margin-top:6px;line-height:1.45}
-  .big{font-size:22px;padding:7px 26px;min-height:46px}#start{font-size:25px;padding:8px 16px}#title .settings{min-height:42px;top:10px}
+  .big{font-size:22px;padding:7px 26px;min-height:46px}#start{font-size:25px;padding:8px 16px}#title .settings,#tip{min-height:42px;top:10px}#tip{top:62px}.wide h2{font-size:24px!important}.wide .mb{padding-top:2px}.wide .mb p{font-size:14px;line-height:1.3}.tips canvas,.tips img{aspect-ratio:auto;height:clamp(56px,calc(var(--vh,1vh)*22),110px)}.tips small{font-size:12px;line-height:1.2}.tips>div{gap:4px;font-size:14px}.tips button{min-height:38px}
   #tower{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   #floors{padding:7px 10px;gap:5px}#floors h3{font-size:19px;text-align:left;-webkit-text-stroke-width:5px}
   .chaps{gap:4px}.chaps button{min-height:38px;padding:1px 0;border-width:2px;box-shadow:none}.chaps b{font-size:17px}.chaps small{font-size:11px}
@@ -269,5 +283,5 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
   #cards{gap:5px;grid-template-columns:repeat(10,minmax(0,1fr))}#cards button,#cards .none{min-height:56px;font-size:12px;padding:1px}#cards canvas{height:34px;width:34px}#cards span{display:none}#cards b{font-size:14px;line-height:1}
   #next,#auto{top:6px;min-height:38px;padding:3px 10px;font-size:14px}
 }
-@media(max-height:330px){#title{gap:8px;padding-block:8px}#title p{font-size:13px;margin-top:3px}#title h1{font-size:min(8vw,20vh)}}
+.low #title{gap:8px;padding-block:8px}.low #title p{font-size:13px;margin-top:3px}.low #title h1{font-size:min(8vw,calc(var(--vh,1vh)*20))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

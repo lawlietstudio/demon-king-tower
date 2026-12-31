@@ -116,6 +116,13 @@
 
   // 劇情插圖。at：通關第幾層之後播；0=開場；'all'=全部三星
   const S = (id, at, title, ...text) => ({ id, at, title, text });
+  // App Store 版打賞。pid 要同 App Store Connect 一樣，上架之後唔好改；skin 係魔王造型，圖係 assets/lord_<skin>*.webp
+  const TIP = (id, skin, pic, name, gift, title, ...text) => ({ id, pid: 'demonkingtower.tip.' + id, skin, pic, name, gift, title, text });
+  const TIPS = [
+    TIP('milktea', '', 'tip_1', '請飲奶茶', '答謝插圖一張', '一杯奶茶嘅恩情', '魔王望住杯奶茶，好耐都冇出聲。', '「三百年嚟，第一次有人請我飲嘢。」', '佢飲得好慢。最後嗰粒珍珠，留咗畀史萊姆。'),
+    TIP('chicken', 'robe', 'tip_2', '請食燒雞', '浴袍魔王造型，另加插圖', '燒雞歸來', '序章嗰隻燒雞，終於有人賠返。', '「邊個都唔准掂。」骷髏已經攞住隻髀。', '嗰晚魔王沖完涼直接開飯，連浴袍都費事換。'),
+    TIP('bathtub', 'gold', 'tip_3', '送個黃金浴缸', '純金魔王造型，另加插圖', '黃金浴缸揭幕', '浴缸重過成座塔，搬咗三日。', '「由今日起，沖涼要鎖門。」', '全場鼓掌。魔王決定連套甲都鍍埋金，襯返個浴缸。'),
+  ];
   const SCENES = [
     S('st_0', 0, '序：沖涼嘅代價', '魔王有個習慣：每晚沖涼，一定唔鎖門。', '今晚行出嚟，成座塔已經開緊派對。而派對嘅主人，唔係佢。', '「…嗰隻燒雞，係我留返聽日食嘅。」'),
     S('st_1', 8, '第一把鎖匙', '典獄長室攞返嚟喇。熱血勇者綁住晒，把口仲未停過。', '「正義係唔會輸㗎！」「你輸咗。」「咁…可唔可以留低食飯？」', '魔王諗咗一陣。廚房的確爭個洗碗嘅。'),
@@ -140,7 +147,7 @@
   const stageOf = lv => lv >= 20 ? 2 : lv >= 10 ? 1 : 0;
   const pow = Math.pow;
   g.DATA = {
-    UNITS, FOES, HEROES, CHAPTERS, PER, FLOORS, SCENES, SKILLS, MAX_LV, stageOf,
+    UNITS, FOES, HEROES, CHAPTERS, PER, FLOORS, SCENES, TIPS, SKILLS, MAX_LV, stageOf,
     W: 1600, LORD_X: 1490,
     foeMul: n => pow(1.11, Math.min(n, 24)) * pow(1.09, Math.max(0, Math.min(n, 48) - 24)) * pow(1.065, Math.max(0, n - 48)),   // n 由 0 起；後段收慢，因為升級越嚟越貴
     unitStat: (u, lv) => { const m = pow(1.09, lv - 1) * pow(1.2, stageOf(lv)); return { hp: u.hp * m, atk: u.atk * m }; },
@@ -162,6 +169,6 @@
       for (let i = 0; i < c; i++) stars[i] = s.stars?.[Math.min(s.cleared - 1, Math.floor(i * 3 / 5))] || 1;
       return { ...s, v: 2, cleared: c, stars, seen: SCENES.filter(x => c && x.at !== 'all' && x.at <= c).map(x => x.id) };
     },
-    newSave: () => ({ v: 2, seen: [], last: 0, souls: 0, cleared: 0, stars: {}, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false }),
+    newSave: () => ({ v: 2, seen: [], last: 0, souls: 0, cleared: 0, stars: {}, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false, skin: '' }),
   };
 })(typeof window !== 'undefined' ? window : globalThis);

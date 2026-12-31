@@ -1,0 +1,7 @@
+{
+  "appId": "com.lawlietstudio.demonkingtower",
+  "appName": "Demon King Tower",
+  "webDir": "www",
+  "backgroundColor": "#1d1226",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}

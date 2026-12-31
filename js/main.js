@@ -15,7 +15,7 @@
   } catch { }
   save.lang ||= Lang.detect(navigator.languages);
   const away = save.last ? (Date.now() - save.last) / 36e5 : 0;      // 離開咗幾多個鐘
-  const store = () => { save.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
+  const store = () => { save.last = Date.now(); const s = JSON.stringify(save); try { localStorage.setItem(KEY, s); } catch { } Shell.save(s); };
 
   let sel = Math.min(save.cleared, LAST), chap = sel / PER | 0, b = null, paused = false, view = null, acc = 0, last = 0, endT = 0, bannerT = 0, cutT = 0, ready = false;
 
@@ -43,8 +43,8 @@
   let tale = null, gifted = false;
   function story(ids, done) {
     const id = ids[0]; if (!id) { tale = null; $('#story').hidden = true; return done?.(); }
-    const x = D.SCENES.find(v => v.id === id), e = $('#story'), im = e.querySelector('img');
-    if (!save.seen.includes(id)) { save.seen.push(id); store(); }
+    const x = D.SCENES.find(v => v.id === id) || D.TIPS.find(v => v.pic === id), e = $('#story'), im = e.querySelector('img');
+    if (!x.pid && !save.seen.includes(id)) { save.seen.push(id); store(); }
     tale = { x, n: 0, rest: ids.slice(1), done }; im.src = `assets/${id}.webp`; im.style.animation = 'none'; im.offsetWidth; im.style.animation = '';
     e.querySelector('h2').textContent = x.title; e.querySelector('.lines').innerHTML = ''; e.querySelector('[data-skip]').textContent = t('skip'); e.hidden = false; tell();
   }
@@ -67,7 +67,7 @@
     $('#album').innerHTML = `<div class="tabs" role="tablist">${t('tabs').map((x, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${x}</button>`).join('')}</div><h2>${t('dex')} <small>${n}/${all}</small></h2>
       <div class="pics ${tab ? 'who' : ''}">${tab ? list.map(x => x.open ? `<button data-who="${x.id}">${spr(x.img, x.st, 240)}<span>${x.name}</span></button>` : `<div class="lock">${spr(x.img, 0, 240)}<span>${x.lock}</span></div>`).join('') : D.SCENES.map(x => save.seen.includes(x.id)
         ? `<button data-pic="${x.id}"><img src="assets/${x.id}.webp" alt="" loading="lazy"><span>${x.title}</span></button>`
-        : `<div class="lock"><img src="assets/i_seal.webp" alt=""><span>${x.at === 'all' ? t('needStars', D.stars(save), (LAST + 1) * 3) : t('locked', x.at)}</span></div>`).join('')}</div>`;
+        : `<div class="lock"><img src="assets/i_seal.webp" alt=""><span>${x.at === 'all' ? t('needStars', D.stars(save), (LAST + 1) * 3) : t('locked', x.at)}</span></div>`).join('') + D.TIPS.filter(x => Shell.owned.includes(x.id)).map(x => `<button data-pic="${x.pic}"><img src="assets/${x.pic}.webp" alt="" loading="lazy"><span>${x.title}</span></button>`).join('')}</div>`;
     Art.paint($('#album'));
   }
   function who(id) {
@@ -231,11 +231,36 @@
   $('#info').onclick = e => { if (e.target.closest('#fight')) fight(sel); };
   $('#hall').onclick = e => { const x = e.target.closest('[data-up]'); if (x) upgrade(x.dataset.up); };
   $$('#nav [data-go]').forEach(x => x.onclick = () => { Snd.play('click'); go(x.dataset.go); });
+  // ---- 打賞（淨係 App Store 版）----
+  const dressUp = () => { const x = D.TIPS.find(x => x.skin && x.skin === save.skin); Art.skin = x && Shell.owned.includes(x.id) ? x.skin : ''; };
+  function tips(note = '') {
+    modal(`<h2>${t('tip')}</h2><p>${t('tipMsg')}</p><p class="note" role="status">${note}</p><div class="tips">${D.TIPS.map(x => {
+      const own = Shell.owned.includes(x.id), price = Shell.prices[x.pid];
+      return `<div>${x.skin ? spr('lord_' + x.skin, 0, 300) : `<img src="assets/${x.pic}.webp" alt="">`}<b>${x.name}</b><small>${x.gift}</small><div class="act">${!own ? `<button class="hot" data-buy="${x.id}" ${price ? '' : 'disabled'}>${price || '…'}</button>` : `${x.skin ? `<button data-wear="${x.skin}">${t(Art.skin === x.skin ? 'unwear' : 'wear')}</button>` : ''}<button data-look="${x.pic}">${t('look')}</button>`}</div></div>`; }).join('')}</div>`,
+      `<button data-restore>${t('restore')}</button><button class="hot" data-close>${t('done')}</button>`);
+    $('#modal>div').classList.add('wide');
+  }
+  const tipOpen = () => !!$('#modal:not([hidden]) .tips');
+  function openTips() { tips(); Shell.load().catch(() => false).then(ok => tipOpen() && tips(ok ? '' : t('tipOff'))); }
+  async function tipDo(d) {
+    $$('#modal button').forEach(x => x.disabled = true);      // 等 App Store 視窗，唔好撳兩次
+    if (d.buy) {
+      const x = D.TIPS.find(x => x.id === d.buy), r = await Shell.buy(x);
+      if (r !== 'ok') return tips(r === 'cancel' ? '' : t(r === 'wait' ? 'tipWait' : 'tipFail'));
+      if (x.skin) { save.skin = x.skin; store(); }
+      dressUp(); Snd.play('evo'); modal(''); return story([x.pic], () => { refresh(); tips(); });
+    }
+    try { const n = await Shell.restore(); dressUp(); tips(n ? t('restored', n) : t('restoreNone')); refresh(); } catch { tips(t('tipOff')); }
+  }
+  const refresh = () => { if (!$('#tower').hidden) tower(); if (!$('#hall').hidden) hall(); if (!$('#album').hidden) album(); };
+  Shell.change = () => { dressUp(); if (!b) refresh(); if (tipOpen()) tips(); }; dressUp();
+  $('#tip').hidden = !Shell.app; $('#tip').onclick = () => { Snd.play('click'); openTips(); };
   // ---- 設定 ----
   function settings() {
     modal(`<h2>${t('settings')}</h2><div class="set"><section><h3>${t('language')}</h3><div class="langs">${Lang.order.map(k => `<button data-lang="${k}" lang="${Lang.packs[k].tag}" aria-pressed="${k === save.lang}">${Lang.packs[k].name}</button>`).join('')}</div></section>
       <section><h3>${t('sound')}</h3><button data-sound aria-pressed="${!save.mute}">${t(save.mute ? 'soundOff' : 'soundOn')}</button>
       ${PWA.mode() ? `<h3>${t('install')}</h3>${PWA.mode() === 'ios' ? `<p>${t('installIos')}</p>` : `<button data-install>${t('installBtn')}</button>`}` : ''}
+      ${Shell.app ? `<button data-tips>${t('tip')}</button>` : ''}
       <h3 class="pg">${t('progress')}</h3><button data-reset>${t('reset')}</button></section></div>`, `<button class="hot" data-close>${t('done')}</button>`);
   }
   // 換語言：換文字、換字體，再重畫而家嗰版
@@ -243,22 +268,23 @@
     Lang.use(id); save.lang = Lang.id; const p = Lang.p, root = document.documentElement;
     root.lang = p.tag; document.title = t('title');
     root.style.setProperty('--disp', `"${p.disp}"`); root.style.setProperty('--body', Lang.font);
-    const q = f => 'family=' + f.replace(/ /g, '+'), href = `https://fonts.googleapis.com/css2?${q(p.body)}:wght@500;700;900&${q(p.disp)}&display=swap`;
-    if ($('#font').href !== href) $('#font').href = href;
     $$('[data-t]').forEach(e => e.innerHTML = t(e.dataset.t));
     for (const k of ['speed', 'pause']) { $('#' + k).title = t(k); $('#' + k).setAttribute('aria-label', t(k)); }
     $('#nav .settings').setAttribute('aria-label', t('settings'));
-    muteUi(); autoUi(); home();
-    if (!$('#tower').hidden) tower(); if (!$('#hall').hidden) hall(); if (!$('#album').hidden) album();
+    muteUi(); autoUi(); home(); refresh();
   }
   $$('.settings').forEach(x => x.onclick = () => { Snd.play('click'); settings(); });
   $('#modal').onclick = e => {
     const x = e.target.closest('button'); if (!x) return; const d = x.dataset; Snd.play('click');
     if ('resume' in d) return pause(false);
     if ('quit' in d) { b = null; paused = false; modal(''); return go('tower'); }
-    if ('wipe' in d) { save = { ...D.newSave(), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang }; sel = 0; store(); home(); modal(''); return go('tower'); }
+    if ('wipe' in d) { save = { ...D.newSave(), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang, skin: save.skin }; sel = 0; store(); home(); modal(''); return go('tower'); }
     if (d.lang) { language(d.lang); store(); settings(); return $(`[data-lang="${save.lang}"]`).focus({ preventScroll: true }); }
     if ('sound' in d) { save.mute = !save.mute; store(); muteUi(); settings(); return $('[data-sound]').focus({ preventScroll: true }); }
+    if ('tips' in d) return openTips();
+    if (d.buy || 'restore' in d) return tipDo(d);
+    if ('wear' in d) { save.skin = Art.skin === d.wear ? '' : d.wear; store(); dressUp(); refresh(); return tips(); }
+    if (d.look) { modal(''); return story([d.look], () => tips()); }
     if ('install' in d) return PWA.install().then(() => settings());
     if ('reset' in d) return modal(`<h2>${t('resetQ')}</h2><p>${t('resetMsg')}</p>`, `<button data-close>${t('no')}</button><button class="hot" data-wipe>${t('wipe')}</button>`, spr('lord_lose', 0, 512), 'lose');
     if (d.fight) return fight(+d.fight);

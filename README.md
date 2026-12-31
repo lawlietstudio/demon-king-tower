@@ -36,6 +36,35 @@
 
 加或者改文字之後行 `node tools/check-i18n.mjs`，會搵漏譯同寫死嘅中文。加新語言就喺 `js/lang/` 加一個檔，再加入 `i18n.js` 嘅 `order` 同 `index.html`。
 
+## 字體
+
+`fonts/` 係縮細咗、淨係包遊戲用到嘅字（OFL 授權）。改咗文字之後行 `python tools/fonts.py` 檢查有冇漏字；有漏就由 [google/fonts](https://github.com/google/fonts) 下載原裝字體，再行 `python tools/fonts.py <字體資料夾>`。
+
+## App Store 版
+
+用 Capacitor 9 包住同一份遊戲，要 Node 24。`npm ci && npm run app` 會砌 `www/` 再同步去 `ios/`；有 Mac 就 `npm run open` 用 Xcode 27 開。冇 Mac 都得，GitHub Actions 嘅「iOS app」會喺雲端編譯同截圖。
+
+打賞喺 `js/shell.js`（商店）同 `js/data.js` 嘅 `TIPS`（內容）。`node tools/test-app.mjs` 用假商店測購買、還原、退款、存檔備份同瀏海位置。
+
+### 上架步驟
+
+1. 加入 Apple Developer Program，喺 App Store Connect 簽好 Paid Apps 協議，填好銀行同稅務資料。未搞掂之前，商店唔會回傳價錢。
+2. 登記 Bundle ID `com.lawlietstudio.demonkingtower`，開返個 app。想改 ID 就要喺第一次上傳之前改（`capacitor.config.json` 同 Xcode 專案）。
+3. 開三個 **Non-Consumable** 內購，ID 要一模一樣：
+
+   | Product ID | 建議價錢 | 禮物 |
+   |---|---|---|
+   | `demonkingtower.tip.milktea` | US$0.99 | 插圖 |
+   | `demonkingtower.tip.chicken` | US$2.99 | 浴袍魔王 + 插圖 |
+   | `demonkingtower.tip.bathtub` | US$6.99 | 純金魔王 + 插圖 |
+
+   第一次送審，要喺 app 版本頁面揀埋三個內購一齊送。
+4. 私隱政策同支援網址：`https://lawlietstudio.github.io/demon-king-tower/privacy.html`。App Privacy 揀「Data Not Collected」。
+5. 冇 Mac 上傳：喺 App Store Connect 開一條 Admin 權限嘅 API key，喺 GitHub repo 設定 secrets `ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_KEY_P8`（成個 .p8 內容）、`APPLE_TEAM_ID`，再手動行「iOS app」並剔 upload。
+6. 用 TestFlight 同 Sandbox 帳戶試買、還原，先好送審。
+
+有 Mac 嘅話，可以喺 Xcode scheme 揀 `ios/App/Tips.storekit`，唔使開商店都試到購買。
+
 ## Deploy
 
 係 PWA：`tools/stage.mjs` 會砌 `_site/`，自動填好 `sw.js` 嘅檔案清單同版本。跟住行 `node tools/test-pwa.mjs` 會用真 Chrome 測安裝、斷網同更新。更新後要開多一次先見到新版。

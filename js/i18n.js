@@ -7,7 +7,7 @@
     units: Object.fromEntries(D.UNITS.map(u => [u.id, [...u.names, u.trait]])),
     skills: Object.fromEntries(D.SKILLS.map(s => [s.id, [s.name, s.desc]])),
     heroes: Object.fromEntries(D.HEROES.map(h => [h.id, [h.name, h.sp.name, h.line]])),
-    chapters: D.CHAPTERS.map(c => c.name), floors: D.FLOORS.map(f => [f.name, f.line]), scenes: Object.fromEntries(D.SCENES.map(x => [x.id, [x.title, ...x.text]])),
+    chapters: D.CHAPTERS.map(c => c.name), floors: D.FLOORS.map(f => [f.name, f.line]), scenes: Object.fromEntries(D.SCENES.map(x => [x.id, [x.title, ...x.text]])), tips: Object.fromEntries(D.TIPS.map(x => [x.id, [x.name, x.gift, x.title, ...x.text]])),
   lore: {
     lord: '身高報稱兩米，已包埋對角。征服世界嘅計劃寫咗三百年，仲停留喺「先沖個涼」。',
     slime: '冇骨頭，冇腦，冇怨言，年年最佳員工。有次瞓喺拖把桶入面，俾人用咗成個禮拜先發現。',
@@ -53,6 +53,7 @@
       autoOn: '自動：開', autoOff: '自動：關', autoTip: '自動出兵同放技能', heroSoon: '勇者嚟緊！', heroPrep: '準備好技能同魔力', quote: s => `「${s}」`, charging: n => `${n}蓄力中！`, breakTip: '用咆哮或者魔雷打斷',
       newUnit: n => `新魔物：${n}`, newSkill: n => `新技能：${n}`, fin: '全塔奪回', finMsg: '五十六層，全部攞返。<br>想睇真結局？將每層打到三星。', win: '守住咗！', lose: '魔王倒下…', star1: '險勝。魔王血量五成以上有兩星。', star2: '唔錯。魔王血量九成以上有三星。', star3: '完美，連條毛都冇甩。', loseMsg: '靈魂唔會白費，強化完再嚟過。',
       toHall: '去強化', next: '下一層', again: '再打一次', toTower: '返魔塔', paused: '暫停', keys: '數字鍵出兵，Q W E R 放技能，F 升魔力爐，N 叫下一波，A 開關自動，空白鍵暫停。', resume: '繼續', quit: '撤退',
+      tip: '打賞', tipMsg: '全部關卡免費玩晒，打賞純粹係心意。禮物係造型同插圖，唔會加強度。', tipOff: '而家連唔到 App Store，遲啲再試。', tipWait: '等緊批准。批准之後禮物會自動送到。', tipFail: '今次打賞未成功。', restore: '還原購買', restored: n => `搵返 ${n} 份禮物。`, restoreNone: '呢個 Apple 帳戶未有打賞記錄。', wear: '換上', unwear: '着返戰甲', look: '睇插圖',
       miss: '閃避', broke: '打斷！', rage: '永不放棄！', rebuild: '重組', revive: '聖光復活！',
     },
   };
@@ -77,6 +78,7 @@
       D.CHAPTERS.forEach((c, i) => c.name = p.chapters[i]);
       D.FLOORS.forEach((f, i) => [f.name, f.line] = p.floors[i]);
       for (const x of D.SCENES) [x.title, ...x.text] = p.scenes[x.id];
+      for (const x of D.TIPS) [x.name, x.gift, x.title, ...x.text] = p.tips[x.id];
       for (const f of Object.values(D.FOES)) f.name = p.foes[f.id][0];
       L.font = `"${p.body}",${p.local},sans-serif`;
     },

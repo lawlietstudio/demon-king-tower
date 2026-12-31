@@ -1,0 +1,57 @@
+{
+  "identifier": "D0D0D0D0",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "D0D0D0D0",
+      "localizations": [
+        {
+          "description": "A thank-you illustration",
+          "displayName": "Milk Tea",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "demonkingtower.tip.milktea",
+      "referenceName": "milktea",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "D0D0D0D1",
+      "localizations": [
+        {
+          "description": "Bathrobe outfit and art",
+          "displayName": "Roast Chicken",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "demonkingtower.tip.chicken",
+      "referenceName": "chicken",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.99",
+      "familyShareable": false,
+      "internalID": "D0D0D0D2",
+      "localizations": [
+        {
+          "description": "Solid gold outfit and art",
+          "displayName": "Golden Bathtub",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "demonkingtower.tip.bathtub",
+      "referenceName": "bathtub",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

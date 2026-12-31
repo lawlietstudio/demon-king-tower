@@ -3,7 +3,8 @@ import { serve, open } from './chrome.mjs'; import { writeFileSync, mkdirSync } 
 const shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true });
 const srv = await serve(process.env.ROOT || '.'), { cmd, js, until, close } = await open(110000);
 const [part, parts] = (process.argv[3] || '1/1').split('/').map(Number);
-const SIZES = [[844, 390], [740, 340], [667, 331], [568, 320], [932, 430], [375, 812], [375, 600], [320, 568], [768, 1024], [1280, 760], [844, 300], [1024, 600], [1180, 820]].filter((_, i) => i % parts === part - 1);
+// 第三個數：iOS 主畫面 app 實際見到嘅高度細過 vh／media query 報嘅高度
+const SIZES = [[844, 390], [740, 340], [667, 331], [568, 320], [932, 430], [375, 812], [375, 600], [320, 568], [768, 1024], [1280, 760], [844, 300], [1024, 600], [1180, 820], [844, 390, 310], [932, 430, 350], [667, 375, 300]].filter((_, i) => i % parts === part - 1);
 await cmd('Page.enable'); await cmd('Page.navigate', { url: `http://127.0.0.1:${srv.address().port}/` });
 if (!await until("document.querySelector('#start')&&!document.querySelector('#start').hidden")) throw Error('boot');
 await js(`(Snd.mute=true, window.chk=(tag,sels)=>{const bad=[];
@@ -15,10 +16,11 @@ await js(`(Snd.mute=true, window.chk=(tag,sels)=>{const bad=[];
   return bad;}, window.__seen=__s.seen.push(...DATA.SCENES.map(x=>x.id)), window.go=s=>document.querySelector(s).click(), 1)`);
 let bad = 0;
 const save = async n => { if (shots) writeFileSync(`${shots}/${n}.png`, Buffer.from((await cmd('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
-for (const [w, h] of SIZES) {
+for (const [w, h, seen] of SIZES) {
   await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 1000 });
+  await js(`(${seen ? `Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>${seen}})` : `Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>document.documentElement.clientHeight})`},dispatchEvent(new Event('resize')),await new Promise(r=>setTimeout(r,900)),1)`);
   for (const l of ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko']) {
-    const snap = shots && (l === 'zh-Hant' || l === 'en'), n = `${w}x${h}-${l}`, out = [];
+    const snap = shots && (l === 'zh-Hant' || l === 'en'), n = `${w}x${h}${seen ? 'ios' + seen : ''}-${l}`, out = [];
     const step = async (name, act, sels) => { await js(`(${act},await new Promise(r=>setTimeout(r,40)),1)`); out.push(...await js(`chk('${name}',${JSON.stringify(sels)})`)); if (snap) await save(`${n}-${name}`); };
     // 測試只用記憶體入面嘅狀態；臨時 profile，唔會掂真存檔
     await js(`(document.querySelector('#title').hidden=false,['tower','hall','album','battle','nav'].forEach(k=>document.querySelector('#'+k).hidden=true),1)`);

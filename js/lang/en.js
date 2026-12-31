@@ -42,6 +42,11 @@ Lang.add('en', {
     ['Bloodstained Garden', 'I planted those roses. Keep off.'], ['Portrait Gallery', 'All of them are me. So handsome.'], ['Treasury', 'I counted. Three coins are missing.'], ['Moonlit Ballroom', 'Dance? With you? No.'],
     ['Hall of the Four Generals', 'All four are on holiday. Just me, then.'], ['Royal Bath', 'This is it! My bathtub!'], ['Throne Antechamber', 'I can smell my throne from here.'], ["The Demon King's Throne", 'That chair is mine.'],
   ],
+  tips: {
+    milktea: ['Buy him a milk tea', 'A thank-you illustration', 'The Kindness of Milk Tea', 'The Demon King stared at the cup for a long time.', '"Three hundred years, and this is the first time anyone has bought me a drink."', 'He drank it slowly, and saved the last pearl for the slime.'],
+    chicken: ['Buy him a roast chicken', 'Bathrobe outfit and art', 'Return of the Roast Chicken', 'At last, someone paid him back for the chicken from the prologue.', '"Nobody touches it." The skeleton was already holding a drumstick.', 'That night he went straight from the bath to dinner, bathrobe and all.'],
+    bathtub: ['Buy him a golden bathtub', 'Solid gold outfit and art', 'The Golden Bathtub', 'It weighed more than the tower. Moving it took three days.', '"From today, I lock the door when I bathe."', 'Everyone clapped. He had his armour gilded too, so it would match the tub.'],
+  },
   scenes: {
     st_0: ['Prologue: The Price of a Bath', 'The Demon King has one habit: a bath every night, with the door unlocked.', 'Tonight he came out to find a party in full swing all over his tower. He was not the host.', '"...That roast chicken was for tomorrow."'],
     st_1: ['The First Key', "The Warden's Office is his again. The Hot-Blooded Hero is tied up and still talking.", '"Justice never loses!" "You lost." "Then... can I stay for dinner?"', 'The Demon King thought about it. The kitchen did need a dishwasher.'],
@@ -99,6 +104,7 @@ Lang.add('en', {
     autoOn: 'Auto: on', autoOff: 'Auto: off', autoTip: 'Send monsters and use skills automatically', heroSoon: 'A hero approaches!', heroPrep: 'Get your skills and mana ready', quote: s => `“${s}”`, charging: n => `${n} is charging!`, breakTip: 'Interrupt it with Roar or Thunder',
     newUnit: n => `New monster: ${n}`, newSkill: n => `New skill: ${n}`, fin: 'Tower reclaimed', finMsg: 'All fifty-six floors are yours again.<br>For the true ending, earn three stars on every floor.', win: 'You held the line!', lose: 'The Demon King falls…', star1: 'A close one. Keep over 50% HP for two stars.', star2: 'Not bad. Keep over 90% HP for three stars.', star3: 'Perfect. Not a hair out of place.', loseMsg: 'You keep your souls. Upgrade and try again.',
     toHall: 'Upgrade', next: 'Next floor', again: 'Try again', toTower: 'Back to tower', paused: 'Paused', keys: 'Number keys send monsters, Q W E R use skills, F upgrades the furnace, N calls the next wave, A toggles auto, Space pauses.', resume: 'Resume', quit: 'Retreat',
+    tip: 'Tip jar', tipMsg: 'The whole game is free. Gifts are outfits and art, never extra power.', tipOff: "Can't reach the App Store right now. Please try again later.", tipWait: 'Waiting for approval. Your gift will arrive on its own once it is approved.', tipFail: "That tip didn't go through.", restore: 'Restore purchases', restored: n => `Gifts restored: ${n}`, restoreNone: 'No tips found for this Apple account.', wear: 'Wear', unwear: 'Take off', look: 'View art',
     miss: 'Dodge', broke: 'Interrupted!', rage: 'Never give up!', rebuild: 'Rebuilt', revive: 'Holy revival!',
   },
 });

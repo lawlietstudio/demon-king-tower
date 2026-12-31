@@ -1,0 +1,10 @@
+/* tools/fonts.py 生成 */
+@font-face{font-family:"Noto Sans TC";src:url(body-tc.woff2) format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"WDXL Lubrifont TC";src:url(disp-tc.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans SC";src:url(body-sc.woff2) format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"WDXL Lubrifont SC";src:url(disp-sc.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans JP";src:url(body-ja.woff2) format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"WDXL Lubrifont JP N";src:url(disp-ja.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans KR";src:url(body-ko.woff2) format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"Black Han Sans";src:url(disp-ko.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url(body-en.woff2) format("woff2");font-weight:500 900;font-display:swap}

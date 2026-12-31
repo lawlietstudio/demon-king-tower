@@ -2,7 +2,7 @@
 (function (g) {
   const D = g.DATA, { W, LORD_X } = D, TAU = Math.PI * 2;
   const calm = g.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const names = ['lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
+  const names = [...D.TIPS.filter(x => x.skin && g.Shell.app).flatMap(x => ['', '_cast', '_win', '_lose'].map(p => `lord_${x.skin}${p}`)), 'lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
   const img = {}, cache = {};
 
   function load(onStep) {
@@ -14,7 +14,9 @@
   }
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
   // white：受擊閃白用嘅剪影
+  const dress = k => { const n = /^lord(_|$)/.test(k) && g.Art.skin ? k.replace('lord', 'lord_' + g.Art.skin) : k; return img[n] ? n : k; };   // 魔王換造型
   function sprite(key, stage = 0, white = false) {
+    key = dress(key);
     const src = (stage && img[`${key}_${stage}`]) || img[key]; if (!src || !white) return src || null;
     const k = key + stage; if (cache[k]) return cache[k];
     const c = canvas(src.width, src.height), x = c.getContext('2d');
@@ -230,5 +232,5 @@
       this.mt = setInterval(() => { if (document.hidden) return; const r = bass[(i >> 4) % 4]; if (i % 8 === 0) this.tone(r, .5, 'triangle', .07); if (i % 2 === 0) this.tone(r * 2 * 2 ** (mel[(i >> 1) % 8] / 12), .22, 'square', .012); i++; }, 150);
     },
   };
-  Object.assign(g, { Art: { load, sprite, paint, img, names }, View, Snd });
+  Object.assign(g, { Art: { skin: '', load, sprite, paint, img, names }, View, Snd });
 })(window);
