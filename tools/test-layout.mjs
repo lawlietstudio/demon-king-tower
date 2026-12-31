@@ -55,7 +55,6 @@ for (const [w, h, seen] of SIZES) {
     await step('battle', "go('[data-go=tower]'),go('#fight'),__b.t=1,await (async()=>{for(let i=0;i<20&&document.querySelector('#next').hidden;i++)await new Promise(r=>setTimeout(r,60))})()", ['#cards button', '#skills button', '#auto', '#next', '.tools button']);
     await step('hero', "__b.spawnFoe('H'),await new Promise(r=>setTimeout(r,500))", ['#hbar', '#cards button']);
     await step('pause', "go('#pause')", ['#modal .btns button']);
-    await step('plan', "go('[data-plan]')", ['#modal .btns button', '#modal .plan li:first-child button:not(:disabled)']); await js("(go('[data-pok]'),1)");
     await js("(go('[data-quit]'),1)");
     await step('result', "go('#fight'),__b.wave=__b.waves.length,__b.queue=[],__b.foes=[],await new Promise(r=>setTimeout(r,20)),__b.over='win',__b.dealt={lord:3e6,slime:2e6,dragon:1e6,h1:5e5,mage:100},endNow()", ['#modal .btns button', '.dmg summary']);
     await js("(go('#modal [data-to=tower]'),1)");

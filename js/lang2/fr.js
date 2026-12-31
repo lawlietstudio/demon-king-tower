@@ -106,5 +106,5 @@ Lang.more('fr', {
     mummy: ["Piège en Papier", "Ligote les trois premiers ennemis"],
     duck: ["Tsunami de Mousse", "Une grande vague emporte toute la ligne"],
   },
-  ui: { boo: "BOUH !", lordN: "Roi Démon", rank: "Dégâts", plan: "Réglage auto", planTip: "Envoie de haut en bas. Garde le mana pour le premier, sauf si l’ennemi approche.", planOn: "Oui", planOff: "Non", planUp: "Monter", planDn: "Descendre", planReset: "Par défaut" },
+  ui: { boo: "BOUH !", rank: "Dégâts", lordN: "Roi Démon" },
 });

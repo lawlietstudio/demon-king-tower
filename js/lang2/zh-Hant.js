@@ -101,5 +101,5 @@ Lang.more('zh-Hant', {
     mummy: ["廁紙五花大綁", "綁住前面三個敵人"],
     duck: ["泡泡大海嘯", "一個大浪將成隊人沖走"],
   },
-  ui: { boo: "嘩！！", lordN: "魔王", rank: "傷害排名", plan: "自動設定", planTip: "由上至下出兵。排先嘅未夠魔力會儲住等，敵人逼近就有咩出咩。", planOn: "出", planOff: "唔出", planUp: "排前", planDn: "排後", planReset: "用返預設" },
+  ui: { boo: "嘩！！", rank: "傷害排名", lordN: "魔王" },
 });

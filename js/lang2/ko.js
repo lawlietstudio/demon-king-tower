@@ -106,5 +106,5 @@ Lang.more('ko', {
     mummy: ["휴지 꽁꽁 묶기", "앞의 적 셋을 묶어요"],
     duck: ["거품 해일", "큰 파도로 한 줄을 쓸어 보내요"],
   },
-  ui: { boo: "왁!!", lordN: "마왕", rank: "피해", plan: "자동 설정", planTip: "위에서부터 내보내요. 앞 순서의 마나가 모자라면 모으고, 적이 가까우면 되는 대로 내보내요.", planOn: "출전", planOff: "휴식", planUp: "위로", planDn: "아래로", planReset: "기본값" },
+  ui: { boo: "왁!!", rank: "피해량", lordN: "마왕" },
 });

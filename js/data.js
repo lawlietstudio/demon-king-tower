@@ -265,6 +265,6 @@
     everyStar: s => g.DATA.stars(s) + DREAMS.reduce((n, _, i) => n + [...Array(PER)].reduce((m, _, k) => m + (s.dream.stars[i * PER + k] || 0), 0), 0),
     // 試玩版存檔：第一部啱啱爆機嘅水平
     trialSave: () => { const s = g.DATA.newSave(); return { ...s, seen: SCENES.filter(x => x.at <= TOWER && !/^st_7/.test(x.id)).map(x => x.id), souls: 60000, cleared: TOWER, stars: Object.fromEntries(FLOORS.slice(0, TOWER).map((_, i) => [i, i % 4 ? 3 : 2])), lord: 33, furnace: 32, units: Object.fromEntries(UNITS.map(u => [u.id, u.up < 35 ? 37 : u.up < 70 ? 33 : 29])), skills: Object.fromEntries(SKILLS.map(k => [k.id, 32])) }; },
-    newSave: () => ({ v: 2, seen: [], last: 0, dream: { cleared: 0, stars: {} }, souls: 0, cleared: 0, stars: {}, deck: null, plan: null, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false, skin: '' }),
+    newSave: () => ({ v: 2, seen: [], last: 0, dream: { cleared: 0, stars: {} }, souls: 0, cleared: 0, stars: {}, deck: null, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false, skin: '' }),
   };
 })(typeof window !== 'undefined' ? window : globalThis);
