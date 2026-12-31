@@ -51,8 +51,7 @@ for (const [w, h, seen] of SIZES) {
     await step('story', "go('[data-pic]')", ['#story [data-more]', '#story [data-skip]']);
     await step('story2', "go('[data-more]'),go('[data-more]')", ['#story [data-more]', '#story .lines p:last-child']);
     await js("(go('[data-skip]'),1)");
-    await step('battle', "go('[data-go=tower]'),go('#fight'),__b.t=1,await (async()=>{for(let i=0;i<20&&document.querySelector('#next').hidden;i++)await new Promise(r=>setTimeout(r,60))})()", ['#cards button', '#skills button', '#auto', '#prio', '#next', '.tools button']);
-    await step('plan', "go('#prio')", ['#modal .btns button', '#modal .plan button:first-child']); await js("(go('[data-pok]'),1)");
+    await step('battle', "go('[data-go=tower]'),go('#fight'),__b.t=1,await (async()=>{for(let i=0;i<20&&document.querySelector('#next').hidden;i++)await new Promise(r=>setTimeout(r,60))})()", ['#cards button', '#skills button', '#auto', '#next', '.tools button']);
     await step('hero', "__b.spawnFoe('H'),await new Promise(r=>setTimeout(r,500))", ['#hbar', '#cards button']);
     await step('pause', "go('#pause')", ['#modal .btns button']);
     await js("(go('[data-quit]'),1)");

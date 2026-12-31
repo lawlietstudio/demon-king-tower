@@ -106,7 +106,7 @@ Lang.more('fr', {
     mummy: ["Piège en Papier", "Ligote les trois premiers ennemis"],
     duck: ["Tsunami de Mousse", "Une grande vague emporte toute la ligne"],
   },
-  ui: { boo: "BOUH !", lordN: "Roi Démon", rank: "Dégâts", plan: "Réglage auto", planTip: "Touchez pour changer. 0 reste ici, 3 part en premier. Les petits numéros attendent le mana des grands, sauf si l’ennemi approche.", planReset: "Par défaut" },
+  ui: { boo: "BOUH !", lordN: "Roi Démon", rank: "Dégâts", planTip: "Touchez un monstre en bas pour changer son numéro. 0 reste ici, 3 part en premier." },
 });
 // evolution 4, 5
 Lang.more('fr', {

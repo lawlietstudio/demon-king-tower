@@ -106,7 +106,7 @@ Lang.more('en', {
     mummy: ["Toilet Roll Trap", "Ties up the first three enemies"],
     duck: ["Bubble Tsunami", "One big wave washes the whole line away"],
   },
-  ui: { boo: "BOO!!", lordN: "Demon King", rank: "Damage", plan: "Auto setup", planTip: "Tap to change. 0 stays home, 3 goes first. Lower numbers wait while mana is saved for higher ones, unless enemies get close.", planReset: "Use default" },
+  ui: { boo: "BOO!!", lordN: "Demon King", rank: "Damage", planTip: "Tap a monster below to change its number. 0 stays home, 3 goes first." },
 });
 // evolution 4, 5
 Lang.more('en', {

@@ -21,12 +21,14 @@ await js("(go('[data-go=hall]'),1)"); ok('no picking on the upgrade page', await
 await js("(go('[data-go=album]'),go('[data-tab=\"1\"]'),go('[data-who=slime]'),1)"); ok('five forms', await js("document.querySelectorAll('[data-form]').length===5")); await js("(go('[data-form=\"4\"]'),1)");
 ok('form 5 picked', await js("document.querySelector('[data-form=\"4\"]').getAttribute('aria-pressed')==='true'&&document.querySelector('#modal h2').textContent==='Cosmic Slime'")); await js("(go('#modal [data-close]'),go('[data-go=tower]'),go('#fight'),1)");
 ok('every monster can fight', await js("__b.cards.length===11"));
-// 自動：每種兵 0 至 3，0 唔出，3 先出
-await js("(go('#prio'),[...document.querySelectorAll('[data-prio]')].map(x=>x.dataset.prio).forEach(k=>{const n=k==='skeleton'?1:k==='mimic'?0:2;for(let i=0;i<n;i++)go('[data-prio='+k+']')}),1)");
-ok('numbers cycle 0-3', await js("__s.prio.skeleton===3&&__s.prio.bat===0&&(__s.prio.mimic??2)===2&&document.querySelector('[data-prio=skeleton] b').textContent==='3'"));
-await js("(go('[data-pok]'),__s.auto=true,__b.units.length=0,__b.money=__b.cap,1)"); await wait(3500);
+// 自動：撳隻兵轉 0 至 3，0 唔出，3 先出；自動關住先係撳落去出兵
+await js("(__s.auto=false,__b.units.length=0,__b.money=__b.cap,window.card=k=>document.querySelectorAll('#cards button')[__b.cards.findIndex(c=>c.u.id===k)],card('skeleton').click(),1)");
+ok('auto off: tap sends the monster', await js("__b.units.some(u=>u.def.id==='skeleton')&&__s.prio.skeleton===undefined&&card('skeleton').dataset.p===undefined"));
+await js("(__b.money=0,go('#auto'),__b.cards.map(c=>c.u.id).forEach(k=>{const n=k==='skeleton'?1:k==='mimic'?0:2;for(let i=0;i<n;i++)card(k).click()}),1)");
+ok('auto on: tap cycles 0-3', await js("__s.prio.skeleton===3&&__s.prio.bat===0&&(__s.prio.mimic??2)===2&&card('skeleton').dataset.p==='3'&&card('bat').dataset.p==='0'"));
+await js("(__b.units.length=0,__b.cards.forEach(c=>c.cd=0),__b.money=__b.cap,1)"); await wait(3500);
 ok('auto sends only the picked two, 3 first', await js("(()=>{const k=new Set(__b.units.map(u=>u.def.id));return k.size===2&&k.has('mimic')&&k.has('skeleton')&&__b.units[0].def.id==='skeleton'})()"));
-await js("(__s.auto=false,go('#prio'),go('[data-pre]'),go('[data-pok]'),1)"); ok('reset', await js("Object.keys(__s.prio).length===0"));
+await js("(go('#auto'),__s.prio={},1)"); ok('numbers hidden with auto off', await js("!document.querySelector('#cards [data-p]')"));
 await js("(go('#pause'),go('[data-quit]'),1)");
 await js("(__s.cleared=112,__s.dream.cleared=111,__s.seen=DATA.SCENES.map(x=>x.id).filter(x=>!/^fin/.test(x)),go('[data-part=\"1\"]'),1)");
 ok('final chapter locked with note', (await js("document.querySelector('#info').textContent")).includes('111/112') && await js("document.querySelector('[data-ch=\"14\"]').disabled"));

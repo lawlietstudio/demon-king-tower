@@ -106,7 +106,7 @@ Lang.more('zh-Hans', {
     mummy: ["厕纸大捆绑", "绑住前面三个敌人"],
     duck: ["泡泡大海啸", "一个大浪把整队人冲走"],
   },
-  ui: { boo: "哇！！", lordN: "魔王", rank: "伤害排名", plan: "自动设置", planTip: "点一下换数字：0 不出，3 最优先。数字大的魔力不够时，小数字会等它；敌人逼近时能出什么就出什么。", planReset: "恢复默认" },
+  ui: { boo: "哇！！", lordN: "魔王", rank: "伤害排名", planTip: "点下面的兵换数字：0 不出，3 最优先" },
 });
 // evolution 4, 5
 Lang.more('zh-Hans', {

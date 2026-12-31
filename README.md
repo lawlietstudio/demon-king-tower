@@ -13,7 +13,7 @@
 - 難度：`data.js` 嘅 `HARD` 逐段倍率，由 `node tools/calib.mjs` 校出嚟；打過 200 秒會「加時」。
 - 測試：`node tools/test-damage.mjs`（傷害排名對數）、`node tools/test-story.mjs`、`node tools/test-rules.mjs <資料夾> <0-3>`。
 - 招式：`data.js` 嘅 `MOVES`（冷卻、倍率、範圍），效果喺 `battle.js` 嘅 `move`，畫面喺 `render.js` 嘅 `move`，名喺 `js/lang2/`。普通攻擊嘅樣喺 `LOOK`。出招圖係 `assets/<名>_atk.webp`，頭要同企定嗰張一樣大。`node tools/shot-moves.mjs <資料夾> slime,bat` 用慢鏡截圖。
-- 自動：`save.prio` 每種兵 0 至 3（冇寫當 2），0 唔出，數字大先出，`js/auto.js` 用。預設行為影響難度校準，改咗要重新行 `calib.mjs`。
+- 自動：開住嗰陣撳兵卡就轉數字，`save.prio` 每種兵 0 至 3（冇寫當 2），0 唔出，數字大先出，`js/auto.js` 用。預設行為影響難度校準，改咗要重新行 `calib.mjs`。
 - 五階：`data.js` 嘅 `STAGES`，圖係 `u_<名>_1` 至 `_4`（加 `_atk` 係出招），第四、五階名喺 `js/lang2/` 嘅 `evo`。
 - 平衡：`node tools/balance.mjs` 量每隻單打幾強，`duo` 量配搭，`tune` 計要乘幾多。
 - GM：試玩網址加 `?gm`，全部解鎖，設定入面可以較等級，獨立存檔。

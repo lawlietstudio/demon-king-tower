@@ -106,7 +106,7 @@ Lang.more('es', {
     mummy: ["Trampa de Papel", "Ata a los tres primeros enemigos"],
     duck: ["Tsunami de Espuma", "Una ola se lleva a toda la fila"],
   },
-  ui: { boo: "¡BUU!", lordN: "Rey Demonio", rank: "Daño", plan: "Ajustar auto", planTip: "Toca para cambiar. 0 no sale, 3 va primero. Los números bajos esperan a que haya maná para los altos, salvo si el enemigo se acerca.", planReset: "Restablecer" },
+  ui: { boo: "¡BUU!", lordN: "Rey Demonio", rank: "Daño", planTip: "Toca un monstruo de abajo para cambiar su número. 0 no sale, 3 va primero." },
 });
 // evolution 4, 5
 Lang.more('es', {

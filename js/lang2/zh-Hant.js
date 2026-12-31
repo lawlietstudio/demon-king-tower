@@ -101,7 +101,7 @@ Lang.more('zh-Hant', {
     mummy: ["廁紙五花大綁", "綁住前面三個敵人"],
     duck: ["泡泡大海嘯", "一個大浪將成隊人沖走"],
   },
-  ui: { boo: "嘩！！", lordN: "魔王", rank: "傷害排名", plan: "自動設定", planTip: "撳一下轉數字：0 唔出，3 最優先。數字大嘅未夠魔力，細數字會等佢；敵人逼近就有咩出咩。", planReset: "用返預設" },
+  ui: { boo: "嘩！！", lordN: "魔王", rank: "傷害排名", planTip: "撳下面啲兵轉數字：0 唔出，3 最優先" },
 });
 // evolution 4, 5
 Lang.more('zh-Hant', {

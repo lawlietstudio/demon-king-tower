@@ -150,17 +150,16 @@
       <h2>${t('army')}</h2><div class="grid">${units}</div><h2>${t('skills')}</h2><div class="grid">${skills}</div>`;
     Art.paint($('#hall')); $('#hall').scrollTop = top; $('#souls').textContent = num(save.souls);
   }
-  // 自動設定：每種兵一個數字，撳一下 0 → 1 → 2 → 3。0 唔出，數字大先出
+  // 自動開住：撳隻兵就轉數字 0 → 1 → 2 → 3。0 唔出，數字大先出
   const prioOf = id => save.prio?.[id] ?? 2;
-  const planTile = u => { const st = D.stageOf(save.units[u.id]), n = prioOf(u.id); return `<button data-prio="${u.id}" class="p${n}" aria-label="${u.names[st]}: ${n}">${spr('u_' + u.id, st, 130)}<b>${n}</b><span>${u.names[st]}</span></button>`; };
-  function plan() {
-    modal(`<h2>${t('plan')}</h2><p>${t('planTip')}</p><div class="plan">${D.deck(save).map(planTile).join('')}</div>`, `<button class="hot" data-pok>${t('done')}</button><button data-pre>${t('planReset')}</button>`);
-    $('#modal>div').classList.add('wide');
-  }
-  const badges = () => b && ui && b.cards.forEach((c, i) => { const e = ui.cards[i][0], n = prioOf(c.u.id); if (save.auto) e.dataset.p = n; else delete e.dataset.p; });
-  function planDo(d, x) {
-    if ('pre' in d) { save.prio = {}; plan(); } else { const id = d.prio, n = (prioOf(id) + 1) % 4; (save.prio ||= {})[id] = n; x.className = 'p' + n; x.querySelector('b').textContent = n; x.setAttribute('aria-label', x.querySelector('span').textContent + ': ' + n); }
-    store(); badges();
+  const badges = () => b && ui.cards && b.cards.forEach((c, i) => {
+    const e = ui.cards[i][0], n = prioOf(c.u.id);
+    if (save.auto) { e.dataset.p = n; e.setAttribute('aria-label', `${c.u.names[D.stageOf(c.lv)]}: ${n}`); } else { delete e.dataset.p; e.removeAttribute('aria-label'); }
+  });
+  function card(i) {
+    const c = b.cards[i]; if (!c) return;
+    if (!save.auto) return tap(b.deploy(i));
+    (save.prio ||= {})[c.u.id] = (prioOf(c.u.id) + 1) % 4; store(); badges(); Snd.play('click');
   }
   function upgrade(key) {
     const [k, id] = key.split(':'), u = k === 'u' && D.UNITS.find(x => x.id === id), base = u ? u.up : k === 's' ? D.SKILLS.find(x => x.id === id).up : k === 'lord' ? 45 : 50;
@@ -249,7 +248,7 @@
     pauseUi(on);
   }
   function pauseUi(on) {
-    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>${damage()}` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-plan>${t('plan')}</button><button data-quit>${t('quit')}</button>`, spr('lord', 0, 512));
+    modal(on ? `<h2>${t('paused')}</h2><p class="keys">${t('keys')}</p>${damage()}` : '', `<button class="hot" data-resume>${t('resume')}</button><button data-quit>${t('quit')}</button>`, spr('lord', 0, 512));
   }
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
@@ -276,16 +275,14 @@
 
   // ---- 操作 ----
   const tap = (ok) => { if (!ok) Snd.play('no'); };
-  $('#cards').onclick = e => { const x = e.target.closest('button'); if (x && b) tap(b.deploy(+x.dataset.i)); };
+  $('#cards').onclick = e => { const x = e.target.closest('button'); if (x && b) card(+x.dataset.i); };
   $('#skills').onclick = e => { const x = e.target.closest('button'); if (x && b) tap(b.cast(+x.dataset.i)); };
   $('#next').onclick = () => b && b.callWave();
   $('#pause').onclick = () => pause(true);
   $('#speed').onclick = () => { save.speed = save.speed % 3 + 1; store(); speed(); };
-  const autoUi = () => { const e = $('#auto'); e.textContent = t(save.auto ? 'autoOn' : 'autoOff'); e.setAttribute('aria-pressed', save.auto); e.title = t('autoTip') + t('key', 'A'); $('#prio').title = t('plan'); $('#prio').setAttribute('aria-label', t('plan')); badges(); };
-  const autoFlip = () => { save.auto = !save.auto; store(); autoUi(); Snd.play('click'); };
-  let fromPause = false;
+  const autoUi = () => { const e = $('#auto'); e.textContent = t(save.auto ? 'autoOn' : 'autoOff'); e.setAttribute('aria-pressed', save.auto); e.title = t('autoTip') + t('key', 'A'); badges(); };
+  const autoFlip = () => { save.auto = !save.auto; store(); autoUi(); Snd.play('click'); if (save.auto && b) banner(t('autoOn'), t('planTip'), 3); };
   $('#auto').onclick = autoFlip;
-  $('#prio').onclick = () => { if (!b || b.over || paused) return; Snd.play('click'); paused = true; fromPause = false; plan(); };
   const muteUi = () => { Snd.mute = save.mute; $$('.mute').forEach(x => { x.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z${save.mute ? 'M15.5 8 14 9.5l2.5 2.5-2.5 2.5 1.5 1.5 2.5-2.5 2.5 2.5 1.5-1.5-2.5-2.5L22 9.500 20.500 8 18 10.500z' : 'M15 8.200v7.600a4 4 0 0 0 0-7.600zM15 4.300v2a6 6 0 0 1 0 11.400v2a8 8 0 0 0 0-15.400z'}"/></svg>`; x.title = t(save.mute ? 'soundOff' : 'soundOn'); x.setAttribute('aria-label', x.title); }); };
   $$('.mute').forEach(x => x.onclick = () => { save.mute = !save.mute; store(); muteUi(); });
   $('#floors').onclick = e => { const p = e.target.closest('[data-part]'); if (p) { const n = +p.dataset.part; dream = n === 2; sel = latest(); if (!n) sel = Math.min(sel, D.TOWER - 1); chap = sel / PER | 0; Snd.play(dream ? 'blob' : 'click'); tower(); $(`[data-part="${n}"]`).focus({ preventScroll: true }); if (dream) story(dreamTale(sel)); return; }
@@ -342,9 +339,6 @@
     if ('resume' in d) return pause(false);
     if (d.form || 'pose' in d) { const y = $('#modal .mb').scrollTop; if (d.form) form = +d.form; else act = !act; const show = () => { if (!$('#modal .forms')) return; who(whoId, form); $('#modal .mb').scrollTop = y; $(d.form ? `[data-form="${form}"]` : '[data-pose]').focus({ preventScroll: true }); }; return act ? Art.need(['u_' + whoId + (form ? '_' + form : '') + '_atk'], show) : show(); }
     if (d.gm) { Object.assign(save, D.gmLevel(+d.gm)); save.souls = 1e15; store(); refresh(); return modal(''); }
-    if ('plan' in d) { fromPause = true; return plan(); }
-    if (d.prio || 'pre' in d) return planDo(d, x);
-    if ('pok' in d) return fromPause ? pauseUi(true) : pause(false);
     if ('quit' in d) { b = null; paused = false; modal(''); return go('tower'); }
     if ('wipe' in d) { dream = false; save = { ...fresh(), mute: save.mute, auto: save.auto, speed: save.speed, lang: save.lang, skin: save.skin }; sel = latest(); store(); home(); modal(''); return go('tower'); }
     if (d.lang) { language(d.lang); store(); settings(); return $(`[data-lang="${save.lang}"]`).focus({ preventScroll: true }); }
@@ -373,7 +367,7 @@
     const k = e.key.toLowerCase();
     if (k === ' ' || k === 'escape') { e.preventDefault(); return pause(!paused); }
     if (paused) return;
-    if (/^\d$/.test(k)) tap(b.deploy((+k + 9) % 10)); else if ('qwert'.includes(k)) tap(b.cast('qwert'.indexOf(k))); else if (k === 'n') b.callWave(); else if (k === 'a') autoFlip();
+    if (/^\d$/.test(k)) card((+k + 9) % 10); else if ('qwert'.includes(k)) tap(b.cast('qwert'.indexOf(k))); else if (k === 'n') b.callWave(); else if (k === 'a') autoFlip();
   });
   document.addEventListener('visibilitychange', () => document.hidden && pause(true));
 
