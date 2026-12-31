@@ -5,37 +5,42 @@
   const POP = 32;
 
   class Battle {
-    constructor(floor, save, rng = Math.random) {
+    constructor(floor, save, rng = Math.random, dream = false) {
       Object.assign(this, { floor, rng, t: 0, over: null, ev: [], units: [], foes: [], seq: 0, blood: 0, kills: 0 });
-      this.mul = D.foeMul(floor);
+      const dr = dream && D.DREAMS[Math.floor(floor / D.PER)], at = dr ? dr.lv + floor % D.PER : floor;
+      this.dream = dr || null; this.rule = dr ? dr.rule : ''; this.at = at;      // at：難度同獎勵照第幾層計
+      this.mul = D.foeMul(at);
       const L = D.lordStat(save.lord);
       this.lord = { hp: L.hp, max: L.hp, atk: L.atk, cd: 1, hurt: 0, act: 0 };
       const f = D.furnace(save.furnace);
       Object.assign(this, { money: f.start, baseRate: f.rate, baseCap: f.cap, fLv: 1 });
-      this.cards = D.UNITS.filter(u => u.floor <= save.cleared).map(u => ({ u, lv: save.units[u.id], stat: D.unitStat(u, save.units[u.id]), cd: 0 }));
+      this.cards = D.UNITS.filter(u => u.floor <= save.cleared).map(u => ({ u, lv: save.units[u.id], stat: D.unitStat(u, save.units[u.id]), cd: 0, cost: Math.round(u.cost * (this.rule === 'slime' ? .5 : 1)) }));
       this.skills = D.SKILLS.filter(s => s.floor <= save.cleared).map(s => ({ s, cd: s.cd * .35, st: D.skillStat(s.id, save.skills[s.id], save.lord) }));
-      this.waves = D.FLOORS[floor].waves.map(w => w.split(/\s+/).flatMap(k => Array(+k.slice(1)).fill(k[0])));
+      if (!dr && floor >= D.TOWER) this.skills.push({ s: D.HELP, cd: 18, st: {} });
+      this.waves = (dr ? dr.waves[floor % D.PER] : D.FLOORS[floor].waves).map(w => w.split(/\s+/).flatMap(k => Array(+k.slice(1)).fill(k[0])));
       this.hero = null;
       this.wave = 0; this.queue = []; this.gap = 0; this.waveT = 4;   // waveT：下一波倒數
       this.warned = false;
     }
     get rate() { return this.baseRate * (1 + .32 * (this.fLv - 1)); }
     get cap() { return this.baseCap * (1 + .55 * (this.fLv - 1)); }
-    get fCost() { return this.fLv >= 8 ? Infinity : Math.round(70 * this.fLv * (1 + .18 * (this.fLv - 1))); }
     get wavesLeft() { return this.waves.length - this.wave; }
     emit(k, o) { this.ev.push(Object.assign({ k }, o)); }
 
     // ---- 玩家操作 ----
-    upFurnace() {
-      if (this.over || this.money < this.fCost) return false;
-      this.money -= this.fCost; this.fLv++; this.emit('furnace'); return true;
-    }
     deploy(i) {
       const c = this.cards[i];
-      if (this.over || !c || c.cd > 0 || this.money < c.u.cost || this.units.length >= POP) return false;
-      this.money -= c.u.cost; c.cd = c.u.cd;
-      this.units.push(this.make(c.u, -1, LORD_X - 60, c.stat.hp, c.stat.atk, D.stageOf(c.lv)));
+      if (this.over || !c || c.cd > 0 || this.money < c.cost || this.units.length >= POP) return false;
+      this.money -= c.cost; c.cd = c.u.cd;
+      if (this.rule === 'slime' && c.u.id !== 'slime' && this.rng() < .35) this.blob(c);
+      else { const e = this.make(c.u, -1, LORD_X - 60, c.stat.hp, c.stat.atk, D.stageOf(c.lv)); e.split = this.rule === 'slime' && c.u.id === 'slime'; this.units.push(e); }
       this.emit('deploy', { id: c.u.id }); return true;
+    }
+    // 史萊姆日：變咗做史萊姆，越貴越大嚿，打散會一開二
+    blob(c) {
+      const s = this.cards[0], q = c.u.cost / s.u.cost;
+      const e = this.make({ ...s.u, h: 78 + Math.min(120, c.u.cost * .13), aoe: 40 + Math.min(60, q * 3), kb: 1 }, -1, LORD_X - 60, s.stat.hp * q * .8, s.stat.atk * q * .45, D.stageOf(s.lv));
+      e.split = true; this.units.push(e); this.emit('blob', { x: e.x, e });
     }
     callWave() {
       if (this.over || !this.canCall()) return false;
@@ -64,6 +69,10 @@
       } else if (id === 'blood') {
         this.blood = st.dur; this.bloodAtk = st.atk; this.emit('blood');
         for (const u of this.units) { u.hp = Math.min(u.max, u.hp + u.max * st.heal); }
+      } else if (id === 'help') {
+        const h = D.HEROES[0], e = this.make({ ...h, sp: null, rage: false, steady: true, kb: 0 }, -1, LORD_X - 60, h.hp * this.mul * .5, h.atk * this.mul * 1.1);
+        this.units.push(e); this.emit('help', { x: e.x, e });
+        this.later(D.HELP.dur, () => { const i = this.units.indexOf(e); if (i >= 0) { this.units.splice(i, 1); this.emit('bye', { x: e.x, e }); } });
       } else {
         this.emit('bolt', { xs: this.foes.map(f => f.x) });
         for (const f of [...this.foes]) { this.hurt(f, st.dmg, { sure: true }); this.interrupt(f); f.stun = f.boss ? st.stun * .6 : st.stun; }
@@ -78,15 +87,20 @@
     }
     spawnFoe(c) {
       if (c === 'H') {
-        const ch = Math.floor(this.floor / D.PER), d = D.HEROES[ch], end = this.floor % D.PER === D.PER - 1;   // 每章最後一層勇者更強
-        const m = this.mul * (end ? 1.2 : 1) * (this.floor === 0 ? .5 : this.floor < 3 ? .75 : 1);
-        const h = this.make(d, 1, -30, d.hp * m, d.atk * this.mul * (this.floor === 0 ? .6 : 1));
-        h.elite = end;
+        const ch = this.dream ? this.dream.ch : Math.floor(this.floor / D.PER), d = D.HEROES[ch], end = this.floor % D.PER === D.PER - 1;   // 每章最後一層勇者更強
+        const m = this.mul * (end ? 1.2 : 1) * (this.at === 0 ? .5 : this.at < 3 ? .75 : 1);
+        const h = this.make(d, 1, -30, d.hp * m, d.atk * this.mul * (this.at === 0 ? .6 : 1));
+        h.elite = end; h.dream = !!this.dream;
         this.hero = h; this.foes.push(h);
         this.emit('hero', { e: h });
         for (const u of this.units) this.push(u, u.x < 700 ? 300 : 90, true);
       } else {
-        const d = D.FOES[c]; this.foes.push(this.make(d, 1, -30, d.hp * this.mul, d.atk * this.mul));
+        const d = D.FOES[c];
+        if (this.rule === 'slime' && this.rng() < .25) {      // 冒險者都會中招
+          const e = this.make({ ...D.UNITS[0], img: 'u_slime', gold: d.gold, h: 70 + d.h * .2 }, 1, -30, d.hp * this.mul, d.atk * this.mul * .7, 1);
+          e.split = true; this.foes.push(e); return this.emit('blob', { x: e.x, e });
+        }
+        this.foes.push(this.make(d, 1, -30, d.hp * this.mul, d.atk * this.mul));
       }
     }
     interrupt(e) { if (e.st === 'special') { e.st = 'walk'; e.sp = 6; this.emit('break', { x: e.x, e }); } else if (e.st === 'wind') e.st = 'walk'; }
@@ -99,6 +113,7 @@
       if (e.hp <= 0) return 0;
       if (!o.sure && e.def.evade && this.rng() < e.def.evade) { this.emit('miss', { x: e.x, e }); return 0; }
       dmg *= 1 - (e.def.armor || 0);
+      if (e.nap > 0) e.nap = e.stun = 0;      // 俾人打醒
       const before = e.hp; e.hp -= dmg; e.flash = .12;
       this.emit('dmg', { x: e.x, e, v: Math.round(dmg), big: !!o.big });
       if (e.hp <= 0) return this.die(e), dmg;
@@ -114,6 +129,8 @@
       e.hp = 0;
       const list = e.dir < 0 ? this.units : this.foes, i = list.indexOf(e);
       if (i >= 0) list.splice(i, 1);
+      if (e.split && list.length < POP + 6) for (const s of [-1, 1]) list.push(this.make({ ...e.def, h: e.def.h * .62, gold: 0 }, e.dir, Math.max(-30, Math.min(LORD_X - 40, e.x + s * 26)), e.max * .18, e.atk * .3, e.stage));
+      if (e.def.flock) { let n = 0; for (const o of list) if (o.def.flock && !o.enraged) { o.enraged = true; n++; } if (n) this.emit('cluck', { x: e.x, e }); }
       if (e.dir > 0) { this.kills++; this.money = Math.min(this.cap, this.money + (e.def.gold || 0)); }
       this.emit('die', { x: e.x, e });
     }
@@ -151,11 +168,11 @@
       for (const u of [...this.units]) {
         const d = this.dist(e, u); if (d < -60 || d > s.range) continue;
         sum += this.hurt(u, e.atk * s.mul, { sure: true, big: true });
-        if (s.kind === 'freeze') { u.stun = Math.max(u.stun, 2.4); u.ice = 2.4; } else if (s.kind === 'time') u.stun = Math.max(u.stun, 2); else this.push(u, 120);
+        if (s.kind === 'freeze') { u.stun = Math.max(u.stun, 2.4); u.ice = 2.4; } else if (s.kind === 'time') u.stun = Math.max(u.stun, 2); else if (s.kind === 'sleep') { if (u.hp > 0) u.nap = u.stun = 4; } else this.push(u, 120);
       }
       if (s.kind === 'drain') { e.hp = Math.min(e.max, e.hp + Math.min(sum * .35, e.max * .08)); this.emit('heal', { e, x: e.x }); }
       if (s.kind === 'time') for (const k of this.skills) k.cd = Math.min(k.s.cd, k.cd + 3);      // 時間倒流：技能冷卻加三秒
-      if (s.kind === 'summon') for (const c of ['n', 'l', 'n']) { const d = D.FOES[c]; this.foes.push(this.make(d, 1, Math.max(-30, e.x - 50 - 40 * this.rng()), d.hp * this.mul * .6, d.atk * this.mul)); }
+      if (s.adds || s.kind === 'summon') for (const c of s.adds || ['n', 'l', 'n']) { const d = D.FOES[c]; this.foes.push(this.make(d, 1, Math.max(-30, e.x - 50 - 40 * this.rng()), d.hp * this.mul * .6, d.atk * this.mul)); }
       if (e.x + s.range >= LORD_X) this.hitLord(e.atk * s.mul * .5);
       e.sp = e.enraged ? 7 : 10;
     }
@@ -164,6 +181,7 @@
       e.flash = Math.max(0, e.flash - dt); e.ice = Math.max(0, (e.ice || 0) - dt);
       e.slow = Math.max(0, e.slow - dt); e.cd -= dt;
       if (e.kbT > 0) { e.kbT -= dt; e.x = Math.max(-30, Math.min(LORD_X - 40, e.x + e.kbV * dt)); return; }
+      e.nap = Math.max(0, (e.nap || 0) - dt);
       if (e.stun > 0) { e.stun -= dt; return; }
       const haste = (!foe && this.blood > 0 ? 1.35 : 1) * (e.enraged ? 1.3 : 1) * (e.slow > 0 ? .55 : 1);
       if (e.boss) {
@@ -186,6 +204,7 @@
     step(dt) {
       if (this.over) { this.t += dt; return; }
       this.t += dt;
+      this.fLv = Math.min(5, 1 + this.t / 25);      // 魔力爐自己燒旺：100 秒到頂，唔使玩家升
       this.money = Math.min(this.cap, this.money + this.rate * dt);
       this.blood = Math.max(0, this.blood - dt);
       for (const c of this.cards) c.cd = Math.max(0, c.cd - dt);
@@ -215,7 +234,7 @@
       for (const e of [...this.foes]) if (e.hp > 0) this.act(e, dt);
     }
     result() {
-      const base = D.reward(this.floor), r = this.lord.hp / this.lord.max;
+      const base = D.reward(this.at), r = this.lord.hp / this.lord.max;
       if (this.over === 'win') return { win: true, base, stars: r >= .9 ? 3 : r >= .5 ? 2 : 1 };
       return { win: false, base: Math.round(base * (.15 + .5 * Math.max(0, this.wave - 1) / this.waves.length)), stars: 0 };
     }

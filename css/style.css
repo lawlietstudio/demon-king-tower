@@ -47,7 +47,9 @@ button:disabled{cursor:default;filter:saturate(.25) brightness(.7)}
 /* 魔塔 */
 #tower{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--night) url(../assets/title.webp) center/cover}
 #floors{overflow:hidden;min-height:0;padding:20px max(16px,5%);display:flex;flex-direction:column;gap:12px}
-.chaps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;flex:none}
+.chaps{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:6px;flex:none}
+.chaps svg{width:26px;height:26px;fill:var(--gold)}#tower.dream{background-color:#2a1250;background-blend-mode:luminosity}.dream .floor.done,.dream .floor.open{background:linear-gradient(90deg,#3b1a72f2 30%,#3b1a7280),var(--bg) 50% var(--y)/100%}.dream .floor.on{background:var(--gold)}
+.dream #info .scene canvas{filter:hue-rotate(25deg)}.rule{background:#3b1a72;color:var(--paper);border-radius:10px;padding:8px 12px;font-size:15px}.rule b{color:#b6f56a}
 .chaps button{padding:3px 0;background:var(--stone);color:var(--paper);display:grid;place-items:center;align-content:center;line-height:1.1}
 .chaps b{font:400 22px/1 var(--disp),sans-serif}.chaps small{font-size:12px;color:var(--gold)}
 .chaps button.on{background:var(--gold);color:var(--ink)}.chaps .on small{color:var(--ink)}
@@ -149,10 +151,7 @@ button.up{background:var(--soul)}button.evo{background:var(--gold)}
 #auto{position:absolute;right:12px;top:12px;background:var(--stone);color:var(--paper)}
 #auto[aria-pressed=true]{background:var(--soul);color:var(--ink)}
 #battle footer{padding:10px max(12px,calc((100% - 1240px)/2)) 14px}
-.row1{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;gap:10px;align-items:center;margin-bottom:10px}
-#furnace{background:var(--gold);line-height:1.25;min-width:104px;display:flex;align-items:center;gap:4px;text-align:start;padding:4px 12px 4px 6px}
-#furnace .ic{width:40px;height:40px;margin:0;flex:none}
-#furnace small{display:block;font-weight:500;font-size:13px}
+.row1{display:grid;grid-template-columns:minmax(80px,1fr) auto;gap:10px;align-items:center;margin-bottom:10px}
 #mana{height:32px;background:var(--stone);border-radius:9px;position:relative;overflow:hidden}
 #mana i{display:block;height:100%;background:#3a8fb0;transform-origin:left}
 #mana b{position:absolute;inset:0;text-align:center;line-height:32px;white-space:nowrap}
@@ -220,7 +219,7 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
   #battle header{padding:6px 10px;gap:4px 8px}#wave{font-size:14px}.lordbar span{display:none}.tools{gap:4px}.tools button{padding:4px 7px;font-size:14px}
   #cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   #cards button,#cards .none{min-height:80px}#cards canvas{height:46px;width:46px}
-  .row1{grid-template-columns:auto minmax(0,1fr);gap:8px}#skills{grid-column:1/-1;justify-content:space-around}
+  .row1{grid-template-columns:minmax(0,1fr);gap:8px}#skills{grid-column:1/-1;justify-content:space-around}
   #battle footer{padding:8px 10px 10px}
 }
 /* 細直向手機 */
@@ -277,9 +276,9 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
   #modal .got canvas,#modal .got img{width:50px;height:50px}div.evo canvas{width:62px}
   .set{gap:18px}.set section{gap:5px}.set h3.pg{display:none}.set h3{font-size:17px}.set button{min-height:40px;padding:3px 6px;font-size:14px}.langs{gap:6px}#modal .set p{font-size:13px}
   #battle header{grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto;padding:3px 12px;gap:10px}#hbar{grid-column:3;grid-row:1;gap:6px;font-size:14px}.tools{grid-column:4}.lordbar span{display:none}.tools button{min-height:36px}
-  #battle footer{padding:4px 12px 7px}.row1{margin-bottom:5px;grid-template-columns:auto minmax(60px,1fr) auto;gap:8px}#skills{grid-column:auto;gap:6px}
+  #battle footer{padding:4px 12px 7px}.row1{margin-bottom:5px;grid-template-columns:minmax(60px,1fr) auto;gap:8px}#skills{grid-column:auto;gap:6px}
   #skills button{width:44px;height:44px;min-height:0}#skills img{width:32px;height:32px}
-  #furnace{min-height:42px;font-size:13px;padding:0 8px 0 4px}#furnace .ic{width:30px;height:30px}#furnace small{font-size:12px}#mana{height:26px}#mana b{line-height:26px;font-size:14px}
+  #mana{height:26px}#mana b{line-height:26px;font-size:14px}
   #cards{gap:5px;grid-template-columns:repeat(10,minmax(0,1fr))}#cards button,#cards .none{min-height:56px;font-size:12px;padding:1px}#cards canvas{height:34px;width:34px}#cards span{display:none}#cards b{font-size:14px;line-height:1}
   #next,#auto{top:6px;min-height:38px;padding:3px 10px;font-size:14px}
 }
@@ -287,3 +286,7 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
 @media(orientation:landscape){:lang(es) #title h1,:lang(fr) #title h1{font-size:min(6.6vw,calc(var(--vh,1vh)*17),96px)}}
 .low #title{gap:8px;padding-block:8px}.low #title p{font-size:13px;margin-top:3px}.low #title h1{font-size:min(8vw,calc(var(--vh,1vh)*20))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 第二部之後章節掣多咗，細螢幕要再縮 */
+@media(max-width:380px),(max-height:340px){.chaps{gap:3px}.chaps button{border-width:2px;min-width:0}.chaps b{font-size:16px}.chaps small{font-size:9px;letter-spacing:-.5px}.chaps svg{width:18px;height:18px}}
+@media(max-width:340px){#modal .btns button{font-size:12px;padding:6px 0;letter-spacing:-.4px}}

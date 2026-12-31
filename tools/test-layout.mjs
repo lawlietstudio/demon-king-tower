@@ -36,11 +36,18 @@ for (const [w, h, seen] of SIZES) {
       await step('who' + i, `go('[data-who="${w}"]')`, ['#modal .btns button']);
       await js("(go('#modal [data-close]'),1)");
     }
+    // 第二部同發夢模式
+    await js("(__s.cleared=64,1)");
+    await step('ch8', "go('[data-go=tower]'),go('[data-ch=\"7\"]')", ['#fight', '#nav button', '.chaps button', '.floor.on']);
+    await step('ch8fight', "go('#fight'),__b.t=1,__b.spawnFoe('H'),['v','c','c'].forEach(c=>__b.spawnFoe(c)),__b.foes.forEach((f,i)=>f.x=500+i*90),__b.skills[4].cd=0,__b.cast(4),await new Promise(r=>setTimeout(r,500))", ['#cards button', '#skills button', '.tools button']);
+    await js("(go('#pause'),go('[data-quit]'),1)");
+    await step('dream', "go('[data-dream]')", ['#fight', '#nav button', '.chaps button', '.floor.on']);
+    await js("(go('[data-dream]'),go('[data-go=album]'),1)");
     await js("(go('[data-tab=\"0\"]'),__s.cleared=0,1)");
     await step('story', "go('[data-pic]')", ['#story [data-more]', '#story [data-skip]']);
     await step('story2', "go('[data-more]'),go('[data-more]')", ['#story [data-more]', '#story .lines p:last-child']);
     await js("(go('[data-skip]'),1)");
-    await step('battle', "go('[data-go=tower]'),go('#fight'),__b.t=1,await (async()=>{for(let i=0;i<20&&document.querySelector('#next').hidden;i++)await new Promise(r=>setTimeout(r,60))})()", ['#cards button', '#skills button', '#furnace', '#auto', '#next', '.tools button']);
+    await step('battle', "go('[data-go=tower]'),go('#fight'),__b.t=1,await (async()=>{for(let i=0;i<20&&document.querySelector('#next').hidden;i++)await new Promise(r=>setTimeout(r,60))})()", ['#cards button', '#skills button', '#auto', '#next', '.tools button']);
     await step('hero', "__b.spawnFoe('H'),await new Promise(r=>setTimeout(r,500))", ['#hbar', '#cards button']);
     await step('pause', "go('#pause')", ['#modal .btns button']);
     await js("(go('[data-quit]'),1)");

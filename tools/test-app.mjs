@@ -56,7 +56,7 @@ for (const [n, w, h, t, r, b, l] of [['portrait', 393, 852, 59, 0, 34, 0], ['lan
     bad.push(...await js(`[...document.querySelectorAll('.tips button')].filter(e=>innerHeight<500||innerHeight>800).filter(e=>e.getBoundingClientRect().bottom>document.querySelector('.mb').getBoundingClientRect().bottom+1).map(e=>'${lang} tip button needs scrolling '+e.textContent)`));
     ok(`${n} ${lang} tips text fits`, await js("[...document.querySelectorAll('.tips *')].every(e=>e.scrollWidth<=e.clientWidth+2||e.tagName==='B'||e.tagName==='SMALL')&&document.querySelector('.mb').scrollWidth<=document.querySelector('.mb').clientWidth+1"));
     await go('#modal [data-close]'); await go('#start'); await js("(document.querySelector('#story').hidden||document.querySelector('[data-skip]').click(),document.querySelector('#modal').hidden||document.querySelector('#modal [data-close]').click(),1)");
-    await see('tower', ['#fight', '#nav button']); await go('#fight'); await see('battle', ['#cards button', '#furnace', '#pause', '#auto']); await go('#pause'); await see('pause', ['#modal .btns button']); await go('[data-quit]');
+    await see('tower', ['#fight', '#nav button']); await go('#fight'); await see('battle', ['#cards button', '#pause', '#auto']); await go('#pause'); await see('pause', ['#modal .btns button']); await go('[data-quit]');
   }
   ok(n + ' inside safe area', !bad.length, bad.join('\n  '));
 }

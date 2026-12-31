@@ -12,7 +12,7 @@ FACES = {  # 語言: [(檔名, CSS 名, 原裝檔, 粗幼)]
 }
 read = lambda p: (ROOT / p).read_text('utf8')
 ascii_ = ''.join(map(chr, range(32, 127))) + '×★→…—·£€¥₩₹₫฿₱₽₺'
-text = {k: ascii_ + (read('js/data.js') + read('js/i18n.js') + read('index.html') if k == 'zh-Hant' else read(f'js/lang/{k}.js')) for k in FACES}
+text = {k: ascii_ + (read('js/data.js') + read('js/i18n.js') + read('index.html') if k == 'zh-Hant' else read(f'js/lang/{k}.js')) + read(f'js/lang2/{k}.js') for k in FACES}
 names = ''.join(re.findall(r"name: '([^']+)', tag", read('js/i18n.js') + ''.join(read(f'js/lang/{k}.js') for k in FACES if k != 'zh-Hant')))
 want = {}
 for k, fs in FACES.items():

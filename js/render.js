@@ -66,12 +66,12 @@
   // 每章唔同嘅飄浮粒子：孢子、雪、火星、花瓣
   motes(X, ch, VH, T) {
     if (calm) return;
-    const [c, vy, r, sway] = [['#c9f58a', -14, 4, 26], ['#ffffff', 38, 4, 18], ['#ff8fae', 26, 5, 44], ['#ffb04a', -46, 3.5, 14], ['#d9b3ff', 9, 3.5, 30], ['#bfe0ff', -6, 3, 8], ['#ff9fc0', 24, 5, 40]][ch];
+    const [c, vy, r, sway] = [['#c9f58a', -14, 4, 26], ['#ffffff', 38, 4, 18], ['#ff8fae', 26, 5, 44], ['#ffb04a', -46, 3.5, 14], ['#d9b3ff', 9, 3.5, 30], ['#bfe0ff', -6, 3, 8], ['#ff9fc0', 24, 5, 40], ['#fff6da', 20, 5, 46]][ch];
     X.fillStyle = c;
     for (let i = 0; i < 34; i++) {
       const a = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1, H = VH + 40;
       const y = (((b * H + vy * (.5 + a) * T) % H) + H) % H - 20, x = a * W + Math.sin(T * .7 + i) * sway;
-      X.globalAlpha = .25 + .5 * Math.abs(Math.sin(T * (.6 + a) + i)); X.beginPath(); X.ellipse(x, y, r * (.6 + b), r * (ch === 2 || ch === 6 ? .35 : .6 + b), i + T, 0, TAU); X.fill();
+      X.globalAlpha = .25 + .5 * Math.abs(Math.sin(T * (.6 + a) + i)); X.beginPath(); X.ellipse(x, y, r * (.6 + b), r * (ch === 2 || ch >= 6 ? .35 : .6 + b), i + T, 0, TAU); X.fill();
     }
     X.globalAlpha = 1;
   }
@@ -105,13 +105,17 @@
           this.add(.5, (X, p) => { X.globalAlpha = 1 - p * p; X.lineJoin = 'miter'; for (const [c, w] of [['#ff4fd0', 20], ['#fff', 7]]) { X.strokeStyle = c; X.lineWidth = w * (1 - p * .6); X.beginPath(); pts.forEach(([a, y], i) => i ? X.lineTo(a, y) : X.moveTo(a, y)); X.stroke(); } });
         } break;
         case 'special': {
-          this.quake(16); const s = e.e, c = { freeze: '#a8ecff', slash: '#ff6a4a', drain: '#ff6fa0', summon: '#c79bff', time: '#8fb8ff' }[e.kind] || '#ffe27a';
+          this.quake(16); const s = e.e, c = { freeze: '#a8ecff', slash: '#ff6a4a', drain: '#ff6fa0', summon: '#c79bff', sleep: '#e8dcb0', time: '#8fb8ff' }[e.kind] || '#ffe27a';
           this.add(.55, (X, p) => { const q = Math.min(1, p * 2.2); X.globalAlpha = 1 - p; X.fillStyle = c; X.beginPath(); X.moveTo(s.x, gm + 30); X.quadraticCurveTo(s.x + e.range * q, gm - 20, s.x + e.range * q * .9, gm - 230); X.quadraticCurveTo(s.x + e.range * q * .6, gm - 40, s.x, gm - 20); X.fill(); });
           this.ring(s.x, gm, e.range, c, .6); break;
         }
         case 'charge': this.text(e.x, this.mid(e.e) - 130, e.e.def.sp.name + '!', '#ffe27a', 40, 1.3); break;
         case 'break': this.text(e.x, this.mid(e.e) - 130, t('broke'), '#7dffcf', 40, 1); break;
         case 'rage': this.text(e.x, this.mid(e.e) - 130, t('rage'), '#ff7a5a', 40, 1.4); this.ring(e.x, gm, 260, '#ff5a3a'); break;
+        case 'blob': this.text(e.x, this.mid(e.e) - 60, t('blob'), '#b6f56a', 26, 1.1); this.burst(e.x, this.mid(e.e), '#8fd94a', 12, 90); break;
+        case 'cluck': this.text(e.x, this.mid(e.e) - 40, t('cluck'), '#ffd35a', 28, .9); break;
+        case 'help': this.quake(8); this.text(e.x - 190, this.mid(e.e) - 110, t('helpIn'), '#ffe27a', 32, 1.4); this.ring(e.x, gm, 260, '#ffe27a'); break;
+        case 'bye': this.text(e.x, this.mid(e.e) - 110, t('helpOut'), '#ffe27a', 32, 1.4); this.burst(e.x, this.mid(e.e), '#fff3c4', 10, 90); break;
         case 'revive': this.text(e.x, this.mid(e.e) - 30, t('rebuild'), '#e8e2ff', 22); break;
         case 'heroRevive': this.text(e.x, this.mid(e.e) - 130, t('revive'), '#fff2a8', 42, 1.6); this.ring(e.x, gm, 420, '#fff2a8', .9); this.quake(10); break;
         case 'hero': this.quake(20); this.ring(0, gm, 900, '#fff2a8', .8); if (this.vw < W - 50) { this.cam = 0; this.manual = 1.6; } break;
@@ -137,12 +141,13 @@
       const jx = (Math.random() - .5) * this.shake, jy = (Math.random() - .5) * this.shake, k = s * this.dpr;
       const base = () => X.setTransform(k, 0, 0, k, (-this.cam + jx) * k, jy * k);
       base(); const VH = h / s;
-      const bg = img[D.CHAPTERS[Math.floor(b.floor / D.PER)].bg];
+      const ch = b.dream ? b.dream.ch : Math.floor(b.floor / D.PER), bg = img[D.CHAPTERS[ch].bg];
       if (bg) { const bh = Math.max(W * bg.height / bg.width, VH + 60); X.drawImage(bg, -20, VH - bh + Math.min(100, bh - VH - 20), W + 40, bh); }
       else { X.fillStyle = '#2b1a38'; X.fillRect(-20, -20, W + 40, VH + 40); }
+      if (b.dream) { X.fillStyle = 'rgba(126,60,214,.3)'; X.fillRect(-20, -20, W + 40, VH + 40); }
       this.dark = Math.max(0, this.dark - dt * 1.6);
       if (this.dark > 0) { X.fillStyle = `rgba(12,4,24,${this.dark * .6})`; X.fillRect(-20, -20, W + 40, VH + 40); }
-      this.motes(X, Math.floor(b.floor / D.PER), VH, T);
+      this.motes(X, b.dream ? 4 : ch, VH, T);
       const gate = img.fx_gate; if (gate) { const gh = 300, gw = gh * gate.width / gate.height; X.drawImage(gate, 62 - gw / 2, this.gy(.75) - gh + 14, gw, gh); }
       // 入口光
       const gr = X.createRadialGradient(0, this.gy(.5) - 100, 10, 0, this.gy(.5) - 100, 260); gr.addColorStop(0, 'rgba(255,240,190,.75)'); gr.addColorStop(1, 'rgba(255,240,190,0)');
@@ -187,12 +192,13 @@
       else { sy = 1 + Math.sin(T * 4 + e.ph) * .025; sx = 2 - sy; }
       const sp = e.flash > .05 ? sprite(d.img || (e.dir < 0 ? 'u_' : 'e_') + d.id, e.stage, true) : sp0;
       if (e.st === 'special') { const p = 1 - e.tm / e.tm0; X.globalAlpha = .25 + .5 * p; X.fillStyle = d.sp.kind === 'freeze' ? '#a8ecff' : '#ffd35a'; X.beginPath(); X.ellipse(e.x + d.sp.range / 2 * p, y, d.sp.range / 2 * p + 40, 24, 0, 0, TAU); X.fill(); X.globalAlpha = 1; }
-      X.save(); X.translate(e.x + dx, y + dy); X.rotate(rot); X.scale(sx, sy);
+      X.save(); X.translate(e.x + dx, y + dy); X.rotate(rot); X.scale(d.img && d.img[0] === (e.dir < 0 ? 'h' : 'u') ? -sx : sx, sy);      // 借用對面陣營嘅圖要反轉
       if (d.id === 'ghost') X.globalAlpha = .85;
       if (sp) { const w = H * sp.width / sp.height; X.drawImage(sp, -w / 2, -H, w, H); }
       else { X.fillStyle = e.dir < 0 ? '#8d4fd0' : '#e8c25a'; X.beginPath(); X.ellipse(0, -H / 2, H * .35, H / 2, 0, 0, TAU); X.fill(); }
       X.restore();
       if (e.ice > 0) { X.fillStyle = 'rgba(170,235,255,.55)'; X.strokeStyle = '#e8fbff'; X.lineWidth = 3; X.beginPath(); X.moveTo(e.x - H * .4, y + 4); X.lineTo(e.x - H * .3, y + dy - H * .8); X.lineTo(e.x + 5, y + dy - H * 1.02); X.lineTo(e.x + H * .36, y + dy - H * .7); X.lineTo(e.x + H * .42, y + 4); X.closePath(); X.fill(); X.stroke(); }
+      if (e.nap > 0) { X.font = `900 30px ${Lang.font}`; X.textAlign = 'center'; X.lineWidth = 6; X.strokeStyle = '#1d1226'; X.fillStyle = '#fff'; const zy = y + dy - H - 12 - (T * 26 + e.ph * 9) % 26; X.strokeText('Zz', e.x + 18, zy); X.fillText('Zz', e.x + 18, zy); }
       if (e.hp < e.max && !e.boss) {
         const w = 58, yy = y + dy - H - 14; X.fillStyle = '#1d1226'; X.fillRect(e.x - w / 2 - 2, yy - 2, w + 4, 10);
         X.fillStyle = e.dir < 0 ? '#9be35a' : '#ff5a5a'; X.fillRect(e.x - w / 2, yy, w * Math.max(0, e.hp / e.max), 6);
@@ -219,10 +225,10 @@
       const seq = (a, type, d = .12, v = .06) => a.forEach((f, i) => this.tone(f, d * 1.8, type, v, f, i * d));
       ({
         click: () => this.tone(520, .06, 'triangle', .07), deploy: () => this.tone(240, .12, 'square', .04, 480), dmg: () => this.noise(.06, .09, 1600), shot: () => this.tone(700, .1, 'sawtooth', .02, 250),
-        die: () => this.tone(300, .18, 'triangle', .06, 80), furnace: () => seq([330, 440, 660], 'triangle', .06), boom: () => { this.noise(.7, .5, 500); this.tone(110, .5, 'sine', .25, 30); },
+        die: () => this.tone(300, .18, 'triangle', .06, 80), boom: () => { this.noise(.7, .5, 500); this.tone(110, .5, 'sine', .25, 30); },
         roar: () => { this.tone(130, .9, 'sawtooth', .12, 50); this.noise(.8, .3, 400); }, blood: () => seq([220, 262, 330, 440], 'sawtooth', .08, .04), bolt: () => { this.noise(.5, .5, 5000); this.tone(1200, .4, 'sawtooth', .07, 60); },
         warn: () => seq([440, 330, 440, 330], 'square', .22, .05), hero: () => { seq([392, 523, 659, 784], 'square', .12, .06); this.noise(.5, .3, 600); }, charge: () => this.tone(200, 1.2, 'sawtooth', .04, 900), special: () => this.noise(.5, .45, 1500),
-        break: () => seq([880, 660], 'square', .07), wave: () => this.tone(180, .3, 'square', .04, 150), lordHit: () => this.tone(95, .15, 'square', .08, 60), up: () => seq([523, 659, 784], 'triangle', .07, .08), evo: () => seq([392, 494, 587, 784, 988], 'square', .09, .05),
+        break: () => seq([880, 660], 'square', .07), blob: () => this.tone(180, .22, 'sine', .14, 520), cluck: () => seq([740, 990, 740], 'square', .05, .05), help: () => seq([392, 523, 784], 'square', .09, .06), bye: () => seq([523, 392], 'triangle', .1, .07), wave: () => this.tone(180, .3, 'square', .04, 150), lordHit: () => this.tone(95, .15, 'square', .08, 60), up: () => seq([523, 659, 784], 'triangle', .07, .08), evo: () => seq([392, 494, 587, 784, 988], 'square', .09, .05),
         win: () => seq([523, 523, 523, 698, 880, 1047], 'square', .14, .06), lose: () => seq([330, 294, 262, 196], 'triangle', .25, .1), no: () => this.tone(140, .1, 'square', .04, 110),
       }[k] || (() => { }))();
     },

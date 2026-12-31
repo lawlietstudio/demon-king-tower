@@ -20,6 +20,6 @@
     mode: () => app || framed || g.Shell.app ? '' : ask ? 'prompt' : ios ? 'ios' : '',   // 空 = 裝咗或者裝唔到，唔使顯示
     async install() { const a = ask; ask = null; if (a) { await a.prompt(); await a.userChoice; } },
   };
-  if (!framed && !g.Shell.app && 'serviceWorker' in nav && (location.protocol === 'https:' || /[?&]sw\b/.test(location.search))) nav.serviceWorker.register('sw.js').catch(() => { });
+  if (!framed && !g.Shell.app && !/\/trial\//.test(location.pathname) && 'serviceWorker' in nav && (location.protocol === 'https:' || /[?&]sw\b/.test(location.search))) nav.serviceWorker.register('sw.js').catch(() => { });
   if (app && nav.storage && nav.storage.persist) nav.storage.persist().catch(() => { });   // 裝咗就請瀏覽器唔好清存檔
 })(window);

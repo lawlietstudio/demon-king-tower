@@ -27,6 +27,8 @@
     n: { id: 'ninja', name: '忍者', hp: 240, atk: 56, iv: 1.1, range: 54, speed: 118, kb: 2, h: 112, evade: .35, gold: 28 },
     l: { id: 'lancer', name: '重槍兵', hp: 640, atk: 92, iv: 2, range: 120, aoe: 40, speed: 60, kb: 1, h: 138, armor: .1, gold: 42 },
     g: { id: 'gunner', name: '炮手', hp: 300, atk: 84, iv: 3.2, range: 380, aoe: 95, speed: 36, kb: 2, h: 118, shot: '#ffb13c', gold: 40 },
+    v: { id: 'villager', hp: 330, atk: 34, iv: 1.6, range: 88, speed: 46, kb: 2, h: 116, gold: 20 },
+    c: { id: 'chicken', hp: 120, atk: 26, iv: .6, range: 48, speed: 96, kb: 3, h: 74, flock: true, gold: 8 },   // 死一隻，其他會嬲
   };
 
   // 每章一位勇者。sp：大招，會先蓄力，魔雷同咆哮可以打斷
@@ -38,6 +40,8 @@
     { id: 'h6', img: 'h_6', name: '假面勇者', hp: 2500, atk: 88, iv: 1.2, range: 120, aoe: 80, speed: 50, h: 180, evade: .15, armor: .08, sp: { name: '群演登場', kind: 'summon', range: 260, mul: 1.1 }, line: '今晚呢場戲，由你壓軸仆低。' },
     { id: 'h7', img: 'h_7', name: '時鐘勇者', hp: 2800, atk: 104, iv: 1.7, range: 140, aoe: 110, speed: 38, h: 192, armor: .18, sp: { name: '時間停頓', kind: 'time', range: 460, mul: 1 }, line: '你嘅時間，淨返三分鐘。' },
     { id: 'h4', img: 'h_4', name: '聖光勇者', hp: 2250, atk: 90, iv: 1.5, range: 130, aoe: 100, speed: 44, h: 206, armor: .12, sp: { name: '天罰之光', kind: 'wave', range: 700, mul: 1.7 }, revive: .35, line: '光明，永不熄滅。' },
+    // 第二部「反攻人間」
+    { id: 'h8', img: 'h_8', hp: 3000, atk: 76, iv: 1.8, range: 130, aoe: 90, speed: 34, h: 150, armor: .1, sp: { kind: 'sleep', range: 520, mul: .4, adds: 'cccc' } },
   ];
 
   // 每章 PER 層，最後一層係「真」勇者。份量以每日玩約一個鐘、一日一章去調，但冇任何時間限制
@@ -45,7 +49,9 @@
   const CHAPTERS = [
     { name: '苔蘚地牢', bg: 'bg_1' }, { name: '冰封書庫', bg: 'bg_2' }, { name: '荊棘溫室', bg: 'bg_5' }, { name: '熔岩鍛造場', bg: 'bg_3' },
     { name: '幽魂劇院', bg: 'bg_6' }, { name: '星辰鐘樓', bg: 'bg_7' }, { name: '王座之巔', bg: 'bg_4' },
+    { bg: 'bg_8' },
   ];
+  const TOWER = 56;      // 第一部（奪塔）嘅層數；之後係第二部，文字喺 js/lang2/
 
   // 每個字串係一波，字母=兵種，數字=數量；最後一波自動加勇者
   const F = (name, line, waves) => ({ name, line, waves: waves.split('|').map(s => s.trim()) });
@@ -112,6 +118,19 @@
     F('王家浴場', '就係呢度！我個浴缸！', 'n14 | k9 g4 | l9 z5 | m12 p3 | g8 n6 | l9 k5 | k7 g5 p3'),
     F('王座前廳', '我聞到王座嘅味。', 'l10 z4 | k9 g4 | n14 p3 | m12 l4 | g8 a8 | k9 n6 p3 | l8 g5 p2'),
     F('魔王寶座', '呢張櫈，係我嘅。', 'k9 a7 | l10 g4 | n14 z5 | m13 p3 | g8 k5 | t24 l5 | l9 n6 p3 | k7 g5 z4 p2'),
+
+    F('', '', 'v5 | v6 c4 | w10 v4 | c12 | v6 k3 | v5 c8 a4'),
+    F('', '', 'c12 | v5 c10 | c16 p2 | v7 c8 | c20 | v6 c12 p2'),
+    F('', '', 'w16 | a8 v6 | w12 m5 | v8 z4 | w16 a6 p2 | m7 v6 c6'),
+    F('', '', 'v8 p3 | z7 v5 | k5 p3 | c14 z4 | v9 p4 | z6 k4 p3'),
+    F('', '', 'k6 v5 | l6 v6 | w16 l3 | g5 v8 | k6 l4 | l6 g4 v4 p2'),
+    F('', '', 'w20 | t18 c8 | v9 a7 | n8 v6 | w16 z5 p2 | m9 c10 | n8 k4 v4'),
+    F('', '', 'v14 | v10 p4 | c18 m5 | v12 z5 | l7 v8 | v12 g4 p3 | k6 v8 c8'),
+    F('', '', 'v10 c10 | l8 z4 | c24 p2 | k7 v8 | n9 m6 | v12 g5 p3 | k6 v8 c12 p2'),
+  ];
+  // 發夢模式：重打舊章，每章一條怪規則。lv：難度等於第幾層；ch：用邊章嘅關
+  const DREAMS = [
+    { id: 'd1', rule: 'slime', ch: 0, lv: 64, waves: ['w8 t8 | v6 a5 | k4 w8 | m6 c10 | l5 v6 p2', 't20 | n6 c8 | t16 v6 | m7 p2 | t18 k3 l3', 'a10 w8 | v7 a6 | z5 k4 | a10 m5 | l5 a7 p2', 'c18 | v8 c8 | m8 p3 | c16 k4 | v9 z5 p2', 't16 a6 | n8 p2 | g5 v6 | t18 l4 | k5 n5 p2', 'z7 v5 | k6 a5 | m8 z4 | v9 p4 | l6 g3 p2', 'k7 | l7 v5 | k5 g4 | n9 a5 | k7 l4 p3', 'v10 c10 | l7 z5 | k6 g4 | n9 m5 p2 | k6 l5 c10 p3'].map(s => s.split('|').map(w => w.trim())) },
   ];
 
   // 劇情插圖。at：通關第幾層之後播；0=開場；'all'=全部三星
@@ -134,6 +153,7 @@
     S('end_1', 56, '終章：返屋企', '聖光勇者攤喺地毯上面，笑到個光環都裂埋。「打咗七日，原來你真係淨係想坐返張櫈。」', '魔王慢慢坐低。張櫈暖嘅，有人坐過。', '算啦。今日，唔同佢計。'),
     S('end_2', 56, '尾聲：多咗七對筷子', '嗰晚，塔入面第一次要加櫈。', '七個勇者爭最後一粒牛丸，史萊姆跌咗落鍋，又自己爬返上嚟。', '魔王舉杯：「聽日開始，個個都要交租。」'),
     S('end_3', 'all', '真結局：呢次鎖咗門', '一百六十八粒星，粒粒都係三更半夜捱返嚟嘅。', '日出，塔頂，熱水啱啱好。道門上面，掛住七把鎖。', '「…條鎖匙，我好似留咗喺出面。」'),
+    S('st_7', TOWER), S('st_8', TOWER + 8), S('dr_1', 'd1'),
   ];
 
   const SKILLS = [
@@ -143,13 +163,14 @@
     { id: 'bolt', name: '滅世魔雷', cd: 45, floor: 20, up: 70, desc: '雷擊全場，暈眩敵人，打斷大招' },
   ];
 
+  const HELP = { id: 'help', cd: 50, dur: 14 };      // 第二部：叫租客（熱血勇者）幫手
   const MAX_LV = 50;
   const stageOf = lv => lv >= 20 ? 2 : lv >= 10 ? 1 : 0;
   const pow = Math.pow;
   g.DATA = {
-    UNITS, FOES, HEROES, CHAPTERS, PER, FLOORS, SCENES, TIPS, SKILLS, MAX_LV, stageOf,
+    UNITS, FOES, HEROES, CHAPTERS, PER, FLOORS, SCENES, TIPS, SKILLS, HELP, DREAMS, TOWER, MAX_LV, stageOf,
     W: 1600, LORD_X: 1490,
-    foeMul: n => pow(1.11, Math.min(n, 24)) * pow(1.09, Math.max(0, Math.min(n, 48) - 24)) * pow(1.065, Math.max(0, n - 48)),   // n 由 0 起；後段收慢，因為升級越嚟越貴
+    foeMul: n => pow(1.11, Math.min(n, 24)) * pow(1.09, Math.max(0, Math.min(n, 48) - 24)) * pow(1.065, Math.max(0, n - 48)) * (n < TOWER ? 1 : 1.6 + .07 * Math.min(8, n - TOWER)),   // n 由 0 起；後段收慢，因為升級越嚟越貴
     unitStat: (u, lv) => { const m = pow(1.09, lv - 1) * pow(1.2, stageOf(lv)); return { hp: u.hp * m, atk: u.atk * m }; },
     lordStat: lv => ({ hp: 1500 * pow(1.1, lv - 1), atk: 34 * pow(1.1, lv - 1) }),
     skillStat: (id, lv, lord) => {
@@ -161,6 +182,7 @@
     reward: n => Math.round(90 * pow(1.1, n)),
     tribute: (cleared, hours) => cleared && hours >= 1 ? Math.round(90 * pow(1.1, cleared - 1) * .2 * Math.min(12, hours)) : 0,   // 離線貢品，最多儲 12 個鐘
     unlocks: n => ({ units: UNITS.filter(u => u.floor === n), skills: SKILLS.filter(s => s.floor === n) }),
+    towerStars: s => FLOORS.slice(0, TOWER).reduce((n, _, i) => n + (s.stars[i] || 0), 0),
     stars: s => FLOORS.reduce((n, _, i) => n + (s.stars[i] || 0), 0),
     // 舊版 24 層存檔 → 56 層：照難度對應返樓層，等級同靈魂全部保留
     migrate: s => {
@@ -169,6 +191,8 @@
       for (let i = 0; i < c; i++) stars[i] = s.stars?.[Math.min(s.cleared - 1, Math.floor(i * 3 / 5))] || 1;
       return { ...s, v: 2, cleared: c, stars, seen: SCENES.filter(x => c && x.at !== 'all' && x.at <= c).map(x => x.id) };
     },
-    newSave: () => ({ v: 2, seen: [], last: 0, souls: 0, cleared: 0, stars: {}, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false, skin: '' }),
+    // 試玩版存檔：第一部啱啱爆機嘅水平
+    trialSave: () => { const s = g.DATA.newSave(); return { ...s, seen: SCENES.filter(x => x.at <= TOWER && !/^st_7/.test(x.id)).map(x => x.id), souls: 60000, cleared: TOWER, stars: Object.fromEntries(FLOORS.slice(0, TOWER).map((_, i) => [i, i % 4 ? 3 : 2])), lord: 33, furnace: 32, units: Object.fromEntries(UNITS.map(u => [u.id, u.up < 35 ? 37 : u.up < 70 ? 33 : 29])), skills: Object.fromEntries(SKILLS.map(k => [k.id, 32])) }; },
+    newSave: () => ({ v: 2, seen: [], last: 0, dream: { cleared: 0, stars: {} }, souls: 0, cleared: 0, stars: {}, lord: 1, furnace: 1, units: Object.fromEntries(UNITS.map(u => [u.id, 1])), skills: Object.fromEntries(SKILLS.map(s => [s.id, 1])), mute: false, speed: 1, auto: false, skin: '' }),
   };
 })(typeof window !== 'undefined' ? window : globalThis);
