@@ -75,4 +75,4 @@
 
 push 去 `main` 就會自動更新 GitHub Pages。
 
-Version 3 試玩版：https://lawlietstudio.github.io/demon-king-tower/trial/ ，由 `version3` branch 砌。推咗 `version3` 之後要行 `gh workflow run pages.yml` 先會更新。
+試玩版：https://lawlietstudio.github.io/demon-king-tower/trial/ 由 `version3` 砌，https://lawlietstudio.github.io/demon-king-tower/trial2/ 由 `version4` 砌（加 `?gm` 全部解鎖）。推咗之後要行 `gh workflow run pages.yml` 先會更新。
