@@ -4,7 +4,7 @@
 
 份量照每日玩約一個鐘、七日爆機去調（×1 速約 7 個鐘），但冇任何時間鎖，想一口氣肝完都得。
 
-## Version 2（`version2` branch，製作中）
+## Version 3（`version3` branch，由 version 2 接落去）
 
 - 目標係 30 日份量，一樣冇時間鎖。Version 1 備份喺 `version1` branch。
 - 戰鬥中唔使再升魔力爐：100 秒內自己燒到最旺（`js/battle.js` 嘅 `step`）。
@@ -82,4 +82,4 @@
 
 push 去 `main` 就會自動更新 GitHub Pages。
 
-Version 2 試玩版：https://lawlietstudio.github.io/demon-king-tower/trial/ ，由 `version2` branch 砌。推咗 `version2` 之後要行 `gh workflow run pages.yml` 先會更新。
+Version 3 試玩版：https://lawlietstudio.github.io/demon-king-tower/trial/ ，由 `version3` branch 砌。推咗 `version3` 之後要行 `gh workflow run pages.yml` 先會更新。
