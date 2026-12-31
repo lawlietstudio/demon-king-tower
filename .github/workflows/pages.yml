@@ -32,6 +32,13 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Stage the site (only what the browser needs)
         run: node tools/stage.mjs
+      - uses: actions/checkout@v4
+        with: { ref: version2, path: v2 }
+      - name: Add the version 2 trial under /trial/
+        run: |
+          cd v2 && node tools/check-i18n.mjs && node tools/stage.mjs && rm _site/sw.js _site/manifest.webmanifest
+          sed -i 's|<link rel="manifest"[^>]*>|<meta name="robots" content="noindex">|' _site/index.html
+          mv _site ../_site/trial
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

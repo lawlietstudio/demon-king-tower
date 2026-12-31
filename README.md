@@ -77,3 +77,5 @@
 係 PWA：`tools/stage.mjs` 會砌 `_site/`，自動填好 `sw.js` 嘅檔案清單同版本。跟住行 `node tools/test-pwa.mjs` 會用真 Chrome 測安裝、斷網同更新。更新後要開多一次先見到新版。
 
 push 去 `main` 就會自動更新 GitHub Pages。
+
+Version 2 試玩版：https://lawlietstudio.github.io/demon-king-tower/trial/ ，由 `version2` branch 砌。推咗 `version2` 之後要行 `gh workflow run pages.yml` 先會更新。

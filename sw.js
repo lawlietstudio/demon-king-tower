@@ -17,7 +17,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET') return;
-  if (u.origin !== location.origin) return;
+  if (u.origin !== location.origin || u.pathname.startsWith(new URL('trial/', registration.scope).pathname)) return;      // /trial/ 係 version 2 試玩版，唔好用正式版快取頂替
   e.respondWith((async () => {
     const c = await caches.open(APP);
     return (await c.match(r.mode === 'navigate' ? './' : r, { ignoreSearch: true })) || fetch(r);
