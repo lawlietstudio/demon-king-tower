@@ -315,9 +315,11 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
 @media(max-height:350px),(orientation:portrait) and (max-height:640px),(orientation:landscape) and (max-width:700px){.mb:has(.dmg)>.say{display:none}}
 @media(max-width:350px){.dmg summary b{display:none}.dmg summary span{justify-content:space-between}}
 /* 自動設定：每種兵 0 至 3 */
-#cards [data-p]::before{content:attr(data-p);position:absolute;left:2px;top:2px;min-width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:900 16px/1 var(--body,sans-serif);background:#b9a9c4;color:#1d1226;z-index:1}
-#cards [data-p="1"]::before{background:#8fc7e8}#cards [data-p="2"]::before{background:#7ad08f}#cards [data-p="3"]::before{background:#ffc93c}
-#cards [data-p].poor{filter:none}#cards [data-p].poor>*{filter:brightness(.7) saturate(.7)}#cards [data-p="0"]>*{opacity:.35}
+/* 自動數字喺價錢隔籬，唔疊住隻兵 */
+#cards button[data-p]>b{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:13px;letter-spacing:-.4px;line-height:1.1}
+#cards button[data-p]>b::before{content:attr(data-p);flex:none;width:16px;height:17px;border-radius:5px;display:grid;place-items:center;font:900 14px/1 var(--body,sans-serif);letter-spacing:0;background:var(--n,#b9a9c4);color:#1d1226;position:relative;z-index:1}
+#cards b[data-p="1"]{--n:#8fc7e8}#cards b[data-p="2"]{--n:#7ad08f}#cards b[data-p="3"]{--n:#ffc93c}
+#cards [data-p].poor{filter:none}#cards [data-p].poor :is(canvas,span){filter:brightness(.7) saturate(.7)}#cards [data-p="0"] :is(canvas,span){opacity:.3}
 /* 第二部過咗十隻兵：直向三行，橫向一行或者兩行 */
 @media(min-width:701px) and (orientation:landscape){#cards.many{grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}}
 @media(orientation:portrait){#cards.many{gap:5px}#cards.many button{min-height:62px}#cards.many canvas{height:34px;width:34px}#cards.many span{font-size:11px}#cards.many b{font-size:14px;line-height:1.1}}
@@ -325,3 +327,7 @@ div.evo{display:flex;align-items:center;justify-content:center;gap:10px;font-siz
 @media(max-width:700px) and (orientation:landscape){#cards.many{grid-template-columns:repeat(8,minmax(0,1fr))}#cards.many button{min-height:44px}#cards.many canvas{height:26px;width:30px}}
 /* 圖鑑逐階揀 */
 #modal .forms{max-width:400px;gap:5px}#modal .forms button{padding:3px 1px;min-height:62px;display:grid;justify-items:center;align-content:end;font-size:12px}#modal .forms canvas{width:min(46px,100%)}#modal .forms button[aria-pressed=true]{background:var(--gold)}
+@media(min-width:701px) and (max-width:1000px) and (orientation:landscape){#cards.many button[data-p]>b{font-size:11px;gap:2px;letter-spacing:-.6px}#cards.many button[data-p]>b::before{width:13px;height:16px;font-size:13px}}
+#cards button.off[data-p]>b{font-size:11px;white-space:normal}#cards button.off[data-p]>b::before{display:none}
+@media(max-width:340px){#cards button[data-p]>b{font-size:12px;gap:2px;letter-spacing:-.6px}#cards button[data-p]>b::before{width:14px}}
+@media(min-width:701px) and (max-width:760px) and (orientation:landscape){#cards.many button[data-p]>b{font-size:10px;gap:1px}#cards.many button[data-p]>b::before{width:12px}}

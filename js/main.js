@@ -154,7 +154,7 @@
   const prioOf = id => save.prio?.[id] ?? 2;
   const badges = () => b && ui.cards && b.cards.forEach((c, i) => {
     const e = ui.cards[i][0], n = prioOf(c.u.id);
-    if (save.auto) { e.dataset.p = n; e.setAttribute('aria-label', `${c.u.names[D.stageOf(c.lv)]}: ${n}`); } else { delete e.dataset.p; e.removeAttribute('aria-label'); }
+    const p = ui.cost[i]; if (save.auto) { e.dataset.p = p.dataset.p = n; e.setAttribute('aria-label', `${c.u.names[D.stageOf(c.lv)]}: ${n}`); } else { delete e.dataset.p; delete p.dataset.p; e.removeAttribute('aria-label'); }
   });
   function card(i) {
     const c = b.cards[i]; if (!c) return;
@@ -216,7 +216,7 @@
     T('#wave', t('wave', b.wave, b.waves.length));
     set('mana', (b.money / b.cap).toFixed(3), v => $('#mana i').style.transform = `scaleX(${v})`); T('#mana b', t('manaBar', b.money | 0, b.cap | 0, Math.round(b.rate)));
     set('next', b.canCall() ? Math.ceil(b.waveT) : -1, v => { const e = $('#next'); e.hidden = v < 0; e.innerHTML = ic('horn') + t(b.wavesLeft === 1 ? 'callHero' : 'callWave', v); });
-    b.cards.forEach((c, i) => { const [e, o] = ui.cards[i]; set('c' + i, (c.cd / c.u.cd).toFixed(2), v => o.style.transform = `scaleY(${v})`); set('q' + i, c.off ? t('dayOff') : c.cost + (c.left >= 0 ? ' ×' + c.left : ''), v => ui.cost[i].textContent = v); set('p' + i, !!c.off || c.left === 0 || b.money < c.cost, v => e.classList.toggle('poor', v)); });
+    b.cards.forEach((c, i) => { const [e, o] = ui.cards[i]; set('c' + i, (c.cd / c.u.cd).toFixed(2), v => o.style.transform = `scaleY(${v})`); set('q' + i, c.off ? t('dayOff') : c.left >= 0 ? (save.auto ? '' : c.cost + ' ') + '×' + c.left : c.cost, v => ui.cost[i].textContent = v); set('p' + i, !!c.off || c.left === 0 || b.money < c.cost, v => e.classList.toggle('poor', v)); });
     b.skills.forEach((k, i) => { const [e, o] = ui.skills[i]; set('s' + i, Math.ceil(k.cd * 5), () => { const p = k.cd / k.s.cd * 100; o.style.background = p ? `conic-gradient(rgba(29,18,38,.82) ${p}%,transparent 0)` : 'none'; o.textContent = k.cd > 0 ? Math.ceil(k.cd) : ''; }); });
     const h = b.hero; if (h) { set('hb', heroName(h.def, h.elite, h.dream), v => { $('#hbar').hidden = false; $('#hname').textContent = v; }); set('hhp', (h.hp / h.max * 100).toFixed(1), v => $('#hhp').style.width = v + '%'); }
   }
