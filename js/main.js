@@ -262,13 +262,13 @@
   }
   const refresh = () => { if (!$('#tower').hidden) tower(); if (!$('#hall').hidden) hall(); if (!$('#album').hidden) album(); };
   Shell.change = () => { dressUp(); if (!b) refresh(); if (tipOpen()) tips(); }; dressUp();
-  $('#tip').hidden = !Shell.app; $('#tip').onclick = () => { Snd.play('click'); openTips(); };
+  $('#tip').hidden = !Shell.tips; $('#tip').onclick = () => { Snd.play('click'); openTips(); };
   // ---- 設定 ----
   function settings() {
     modal(`<h2>${t('settings')}</h2><div class="set"><section><h3>${t('language')}</h3><div class="langs">${Lang.order.map(k => `<button data-lang="${k}" lang="${Lang.packs[k].tag}" aria-pressed="${k === save.lang}">${Lang.packs[k].name}</button>`).join('')}</div></section>
       <section><h3>${t('sound')}</h3><button data-sound aria-pressed="${!save.mute}">${t(save.mute ? 'soundOff' : 'soundOn')}</button>
       ${PWA.mode() ? `<h3>${t('install')}</h3>${PWA.mode() === 'ios' ? `<p>${t('installIos')}</p>` : `<button data-install>${t('installBtn')}</button>`}` : ''}
-      ${Shell.app ? `<button data-tips>${t('tip')}</button>` : ''}
+      ${Shell.tips ? `<button data-tips>${t('tip')}</button>` : ''}
       <h3 class="pg">${t('progress')}</h3><button data-reset>${t('reset')}</button></section></div>`, `<button class="hot" data-close>${t('done')}</button>`);
   }
   // 換語言：換文字、換字體，再重畫而家嗰版

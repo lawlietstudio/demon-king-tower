@@ -2,13 +2,14 @@
 (function (g) {
   const C = g.Capacitor, app = !!(C && C.isNativePlatform && C.isNativePlatform()), KEY = 'demon-king-tower-v1', OWN = 'demon-king-tower-tips';
   if (app) document.documentElement.classList.add('native');
-  const Pref = app && C.registerPlugin('Preferences'), Buy = app && C.registerPlugin('NativePurchases'), T = g.DATA.TIPS;
+  const tips = app && C.isPluginAvailable('NativePurchases'), Pref = app && C.registerPlugin('Preferences'), Buy = tips && C.registerPlugin('NativePurchases'), T = g.DATA.TIPS;
   const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
-  const S = g.Shell = { app, owned: [], prices: {}, change() { }, save(json) { if (app) Pref.set({ key: KEY, value: json }).catch(() => { }); } };
+  const S = g.Shell = { app, tips, owned: [], prices: {}, change() { }, save(json) { if (app) Pref.set({ key: KEY, value: json }).catch(() => { }); } };
   if (!app) return;
   // iOS 空間唔夠嗰陣可能清走 localStorage，所以存檔會抄多份入系統；localStorage 冇咗就攞返嚟
   if (!read(KEY)) Pref.get({ key: KEY }).then(({ value }) => { if (value) { localStorage.setItem(KEY, value); location.reload(); } }).catch(() => { });
 
+  if (!tips) return;   // 冇包內購插件（capacitor.config.json 嘅 includePlugins）就係免費版，冇打賞
   // 已買嘅以 App Store 為準（退款會收返）；問唔到就用上次嘅答案，離線都有得着
   try { S.owned = JSON.parse(read(OWN)) || []; } catch { }
   const set = ids => { S.owned = T.filter(x => ids.includes(x.pid)).map(x => x.id); try { localStorage.setItem(OWN, JSON.stringify(S.owned)); } catch { } S.change(); };

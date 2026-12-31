@@ -1,4 +1,6 @@
-# 商店文案草稿（未經用戶確認，未填入 App Store Connect）
+# 商店文案（1.0 免費版，已填入 App Store Connect）
+
+打賞未開。開返嗰陣，將最尾「打賞版文字」加返落每種語言描述嘅尾段，審核備註亦換返。
 
 === en-US
 Name: Demon King Tower
@@ -23,9 +25,6 @@ FEATURES
 PLAY AT YOUR OWN PACE
 No ads, no energy bar, and no waiting for the next chapter. Play a floor a day or storm the whole tower in one go. It works offline too.
 
-TIP JAR
-Every floor and monster is playable without paying. Optional tips unlock thank-you art and outfits for the Demon King. They never make you stronger.
-
 === zh-Hant
 Name: 魔王之塔
 Subtitle: 派出魔物，逐層奪回高塔
@@ -48,9 +47,6 @@ Description:
 
 想玩多久就玩多久
 沒有廣告，沒有體力限制，下一章也不用等。每天玩一層，或者一口氣打到塔頂都可以。離線也能玩。
-
-打賞
-不付費也能玩到所有關卡和魔物。打賞純屬心意，謝禮是插圖和魔王造型，不會提升戰力。
 
 遊戲內的繁體中文對白以廣東話寫成。
 
@@ -77,17 +73,10 @@ Description:
 想玩多久就玩多久
 没有广告，没有体力限制，下一章也不用等。每天玩一层，或者一口气打到塔顶都可以。离线也能玩。
 
-打赏
-不付费也能玩到所有关卡和魔物。打赏纯属心意，谢礼是插图和魔王造型，不会提升战力。
-
 === App Review notes (English)
-No account or sign-in is needed. All 56 floors and all monsters can be played without buying anything.
+No account or sign-in is needed. The app is free and has no in-app purchases. All 56 floors and all monsters are included.
 
-In-app purchases: three optional non-consumable tips. To find them, open the app and tap "Tip jar" on the title screen (it is also in Settings). Each tip can be bought once and unlocks digital thank-you content: Milk Tea unlocks an illustration; Roast Chicken unlocks a bathrobe outfit for the Demon King plus an illustration; Golden Bathtub unlocks a gold outfit plus an illustration. They are cosmetic and give no gameplay advantage. The tips support the developer and are not charitable donations.
-
-To restore: Tip jar > Restore purchases.
-
-The game's files are bundled in the app and it can be played offline. A network connection is only needed to buy or restore tips. The app collects no data and shows no ads.
+The game's files are bundled in the app and it can be played offline. The app collects no data and shows no ads.
 
 === Suggested fields, for the user to confirm
 Category: Games, with Strategy and Casual. Privacy policy and support URL: https://lawlietstudio.github.io/demon-king-tower/privacy.html. App Privacy: Data Not Collected (no analytics, accounts or server). Age rating: declare cartoon/fantasy violence, since combat is constant; no gambling, loot boxes, chat, user content or web browsing. Copyright holder name and review contact: ask the user, don't guess.
@@ -115,9 +104,6 @@ CARACTERÍSTICAS
 JUEGA A TU RITMO
 Sin anuncios, sin barra de energía y sin esperas entre capítulos. Juega un piso al día o conquista toda la torre de una vez. También funciona sin conexión.
 
-PROPINAS
-Puedes jugar todos los pisos con todos los monstruos sin pagar. Las propinas son opcionales y desbloquean ilustraciones y atuendos para el Rey Demonio. Nunca te hacen más fuerte.
-
 === fr-FR
 Name: La Tour du Roi Démon
 Subtitle: Défendez avec vos monstres
@@ -140,9 +126,6 @@ AU PROGRAMME
 
 À VOTRE RYTHME
 Pas de publicité, pas de barre d’énergie, pas d’attente entre les chapitres. Jouez un étage par jour ou prenez toute la tour d’une traite. Le jeu fonctionne aussi hors ligne.
-
-POURBOIRES
-Tous les étages et tous les monstres sont accessibles sans payer. Les pourboires sont facultatifs et débloquent des illustrations et des tenues pour le Roi Démon. Ils ne rendent jamais plus fort.
 
 === ja
 Name: 魔王の塔
@@ -167,9 +150,6 @@ Description:
 自分のペースで
 広告なし、スタミナなし、次の章を待つ時間もなし。一日一階でも、一気に最上階まででも遊べます。オフラインにも対応しています。
 
-投げ銭
-お金を払わなくても、すべての階層と魔物で遊べます。投げ銭は任意で、お礼はイラストと魔王の衣装です。強さは変わりません。
-
 === ko
 Name: 마왕의 탑
 Subtitle: 마물을 보내 탑을 되찾는 디펜스
@@ -193,5 +173,33 @@ Description:
 내 속도대로
 광고도, 행동력 제한도, 다음 장을 기다리는 시간도 없습니다. 하루에 한 층씩 즐겨도, 한 번에 꼭대기까지 올라가도 됩니다. 오프라인에서도 즐길 수 있습니다.
 
+=== 打賞版文字（1.0 冇用）
+TIP JAR
+Every floor and monster is playable without paying. Optional tips unlock thank-you art and outfits for the Demon King. They never make you stronger.
+
+打賞
+不付費也能玩到所有關卡和魔物。打賞純屬心意，謝禮是插圖和魔王造型，不會提升戰力。
+
+打赏
+不付费也能玩到所有关卡和魔物。打赏纯属心意，谢礼是插图和魔王造型，不会提升战力。
+
+PROPINAS
+Puedes jugar todos los pisos con todos los monstruos sin pagar. Las propinas son opcionales y desbloquean ilustraciones y atuendos para el Rey Demonio. Nunca te hacen más fuerte.
+
+POURBOIRES
+Tous les étages et tous les monstres sont accessibles sans payer. Les pourboires sont facultatifs et débloquent des illustrations et des tenues pour le Roi Démon. Ils ne rendent jamais plus fort.
+
+投げ銭
+お金を払わなくても、すべての階層と魔物で遊べます。投げ銭は任意で、お礼はイラストと魔王の衣装です。強さは変わりません。
+
 후원
 결제하지 않아도 모든 층과 마물을 즐길 수 있습니다. 후원은 선택이며, 선물은 일러스트와 마왕 의상입니다. 능력치는 오르지 않습니다.
+
+Review notes:
+No account or sign-in is needed. All 56 floors and all monsters can be played without buying anything.
+
+In-app purchases: three optional non-consumable tips. To find them, open the app and tap "Tip jar" on the title screen (it is also in Settings). Each tip can be bought once and unlocks digital thank-you content: Milk Tea unlocks an illustration; Roast Chicken unlocks a bathrobe outfit for the Demon King plus an illustration; Golden Bathtub unlocks a gold outfit plus an illustration. They are cosmetic and give no gameplay advantage. The tips support the developer and are not charitable donations.
+
+To restore: Tip jar > Restore purchases.
+
+The game's files are bundled in the app and it can be played offline. A network connection is only needed to buy or restore tips. The app collects no data and shows no ads.

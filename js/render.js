@@ -2,7 +2,7 @@
 (function (g) {
   const D = g.DATA, { W, LORD_X } = D, TAU = Math.PI * 2;
   const calm = g.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const names = [...D.TIPS.filter(x => x.skin && g.Shell.app).flatMap(x => ['', '_cast', '_win', '_lose'].map(p => `lord_${x.skin}${p}`)), 'lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
+  const names = [...D.TIPS.filter(x => x.skin && g.Shell.tips).flatMap(x => ['', '_cast', '_win', '_lose'].map(p => `lord_${x.skin}${p}`)), 'lord', 'lord_cast', 'lord_win', 'lord_lose', 'fx_gate', 'fx_boom', 'fx_hit', ...D.UNITS.flatMap(u => ['', '_1', '_2'].map(s => 'u_' + u.id + s)), ...Object.values(D.FOES).map(f => 'e_' + f.id), ...D.HEROES.map(h => h.img), ...D.CHAPTERS.map(c => c.bg), ...D.SKILLS.map(s => 's_' + s.id)];
   const img = {}, cache = {};
 
   function load(onStep) {

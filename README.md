@@ -46,6 +46,10 @@
 
 打賞喺 `js/shell.js`（商店）同 `js/data.js` 嘅 `TIPS`（內容）。`node tools/test-app.mjs` 用假商店測購買、還原、退款、存檔備份同瀏海位置。
 
+### 打賞開關
+
+1.0 係免費版，冇打賞。`capacitor.config.json` 嘅 `includePlugins` 冇列 `@capgo/native-purchases`，所以唔會包內購插件同禮物圖，遊戲亦會自動收埋打賞。想開返就加返佢入去，行 `npm run app`，再換返 `appstore/store-text.md` 最尾嗰段文字。測打賞用 `node tools/stage.mjs --app --tips && node tools/test-app.mjs`。
+
 ### 上架步驟
 
 1. 加入 Apple Developer Program，喺 App Store Connect 簽好 Paid Apps 協議，填好銀行同稅務資料。未搞掂之前，商店唔會回傳價錢。

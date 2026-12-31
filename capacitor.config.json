@@ -3,5 +3,5 @@
   "appName": "Demon King Tower",
   "webDir": "www",
   "backgroundColor": "#1d1226",
-  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+  "ios": { "includePlugins": ["@capacitor/preferences"], "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
 }
